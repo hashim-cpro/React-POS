@@ -31,7 +31,7 @@ function DiscountSection({ item, discount, onDiscountChange }) {
         max={maxDiscount}
         step="0.1"
       />
-      <span className="text-sm text-gray-500">
+      <span className="text-sm text-text-secondary">
         Max: {formatPrice(maxDiscount)}%
       </span>
     </div>

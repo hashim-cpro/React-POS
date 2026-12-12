@@ -7,7 +7,7 @@ const ReceiptTemplate = React.forwardRef(({ sale, paymentMethod }, ref) => {
   return (
     <div
       ref={ref}
-      className="p-4 max-w-[80mm] mx-auto bg-white text-black text-sm"
+      className="p-4 max-w-[80mm] mx-auto bg-paper text-ink text-sm"
     >
       {/* Store Information */}
       <div className="text-center mb-4">
@@ -29,7 +29,7 @@ const ReceiptTemplate = React.forwardRef(({ sale, paymentMethod }, ref) => {
       {/* Items Table */}
       <table className="w-full mb-4">
         <thead>
-          <tr className="border-t border-b border-black">
+          <tr className="border-t border-b border-ink">
             <th className="text-left py-1">Item</th>
             <th className="text-right py-1">Qty</th>
             <th className="text-right py-1">Price</th>
@@ -51,7 +51,7 @@ const ReceiptTemplate = React.forwardRef(({ sale, paymentMethod }, ref) => {
       </table>
 
       {/* Totals */}
-      <div className="border-t border-black pt-2 mb-4">
+      <div className="border-t border-ink pt-2 mb-4">
         <div className="flex justify-between">
           <span>Subtotal:</span>
           <span>${sale.total.toFixed(2)}</span>
@@ -73,7 +73,7 @@ const ReceiptTemplate = React.forwardRef(({ sale, paymentMethod }, ref) => {
       </div>
 
       {/* Thank You Message */}
-      <div className="text-center border-t border-black pt-2">
+      <div className="text-center border-t border-ink pt-2">
         <p className="font-bold">Thank you for your purchase!</p>
         <p className="text-xs">{STORE_INFO.website}</p>
       </div>

@@ -18,13 +18,13 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-          <h2 className="text-red-700 font-semibold mb-2">
+        <div className="p-4 bg-error/10 border border-error/30 rounded-lg">
+          <h2 className="text-error font-semibold mb-2">
             Something went wrong
           </h2>
-          <p className="text-red-600">{this.state.error?.message}</p>
+          <p className="text-error">{this.state.error?.message}</p>
           <button
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            className="mt-4 px-4 py-2 bg-error text-on-accent rounded hover:bg-error/90"
             onClick={() => window.location.reload()}
           >
             Reload Page

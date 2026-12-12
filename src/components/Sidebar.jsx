@@ -16,7 +16,7 @@ export default function Sidebar() {
         <svg
           viewBox="0 0 18 17"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-6 sm:w-[17px] fill-[#9DB2CE] sm:fill-[#404040]"
+          className="w-6 sm:w-[17px] fill-text-tertiary sm:fill-text-secondary"
         >
           <path
             id="Vector"
@@ -30,7 +30,7 @@ export default function Sidebar() {
           id="Layer_1"
           data-name="Layer 1"
           viewBox="0 0 24 24"
-          className="w-6 fill-[#9747FF]"
+          className="w-6 fill-accent-primary"
         >
           <path d="M24,19V4c0-1.654-1.346-3-3-3H3C1.346,1,0,2.346,0,4v15H11v2H6v2h12v-2h-5v-2h11ZM16,5h5v2h-5v-2Zm0,4h5v2h-5v-2Zm0,4h5v2h-5v-2Zm-8,2c-2.761,0-5-2.239-5-5,0-2.419,1.718-4.436,4-4.899v5.313l3.754,3.754c-.79,.523-1.736,.832-2.754,.832Zm4.168-2.246l-3.168-3.168V5.101c2.282,.463,4,2.48,4,4.899,0,1.019-.308,1.964-.832,2.754Z" />
         </svg>
@@ -45,7 +45,7 @@ export default function Sidebar() {
         <svg
           viewBox="0 0 18 18"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-6 sm:w-[17px] fill-[#9DB2CE] sm:fill-[#404040]"
+          className="w-6 sm:w-[17px] fill-text-tertiary sm:fill-text-secondary"
         >
           <path
             id="Vector"
@@ -59,7 +59,7 @@ export default function Sidebar() {
           id="Layer_1"
           data-name="Layer 1"
           viewBox="0 0 24 24"
-          className="w-6 fill-[#9747FF]"
+          className="w-6 fill-accent-primary"
         >
           <path d="m20.5,13h-5c-1.93,0-3.5,1.57-3.5,3.5v4c0,1.93,1.57,3.5,3.5,3.5h5c1.93,0,3.5-1.57,3.5-3.5v-4c0-1.93-1.57-3.5-3.5-3.5Zm-1.5,5h-2c-.553,0-1-.447-1-1s.447-1,1-1h2c.553,0,1,.447,1,1s-.447,1-1,1Zm-9,2.5v-4c0-3.032,2.467-5.5,5.5-5.5h2.5v-4c0-2.757-2.243-5-5-5h-.171c-.413-1.164-1.525-2-2.829-2h-2c-1.304,0-2.416.836-2.829,2h-.171C2.243,2,0,4.243,0,7v12c0,2.757,2.243,5,5,5h6.261c-.787-.952-1.261-2.172-1.261-3.5Zm2-13.582h2c.553,0,1,.448,1,1s-.447,1-1,1h-2c-.552,0-1-.448-1-1s.448-1,1-1Zm-2.793,6.207l-2.227,2.227c-.431.431-.995.648-1.56.648-.533,0-1.067-.193-1.491-.582l-1.105-1.013c-.407-.373-.435-1.006-.062-1.413.373-.406,1.006-.435,1.413-.062l1.105,1.013c.082.075.208.073.286-.006l2.227-2.227c.391-.391,1.023-.391,1.414,0s.391,1.023,0,1.414Zm0-6.08l-2.227,2.227c-.431.431-.995.648-1.56.648-.533,0-1.067-.193-1.491-.582l-1.105-1.013c-.407-.373-.435-1.006-.062-1.413.373-.406,1.006-.435,1.413-.062l1.105,1.013c.082.076.208.073.286-.006l2.227-2.227c.391-.391,1.023-.391,1.414,0s.391,1.023,0,1.414Z" />
         </svg>
@@ -72,7 +72,7 @@ export default function Sidebar() {
       icon: (
         <svg
           viewBox="0 0 18 18"
-          className="w-6 sm:w-[17px] fill-white sm:fill-[#404040]"
+          className="w-6 sm:w-[17px] fill-on-accent sm:fill-text-secondary"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -87,7 +87,7 @@ export default function Sidebar() {
           id="Layer_1"
           data-name="Layer 1"
           viewBox="0 0 24 24"
-          className="w-6 fill-white"
+          className="w-6 fill-on-accent"
         >
           <path d="m12.08,5H2C2,2.243,4.243,0,7,0h8.413c-1.768,1.061-3.027,2.876-3.334,5Zm1.92,5v11c0,1.657-1.343,3-3,3H3c-1.657,0-3-1.343-3-3v-11c0-1.657,1.343-3,3-3h8c1.657,0,3,1.343,3,3Zm-8,10h0c0-.552-.448-1-1-1h-1c-.552,0-1,.448-1,1h0c0,.552.448,1,1,1h1c.552,0,1-.448,1-1Zm0-4h0c0-.552-.448-1-1-1h-1c-.552,0-1,.448-1,1h0c0,.552.448,1,1,1h1c.552,0,1-.448,1-1Zm5,4h0c0-.552-.448-1-1-1h-1c-.552,0-1,.448-1,1h0c0,.552.448,1,1,1h1c.552,0,1-.448,1-1Zm0-4h0c0-.552-.448-1-1-1h-1c-.552,0-1,.448-1,1h0c0,.552.448,1,1,1h1c.552,0,1-.448,1-1Zm0-4v-1c0-.552-.448-1-1-1h-6c-.552,0-1,.448-1,1v1c0,.552.448,1,1,1h6c.552,0,1-.448,1-1ZM19,1c-2.757,0-5,2.243-5,5v.024c1.209.912,2,2.348,2,3.976v6.5l.01.003c.002.365.193.717.542.892l1,.5c.326.162.713.136,1.012-.069l1.767-1.209,2.17,1.25c.154.089.326.134.499.134s.346-.045.5-.134c.31-.179.5-.509.5-.866V6c0-2.757-2.243-5-5-5Z" />
         </svg>
@@ -101,7 +101,7 @@ export default function Sidebar() {
         <svg
           viewBox="0 0 18 18"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-6 sm:w-[17px] fill-[#9DB2CE] sm:fill-[#404040]"
+          className="w-6 sm:w-[17px] fill-text-tertiary sm:fill-text-secondary"
         >
           <path
             id="Vector"
@@ -115,7 +115,7 @@ export default function Sidebar() {
           id="Layer_1"
           data-name="Layer 1"
           viewBox="0 0 24 24"
-          className="w-6 fill-[#9747FF]"
+          className="w-6 fill-accent-primary"
         >
           <path d="M9,22c0,1.1-.9,2-2,2s-2-.9-2-2,.9-2,2-2,2,.9,2,2Zm8-2c-1.1,0-2,.9-2,2s.9,2,2,2,2-.9,2-2-.9-2-2-2Zm6.32-15.9c-.57-.7-1.42-1.1-2.32-1.1h-7v6.5l1.32-1.23c.41-.38,1.04-.36,1.41,.05,.38,.4,.35,1.04-.05,1.41l-1.59,1.48c-.57,.57-1.33,.86-2.09,.86s-1.54-.29-2.13-.88l-1.56-1.46c-.4-.38-.42-1.01-.05-1.41,.38-.4,1.01-.43,1.41-.05l1.32,1.23V3H5.24l-.04-.35c-.18-1.51-1.46-2.65-2.98-2.65H1C.45,0,0,.45,0,1s.45,1,1,1h1.22c.51,0,.93,.38,.99,.88l1.38,11.7c.3,2.52,2.43,4.42,4.97,4.42h9.44c.55,0,1-.45,1-1s-.45-1-1-1H9.56c-1.29,0-2.4-.83-2.82-2h11.42c2.38,0,4.44-1.69,4.9-4.02l.88-4.39c.18-.88-.05-1.79-.62-2.49Z" />
         </svg>
@@ -129,7 +129,7 @@ export default function Sidebar() {
       icon: (
         <svg
           viewBox="0 0 18 18"
-          className="w-6 sm:w-[17px] fill-[#9DB2CE] sm:fill-[#404040]"
+          className="w-6 sm:w-[17px] fill-text-tertiary sm:fill-text-secondary"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -144,7 +144,7 @@ export default function Sidebar() {
           id="Layer_1"
           data-name="Layer 1"
           viewBox="0 0 24 24"
-          className="w-6 fill-[#9747FF]"
+          className="w-6 fill-accent-primary"
         >
           <path d="m13,4.016c0-.552.447-1,1-1h4.076l-1.29-1.316c-.387-.395-.381-1.028.014-1.415.393-.385,1.028-.381,1.414.014l2.177,2.221c.391.39.609.917.609,1.479s-.219,1.09-.616,1.487l-2.17,2.213c-.195.2-.455.3-.714.3-.253,0-.506-.095-.7-.286-.395-.387-.4-1.02-.014-1.415l1.258-1.284h-4.044c-.553,0-1-.448-1-1Zm10.148,4.665c-.515-.469-1.186-.712-1.878-.678-.697.032-1.339.334-1.794.835l-3.541,3.737c.032.21.065.42.065.638,0,2.083-1.555,3.876-3.617,4.17l-4.252.596c-.547.078-1.053-.302-1.131-.848-.078-.547.302-1.053.848-1.131l4.162-.583c.936-.134,1.748-.806,1.94-1.732.296-1.425-.79-2.685-2.164-2.685h-2.787v-1h.376c1.447,0,2.624-1.177,2.624-2.624,0-1.288-.923-2.377-2.193-2.588l-3.285-.548c-.302-.05-.521-.309-.521-.616,0-.344.28-.624.624-.624h2.644c.356,0,.688.192.867.5.275.478.885.642,1.366.365.478-.277.642-.888.364-1.366-.534-.925-1.53-1.5-2.598-1.5h-.268c0-.552-.447-1-1-1s-1,.448-1,1h-.376c-1.447,0-2.624,1.177-2.624,2.624,0,1.288.923,2.377,2.193,2.588l3.285.548c.302.05.521.309.521.616,0,.344-.28.624-.624.624h-2.644c-.356,0-.688-.192-.867-.5-.275-.479-.886-.643-1.366-.365-.478.277-.642.888-.364,1.366.534.925,1.53,1.499,2.598,1.499h.268v1h-3c-2.209,0-4,1.791-4,4v5c0,2.209,1.791,4,4,4h4.262c2.805,0,5.48-1.178,7.374-3.246l7.702-8.409c.948-1.062.862-2.707-.189-3.665Z" />
         </svg>
@@ -158,7 +158,7 @@ export default function Sidebar() {
         <svg
           viewBox="0 0 18 20"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-6 sm:w-[17px] fill-[#9DB2CE] sm:fill-[#404040]"
+          className="w-6 sm:w-[17px] fill-text-tertiary sm:fill-text-secondary"
         >
           <g id="Settings">
             <path
@@ -182,7 +182,7 @@ export default function Sidebar() {
           y="0px"
           viewBox="0 0 512 512"
           xmlSpace="preserve"
-          className="w-6 fill-[#9747FF]"
+          className="w-6 fill-accent-primary"
         >
           <g>
             <path d="M34.283,384c17.646,30.626,56.779,41.148,87.405,23.502c0.021-0.012,0.041-0.024,0.062-0.036l9.493-5.483   c17.92,15.332,38.518,27.222,60.757,35.072V448c0,35.346,28.654,64,64,64s64-28.654,64-64v-10.944   c22.242-7.863,42.841-19.767,60.757-35.115l9.536,5.504c30.633,17.673,69.794,7.167,87.467-23.467   c17.673-30.633,7.167-69.794-23.467-87.467l0,0l-9.472-5.461c4.264-23.201,4.264-46.985,0-70.187l9.472-5.461   c30.633-17.673,41.14-56.833,23.467-87.467c-17.673-30.633-56.833-41.14-87.467-23.467l-9.493,5.483   C362.862,94.638,342.25,82.77,320,74.944V64c0-35.346-28.654-64-64-64s-64,28.654-64,64v10.944   c-22.242,7.863-42.841,19.767-60.757,35.115l-9.536-5.525C91.073,86.86,51.913,97.367,34.24,128s-7.167,69.794,23.467,87.467l0,0   l9.472,5.461c-4.264,23.201-4.264,46.985,0,70.187l-9.472,5.461C27.158,314.296,16.686,353.38,34.283,384z M256,170.667   c47.128,0,85.333,38.205,85.333,85.333S303.128,341.333,256,341.333S170.667,303.128,170.667,256S208.872,170.667,256,170.667z" />
@@ -194,7 +194,7 @@ export default function Sidebar() {
 
   return (
     <div
-      className={`bg-white flex sm:block sm:w-[140px] sm:h-[calc(100%-8px)] w-[calc(100%-10px)] h-[50px] sm:flex-col flex-row  justify-between items-center flex-shrink-0 sm:m-[4px_5px] sm:rounded-[10px] rounded-[6px] shadow fixed sm:static top-[5px] left-[5px] z-20`}
+      className={`bg-bg-secondary flex sm:block sm:w-[140px] sm:h-[calc(100%-8px)] w-[calc(100%-10px)] h-[50px] sm:flex-col flex-row  justify-between items-center flex-shrink-0 sm:m-[4px_5px] sm:rounded-[10px] rounded-[6px] shadow fixed sm:static top-[5px] left-[5px] z-20`}
     >
       <div className={`m-[0_0_0_-15px] sm:m-0 cursor-pointer`}>
         <a
@@ -207,7 +207,7 @@ export default function Sidebar() {
       </div>
       <nav
         className={
-          "flex items-center sm:justify-center justify-around sm:flex-col flex-row flex-1 sm:m-[15px_0] m-0 fixed sm:static bottom-[5px] left-[5px] w-[calc(100%-10px)] sm:w-[140px] h-[75px] sm:h-auto bg-white sm:rounded-[10px] rounded-[6px] sm:shadow-none shadow z-10"
+          "flex items-center sm:justify-center justify-around sm:flex-col flex-row flex-1 sm:m-[15px_0] m-0 fixed sm:static bottom-[5px] left-[5px] w-[calc(100%-10px)] sm:w-[140px] h-[75px] sm:h-auto bg-bg-secondary sm:rounded-[10px] rounded-[6px] sm:shadow-none shadow z-10"
         }
       >
         {navigation.map((item, index) => (
@@ -216,16 +216,16 @@ export default function Sidebar() {
             to={item.path}
             className={` items-center justify-center flex-col text-[13px] font-poppins  sm:font-[400] font-[500] sm:w-[95px] sm:h-[68px] rounded-[6px] m-[5px_0] group relative ${
               location.pathname === item.path
-                ? "sm:bg-[#9747FF] bg-white sm:text-white text-[#9747FF] sm:hover:bg-[#9747FF] "
-                : "sm:text-primary sm:text-black text-[#9DB2CE]  hover:bg-[#9747FF1A]"
+                ? "sm:bg-accent-primary bg-bg-secondary sm:text-on-accent text-accent-primary sm:hover:bg-accent-primary "
+                : "sm:text-text-primary text-text-tertiary  hover:bg-hover-bg"
             } ${item.showOnMobile ? "flex" : "hidden sm:flex"}`}
           >
             <span
-              className={`sm:w-[30px] sm:h-[30px]  items-center justify-center sm:bg-white sm:rounded-full ${
+              className={`sm:w-[30px] sm:h-[30px]  items-center justify-center sm:bg-bg-secondary sm:rounded-full ${
                 location.pathname === item.path ? "hidden sm:flex" : "flex"
               } ${
                 "/sales" === item.path && window.innerWidth < 640
-                  ? " p-3 bg-[#9747FF] rounded-full shadow-[0px_4px_12px_0px_rgba(97,62,234,0.50)]"
+                  ? " p-3 bg-accent-primary rounded-full shadow-accent"
                   : ""
               }`}
             >
@@ -236,7 +236,7 @@ export default function Sidebar() {
                 location.pathname === item.path ? "block" : "hidden"
               }  ${
                 "/sales" === item.path && window.innerWidth < 640
-                  ? " p-3 bg-[#9747FF] rounded-full shadow-[0px_4px_12px_0px_rgba(97,62,234,0.50)]"
+                  ? " p-3 bg-accent-primary rounded-full shadow-accent"
                   : ""
               }`}
             >

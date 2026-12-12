@@ -90,12 +90,12 @@ function Expenses() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-bg-secondary rounded-lg shadow p-6">
           <h3 className="text-lg font-semibold mb-4">Monthly Total</h3>
           <p className="text-3xl font-bold">${monthlyTotal.toFixed(2)}</p>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-bg-secondary rounded-lg shadow p-6">
           <h3 className="text-lg font-semibold mb-4">Category Breakdown</h3>
           <div className="space-y-2">
             {Object.entries(categoryTotals).map(([category, total]) => (
@@ -107,16 +107,16 @@ function Expenses() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-bg-secondary rounded-lg shadow p-6">
           <ExpenseChart expenses={filteredExpenses} />
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
+      <div className="bg-bg-secondary rounded-lg shadow">
         <div className="p-4 border-b">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-text-secondary mb-1">
                 Month
               </label>
               <input
@@ -127,7 +127,7 @@ function Expenses() {
               />
             </div>
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-text-secondary mb-1">
                 Category
               </label>
               <select
@@ -157,11 +157,11 @@ function Expenses() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-border-color">
+            <thead className="bg-bg-tertiary">
               <tr>
                 <th
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer"
                   onClick={() => handleSort("date")}
                 >
                   <div className="flex items-center">
@@ -175,7 +175,7 @@ function Expenses() {
                   </div>
                 </th>
                 <th
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer"
                   onClick={() => handleSort("category")}
                 >
                   <div className="flex items-center">
@@ -189,7 +189,7 @@ function Expenses() {
                   </div>
                 </th>
                 <th
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+                  className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider cursor-pointer"
                   onClick={() => handleSort("amount")}
                 >
                   <div className="flex items-center">
@@ -202,27 +202,27 @@ function Expenses() {
                       ))}
                   </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
                   Description
                 </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-bg-secondary divide-y divide-border-color">
               {sortedExpenses.map((expense) => (
-                <tr key={expense.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <tr key={expense.id} className="hover:bg-bg-tertiary">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                     {format(parseISO(expense.date), "MMM dd, yyyy")}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-text-primary">
                     {expense.category}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-text-primary">
                     ${expense.amount.toFixed(2)}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">
+                  <td className="px-6 py-4 text-sm text-text-secondary">
                     {expense.description}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -231,13 +231,13 @@ function Expenses() {
                         setSelectedExpense(expense);
                         setIsModalOpen(true);
                       }}
-                      className="text-indigo-600 hover:text-indigo-900 mr-4"
+                      className="text-accent-primary hover:text-accent-primary-hover mr-4"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => dispatch(deleteExpense(expense.id))}
-                      className="text-red-600 hover:text-red-900"
+                      className="text-error hover:text-error"
                     >
                       Delete
                     </button>
@@ -248,7 +248,7 @@ function Expenses() {
                 <tr>
                   <td
                     colSpan="5"
-                    className="px-6 py-4 text-center text-gray-500"
+                    className="px-6 py-4 text-center text-text-secondary"
                   >
                     No expenses found
                   </td>

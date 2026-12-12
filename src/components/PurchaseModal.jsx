@@ -63,14 +63,14 @@ function PurchaseModal({ isOpen, onClose, product }) {
     >
       <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
         <div
-          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+          className="fixed inset-0 bg-overlay/50 transition-opacity"
           aria-hidden="true"
         ></div>
-        <div className="relative inline-block w-full max-w-md p-6 my-8 text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
+        <div className="relative inline-block w-full max-w-md p-6 my-8 text-left align-middle transition-all transform bg-bg-secondary shadow-xl rounded-2xl">
           <div className="absolute top-4 right-4">
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-500 focus:outline-none"
+              className="text-text-tertiary hover:text-text-secondary focus:outline-none"
             >
               <span className="sr-only">Close</span>
               <svg
@@ -90,17 +90,17 @@ function PurchaseModal({ isOpen, onClose, product }) {
           </div>
 
           <h2 className="text-xl font-bold mb-6">Add Stock Purchase</h2>
-          <p className="text-gray-600 mb-4">Product: {product.name}</p>
+          <p className="text-text-secondary mb-4">Product: {product.name}</p>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-md">
+            <div className="mb-4 p-3 bg-error/10 text-error rounded-md">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-text-secondary">
                 Purchase Date
               </label>
               <input
@@ -115,7 +115,7 @@ function PurchaseModal({ isOpen, onClose, product }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-text-secondary">
                 Quantity
               </label>
               <input
@@ -131,7 +131,7 @@ function PurchaseModal({ isOpen, onClose, product }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-text-secondary">
                 Cost per Unit
               </label>
               <input
@@ -148,7 +148,7 @@ function PurchaseModal({ isOpen, onClose, product }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-text-secondary">
                 Supplier
               </label>
               <input
@@ -163,7 +163,7 @@ function PurchaseModal({ isOpen, onClose, product }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-text-secondary">
                 Notes
               </label>
               <textarea

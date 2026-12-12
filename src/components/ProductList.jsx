@@ -23,7 +23,7 @@ const ProductList = ({ onAddToCart, searchTerm, billType }) => {
         />
       ))}
       {filteredProducts.length === 0 && (
-        <p className="col-span-full text-center text-gray-500 py-4">
+        <p className="col-span-full text-center text-text-secondary py-4">
           No products found
         </p>
       )}

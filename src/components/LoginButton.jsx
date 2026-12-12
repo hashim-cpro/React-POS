@@ -23,6 +23,7 @@ import triangle from "../assets/triangle.svg";
 import editIcon from "../assets/edit.svg";
 import illustartion from "../assets/illustration.png";
 import OtpInput from "react-otp-input";
+import { themeColor } from "../utils/theme";
 
 // eslint-disable-next-line react/prop-types
 export default function LoginButton({ isCollapsed }) {
@@ -218,7 +219,7 @@ export default function LoginButton({ isCollapsed }) {
     <div className="fixed top-[65px] sm:right-6 right-[5px] shadow sm:rounded-[10px] rounded-[6px] p-0 z-20">
       {user ? (
         <div
-          className={`p-3 w-[332px]  bg-white sm:rounded-[10px] rounded-[6px] relative${
+          className={`p-3 w-[332px]  bg-bg-secondary sm:rounded-[10px] rounded-[6px] relative${
             isCollapsed ? "items-center" : ""
           }`}
         >
@@ -239,19 +240,19 @@ export default function LoginButton({ isCollapsed }) {
               url={profilePictureUrl}
               size={isCollapsed ? "small" : "medium"}
             />
-            <span className="h-[18px] w-[18px] rounded-full bg-[#9747ff] flex align-middle justify-center absolute top-[50px] left-[53px] z-10">
+            <span className="h-[18px] w-[18px] rounded-full bg-accent-primary flex align-middle justify-center absolute top-[50px] left-[53px] z-10">
               <img src={editIcon} alt="edit" className="w-[10px]" />
             </span>
             {!isCollapsed && (
               <div className="ml-3 overflow-hidden">
-                <p className="text-[20px] font-poppins font-[500] text-black truncate m-0">
+                <p className="text-[20px] font-poppins font-[500] text-text-primary truncate m-0">
                   {user.name || "User"}
                 </p>
-                <p className="text-[13px] font-[400] text-[#9747ff] truncate m-[-7px_0_0_0]">
+                <p className="text-[13px] font-[400] text-accent-primary truncate m-[-7px_0_0_0]">
                   {user.email}
                 </p>
                 {syncing && (
-                  <p className="text-xs text-blue-500">Syncing data...</p>
+                  <p className="text-xs text-info">Syncing data...</p>
                 )}
               </div>
             )}
@@ -260,19 +261,19 @@ export default function LoginButton({ isCollapsed }) {
             <Link
               key="/settings"
               to="/settings"
-              className="sm:hidden w-2/5 px-4 py-2 flex items-center justify-center bg-white text-black border border-black focus:bg-black focus:text-white rounded-lg transition-colors"
+              className="sm:hidden w-2/5 px-4 py-2 flex items-center justify-center bg-bg-secondary text-text-primary border border-text-primary focus:bg-text-primary focus:text-on-accent rounded-lg transition-colors"
             >
               Settings
             </Link>
             <button
               onClick={handleLogout}
               disabled={isLoading}
-              className={`w-2/5 sm:w-full flex items-center justify-center bg-[#ff5364] text-white rounded-lg hover:bg-[#d14452] transition-colors ${
+              className={`w-2/5 sm:w-full flex items-center justify-center bg-accent-secondary text-on-accent rounded-lg hover:bg-accent-secondary-hover transition-colors ${
                 isCollapsed ? "p-2" : "px-4 py-2"
               }`}
             >
               {isLoading ? (
-                <div className="animate-spin h-5 w-5 border-2 border-white rounded-full" />
+                <div className="animate-spin h-5 w-5 border-2 border-on-accent rounded-full" />
               ) : isCollapsed ? (
                 <span className="sr-only">Logout</span>
               ) : (
@@ -284,7 +285,7 @@ export default function LoginButton({ isCollapsed }) {
       ) : (
         <button
           onClick={() => setIsModalOpen(true)}
-          className={`w-24 flex items-center justify-center bg-[#9747ff] text-white font-poppins font-semibold text-sm rounded-[30px] hover:bg-[#5d1d95] transition-colors fixed sm:top-3 top-[10px] right-6 ${
+          className={`w-24 flex items-center justify-center bg-accent-primary text-on-accent font-poppins font-semibold text-sm rounded-[30px] hover:bg-accent-primary-hover transition-colors fixed sm:top-3 top-[10px] right-6 ${
             isCollapsed ? "p-2" : "px-4 py-2"
           }`}
         >
@@ -296,11 +297,11 @@ export default function LoginButton({ isCollapsed }) {
       {isProfileModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-center justify-center min-h-screen px-4">
-            <div className="fixed inset-0 bg-black opacity-50" />
-            <div className="relative bg-white rounded-lg p-8 max-w-md w-full">
+            <div className="fixed inset-0 bg-overlay/50" />
+            <div className="relative bg-bg-secondary rounded-lg p-8 max-w-md w-full">
               <button
                 onClick={() => setIsProfileModalOpen(false)}
-                className="absolute top-4 right-4 text-gray-400 hover:text-gray-500"
+                className="absolute top-4 right-4 text-text-tertiary hover:text-text-secondary"
               >
                 <span className="sr-only">Close</span>
                 <svg
@@ -327,16 +328,16 @@ export default function LoginButton({ isCollapsed }) {
                 />
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label className="block text-sm font-medium text-text-secondary">
                       Name
                     </label>
-                    <p className="mt-1 text-gray-900">{user?.name}</p>
+                    <p className="mt-1 text-text-primary">{user?.name}</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label className="block text-sm font-medium text-text-secondary">
                       Email
                     </label>
-                    <p className="mt-1 text-gray-900">{user?.email}</p>
+                    <p className="mt-1 text-text-primary">{user?.email}</p>
                   </div>
                 </div>
               </div>
@@ -349,11 +350,11 @@ export default function LoginButton({ isCollapsed }) {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-center justify-center min-h-screen px-4">
-            <div className="fixed inset-0 bg-[#ffffff7b] backdrop-blur-sm" />
-            <div className="relative bg-white p-0 lg:max-w-[70%] max-w-full w-full h-[80vh] rounded-xl shadow-lg flex lg:flex-row flex-col items-center justify-center overflow-hidden">
+            <div className="fixed inset-0 bg-bg-secondary/50 backdrop-blur-sm" />
+            <div className="relative bg-bg-secondary p-0 lg:max-w-[70%] max-w-full w-full h-[80vh] rounded-xl shadow-lg flex lg:flex-row flex-col items-center justify-center overflow-hidden">
               <button
                 onClick={resetForm}
-                className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full text-black bg-white"
+                className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full text-text-primary bg-bg-secondary"
               >
                 <span className="sr-only">Close</span>
                 <svg
@@ -371,7 +372,7 @@ export default function LoginButton({ isCollapsed }) {
                 </svg>
               </button>
               <div className="flex flex-col gap-4 items-center justify-center lg:w-3/5 w-full">
-                <h2 className="text-center text-black text-5xl font-bold font-['Poppins']">
+                <h2 className="text-center text-text-primary text-5xl font-bold font-['Poppins']">
                   {showOTPInput
                     ? "Verify Email"
                     : isLogin
@@ -380,7 +381,7 @@ export default function LoginButton({ isCollapsed }) {
                 </h2>
 
                 {error && (
-                  <div className="m-4 p-3 bg-red-50 text-red-700 rounded-[6px] w-9/12">
+                  <div className="m-4 p-3 bg-error/10 text-error rounded-[6px] w-9/12">
                     {error}
                   </div>
                 )}
@@ -389,7 +390,7 @@ export default function LoginButton({ isCollapsed }) {
                   <form onSubmit={handleVerifyOTP} className="space-y-4 w-full">
                     <div className="flex items-center justify-center flex-col">
                       <span>
-                        <label className="block text-black/50 text-xs font-bold font-poppins pl-4">
+                        <label className="block text-text-secondary text-xs font-bold font-poppins pl-4">
                           Enter OTP
                         </label>
                         <OtpInput
@@ -397,15 +398,16 @@ export default function LoginButton({ isCollapsed }) {
                           onChange={setOTP}
                           numInputs={6}
                           inputStyle={{
-                            background: "#e6e9f3",
+                            background: themeColor("input-bg"),
+                            color: themeColor("text-primary"),
                             borderRadius: "10px",
                             height: "40px",
                             width: "40px",
                             margin: "0 5px",
                             fontSize: "20px",
                             textAlign: "center",
-                            borderColor: "#9747ff",
-                            outlineColor: "#9747ff",
+                            borderColor: themeColor("accent-primary"),
+                            outlineColor: themeColor("accent-primary"),
                           }}
                           renderSeparator={<span>-</span>}
                           renderInput={(props) => <input {...props} />}
@@ -416,10 +418,10 @@ export default function LoginButton({ isCollapsed }) {
                       <button
                         type="submit"
                         disabled={isLoading}
-                        className="w-[103px] h-10 bg-[#9747ff] rounded-[30px] text-white font-semibold flex items-center justify-center"
+                        className="w-[103px] h-10 bg-accent-primary rounded-[30px] text-on-accent font-semibold flex items-center justify-center"
                       >
                         {isLoading ? (
-                          <div className="animate-spin h-5 w-5 border-2 border-white rounded-full" />
+                          <div className="animate-spin h-5 w-5 border-2 border-on-accent rounded-full" />
                         ) : (
                           "Verify OTP"
                         )}
@@ -431,13 +433,13 @@ export default function LoginButton({ isCollapsed }) {
                     {!isLogin && (
                       <div className="flex items-center flex-col">
                         <span className="w-9/12 flex flex-col">
-                          <label className="block text-black/50 text-xs font-bold font-poppins pl-4 float-left">
+                          <label className="block text-text-secondary text-xs font-bold font-poppins pl-4 float-left">
                             Username
                           </label>
                           <input
                             type="text"
                             required={!isLogin}
-                            className="h-10 w-full bg-[#e6e9f3] rounded-[30px] border-2 focus:border-[#9747ff] focus:outline-none focus:bg-[#e6e9f3] indent-4"
+                            className="h-10 w-full bg-input-bg rounded-[30px] border-2 focus:border-accent-primary focus:outline-none focus:bg-input-bg indent-4"
                             value={formData.name}
                             onChange={(e) =>
                               setFormData({ ...formData, name: e.target.value })
@@ -450,13 +452,13 @@ export default function LoginButton({ isCollapsed }) {
                     <div className="flex items-center flex-col">
                       <span className="w-9/12 flex flex-col">
                         {" "}
-                        <label className="block  text-black/50 text-xs font-bold font-poppins pl-4">
+                        <label className="block  text-text-secondary text-xs font-bold font-poppins pl-4">
                           Email
                         </label>
                         <input
                           type="email"
                           required
-                          className="h-10 w-full bg-[#e6e9f3] rounded-[30px] border-2 focus:border-[#9747ff] focus:outline-none focus:bg-[#e6e9f3] indent-4"
+                          className="h-10 w-full bg-input-bg rounded-[30px] border-2 focus:border-accent-primary focus:outline-none focus:bg-input-bg indent-4"
                           value={formData.email}
                           onChange={(e) =>
                             setFormData({ ...formData, email: e.target.value })
@@ -467,14 +469,14 @@ export default function LoginButton({ isCollapsed }) {
 
                     <div className="flex items-center flex-col">
                       <span className="w-9/12 flex flex-col">
-                        <label className="block  text-black/50 text-xs font-bold font-poppins pl-4">
+                        <label className="block  text-text-secondary text-xs font-bold font-poppins pl-4">
                           Password
                         </label>
                         <div className="relative w-full">
                           <input
                             type={showPassword ? "text" : "password"}
                             required
-                            className="h-10 w-full bg-[#e6e9f3] rounded-[30px] border-2 focus:border-[#9747ff] focus:outline-none focus:bg-[#e6e9f3] indent-4 pr-10"
+                            className="h-10 w-full bg-input-bg rounded-[30px] border-2 focus:border-accent-primary focus:outline-none focus:bg-input-bg indent-4 pr-10"
                             value={formData.password}
                             onChange={(e) =>
                               setFormData({
@@ -497,7 +499,7 @@ export default function LoginButton({ isCollapsed }) {
                                   alert("Please add a valid email!");
                                 }
                               }}
-                              className="block  text-[#9747ff] text-xs font-medium font-poppins pl-4  my-2 cursor-pointer hover:text-[#6947ff]"
+                              className="block  text-accent-primary text-xs font-medium font-poppins pl-4  my-2 cursor-pointer hover:text-accent-primary-hover"
                             >
                               Forgot Password?
                             </p>
@@ -505,7 +507,7 @@ export default function LoginButton({ isCollapsed }) {
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-[21px] transform -translate-y-1/2 text-gray-500 hover:text-black focus:outline-none"
+                            className="absolute right-3 top-[21px] transform -translate-y-1/2 text-text-secondary hover:text-text-primary focus:outline-none"
                           >
                             {showPassword ? (
                               <img src={eyeOpen} alt="showpass" />
@@ -520,10 +522,10 @@ export default function LoginButton({ isCollapsed }) {
                       <button
                         type="submit"
                         disabled={isLoading}
-                        className="w-[103px] h-10 bg-[#9747ff] rounded-[30px] text-white font-semibold flex items-center justify-center"
+                        className="w-[103px] h-10 bg-accent-primary rounded-[30px] text-on-accent font-semibold flex items-center justify-center"
                       >
                         {isLoading ? (
-                          <div className="animate-spin h-5 w-5 border-2 border-white rounded-full" />
+                          <div className="animate-spin h-5 w-5 border-2 border-on-accent rounded-full" />
                         ) : isLogin ? (
                           "Login"
                         ) : (
@@ -534,7 +536,7 @@ export default function LoginButton({ isCollapsed }) {
                     <div className="text-center mt-4">
                       <button
                         type="button"
-                        className="text-sm text-black"
+                        className="text-sm text-text-primary"
                         onClick={() => {
                           setIsLogin(!isLogin);
                           setError("");
@@ -543,7 +545,7 @@ export default function LoginButton({ isCollapsed }) {
                         {isLogin
                           ? "Don't have an account? "
                           : "Already have an account? "}
-                        <b className="text-[#9747ff] font-medium  hover:text-[#a058fe]">
+                        <b className="text-accent-primary font-medium  hover:text-accent-primary-hover">
                           {isLogin ? "Sign Up" : "Login"}
                         </b>
                       </button>
@@ -551,16 +553,16 @@ export default function LoginButton({ isCollapsed }) {
                   </form>
                 )}
               </div>
-              <div className="lg:flex hidden flex-col items-center justify-center w-2/5 bg-[#9747ff] h-full">
+              <div className="lg:flex hidden flex-col items-center justify-center w-2/5 bg-accent-primary h-full">
                 <img
                   src={illustartion}
                   alt="illustration"
                   className="w-auto h-3/5"
                 />
-                <div className="text-center text-white text-base font-bold font-poppins">
+                <div className="text-center text-on-accent text-base font-bold font-poppins">
                   Manage your whole business in 1 place!
                 </div>
-                <div className="pl-1 pr-1 mt-2 text-center text-white text-xs font-poppins leading-[15px]">
+                <div className="pl-1 pr-1 mt-2 text-center text-on-accent text-xs font-poppins leading-[15px]">
                   Order up is your one stop shop to get free of all the
                   difficult and complex business management.
                 </div>

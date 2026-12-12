@@ -59,7 +59,7 @@ function PaymentSection({ total, onPaymentComplete }) {
         {payments.map((payment, index) => (
           <div
             key={index}
-            className="flex justify-between items-center bg-gray-50 p-2 rounded"
+            className="flex justify-between items-center bg-bg-tertiary p-2 rounded"
           >
             <span>
               {paymentMethods.find((m) => m.id === payment.method)?.label}
