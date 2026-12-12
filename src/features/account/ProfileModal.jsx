@@ -1,17 +1,24 @@
-import DetailRow from "../../components/DetailRow";
-import Modal from "../../components/Modal";
-import ProfilePictureUploader from "./ProfilePictureUploader";
+import CloseButton from "../../components/CloseButton";
+import ImageUploader from "./ImageUploader";
+import ProfileField from "./ProfileField";
 
 export default function ProfileModal({ user, onClose }) {
   return (
-    <Modal title="Profile Settings" size="sm" onClose={onClose}>
-      <div className="space-y-6">
-        <ProfilePictureUploader />
-        <div className="space-y-2">
-          <DetailRow label="Name" value={user.name} />
-          <DetailRow label="Email" value={user.email} />
+    <div className="fixed inset-0 z-50 overflow-y-auto">
+      <div className="flex items-center justify-center min-h-screen px-4">
+        <div className="fixed inset-0 bg-overlay/50" />
+        <div className="relative bg-bg-secondary rounded-lg p-8 max-w-md w-full">
+          <CloseButton onClick={onClose} className="absolute top-4 right-4" />
+          <h2 className="text-2xl font-bold mb-6">Profile Settings</h2>
+          <div className="space-y-6">
+            <ImageUploader />
+            <div className="space-y-4">
+              <ProfileField label="Name" value={user.name} />
+              <ProfileField label="Email" value={user.email} />
+            </div>
+          </div>
         </div>
       </div>
-    </Modal>
+    </div>
   );
 }

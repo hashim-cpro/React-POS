@@ -58,11 +58,12 @@ export const addToCart = (product) => (dispatch) => {
   dispatch(stockAdjusted({ id: product.id, delta: -1 }));
 };
 
-export const changeQuantity = (item, requested) => (dispatch, getState) => {
-  const limit = item.quantity + availableStock(getState(), item.id);
-  const quantity = Math.min(Math.max(1, Math.floor(requested) || 1), limit);
+export const changeQuantity = (item, quantity) => (dispatch, getState) => {
+  if (Number.isNaN(quantity) || quantity < 0) return true;
+  if (quantity - item.quantity > availableStock(getState(), item.id)) return false;
   dispatch(quantityChanged({ id: item.id, quantity }));
   dispatch(stockAdjusted({ id: item.id, delta: item.quantity - quantity }));
+  return true;
 };
 
 export const removeFromCart = (item) => (dispatch) => {

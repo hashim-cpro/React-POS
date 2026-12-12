@@ -4,7 +4,7 @@ export const BASE_THEME_ID = "light";
 export const SYSTEM_THEME_ID = "system";
 
 const SYSTEM_THEMES = { light: "light", dark: "dark" };
-const MERGED_GROUPS = ["color", "radius", "font", "shadow"];
+const MERGED_GROUPS = ["color", "effect"];
 
 const definitions = Object.fromEntries(
   Object.entries(presets).map(([path, definition]) => [path.match(/([^/]+)\.json$/)[1], definition])
@@ -27,9 +27,16 @@ const resolve = (id, lineage = []) => {
   };
 };
 
+const PRIMARY_THEME_IDS = Object.values(SYSTEM_THEMES);
+
+const rank = (theme) => {
+  const index = PRIMARY_THEME_IDS.indexOf(theme.id);
+  return index === -1 ? PRIMARY_THEME_IDS.length : index;
+};
+
 export const themes = Object.keys(definitions)
   .map((id) => resolve(id))
-  .sort((a, b) => a.name.localeCompare(b.name));
+  .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 
 export const findTheme = (id) =>
   themes.find((theme) => theme.id === id) ?? themes.find((theme) => theme.id === BASE_THEME_ID);

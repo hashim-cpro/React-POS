@@ -1,9 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { loadUserData } from "../../store/userData";
-import { SYSTEM_THEME_ID } from "../../theme/themes";
+import { BASE_THEME_ID } from "../../theme/themes";
 
 const initialState = {
-  settings: { theme: SYSTEM_THEME_ID },
+  settings: { theme: BASE_THEME_ID },
   profilePictureUrl: "",
   profilePictureId: "",
 };

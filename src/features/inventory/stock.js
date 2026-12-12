@@ -1,16 +1,16 @@
 const DEFAULT_MIN_STOCK = 5;
 
 export const STOCK_STATUSES = {
-  in: { label: "In Stock", tone: "success" },
-  low: { label: "Low Stock", tone: "warning" },
-  out: { label: "Out of Stock", tone: "danger" },
+  inStock: { label: "In Stock", tone: "success" },
+  lowStock: { label: "Low Stock", tone: "warning" },
+  outOfStock: { label: "Out of Stock", tone: "error" },
 };
 
 export const minStockLevel = (product) => product.minStockLevel || DEFAULT_MIN_STOCK;
 
 export const stockStatus = (product) => {
-  if (product.quantity <= 0) return "out";
-  return product.quantity <= minStockLevel(product) ? "low" : "in";
+  if (product.quantity <= 0) return "outOfStock";
+  return product.quantity <= minStockLevel(product) ? "lowStock" : "inStock";
 };
 
-export const needsRestock = (product) => stockStatus(product) !== "in";
+export const needsRestock = (product) => stockStatus(product) !== "inStock";

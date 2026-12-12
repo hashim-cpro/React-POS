@@ -1,43 +1,52 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import Alert from "../../components/Alert";
-import Button from "../../components/Button";
+import OtpInput from "react-otp-input";
 import Form from "../../components/Form";
-import FormField from "../../components/FormField";
-import Text from "../../components/Text";
-import useAsync from "../../hooks/useAsync";
+import { themeColor } from "../../theme/tokens";
 import { verifySignUp } from "./authSlice";
+import PillButton from "./PillButton";
 
-export default function VerificationForm({ registration, onVerified }) {
+const OTP_STYLE = {
+  background: themeColor("input-bg"),
+  color: themeColor("text-primary"),
+  borderRadius: "10px",
+  height: "40px",
+  width: "40px",
+  margin: "0 5px",
+  fontSize: "20px",
+  textAlign: "center",
+  borderColor: themeColor("accent-primary"),
+  outlineColor: themeColor("accent-primary"),
+};
+
+export default function VerificationForm({ registration, submitting, run, onVerified }) {
   const dispatch = useDispatch();
-  const [code, setCode] = useState("");
+  const [otp, setOtp] = useState("");
 
-  const verify = useAsync(async () => {
-    await dispatch(verifySignUp({ userId: registration.userId, secret: code })).unwrap();
-    onVerified();
-  });
-
+  const verify = () =>
+    run(async () => {
+      await dispatch(verifySignUp({ userId: registration.userId, secret: otp })).unwrap();
+      onVerified();
+    });
 
   return (
-    <Form onSubmit={verify.run} className="w-full max-w-sm space-y-4">
-      <Text variant="muted" className="text-center">
-        Enter the 6-digit code sent to {registration.email}
-      </Text>
-      {verify.error && <Alert>{verify.error}</Alert>}
-      <FormField
-        label="Verification code"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        pattern="[0-9]{6}"
-        maxLength={6}
-        required
-        className="text-center"
-        value={code}
-        onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-      />
-      <Button type="submit" block loading={verify.loading}>
-        Verify
-      </Button>
+    <Form onSubmit={verify} className="space-y-4 w-full">
+      <div className="flex items-center justify-center flex-col">
+        <span>
+          <label className="block text-text-secondary text-xs font-bold font-poppins pl-4">Enter OTP</label>
+          <OtpInput
+            value={otp}
+            onChange={setOtp}
+            numInputs={6}
+            inputStyle={OTP_STYLE}
+            renderSeparator={<span>-</span>}
+            renderInput={(props) => <input {...props} />}
+          />
+        </span>
+      </div>
+      <div className="flex items-center justify-center w-full">
+        <PillButton loading={submitting}>Verify OTP</PillButton>
+      </div>
     </Form>
   );
 }

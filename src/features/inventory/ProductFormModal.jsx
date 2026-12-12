@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import Alert from "../../components/Alert";
+import Form from "../../components/Form";
+import FormActions from "../../components/FormActions";
 import FormField from "../../components/FormField";
-import FormModal from "../../components/FormModal";
+import Modal from "../../components/Modal";
 import TextArea from "../../components/TextArea";
 import useForm from "../../hooks/useForm";
 import { unique } from "../../lib/math";
 import { priceErrors, suggestedPrices } from "../../lib/pricing";
+import CategoryField from "./CategoryField";
 import { productAdded, productUpdated, selectProducts } from "./inventorySlice";
 import generateSku from "./sku";
 
@@ -43,11 +47,14 @@ const isDuplicate = (products, candidate, editingId) =>
       product.category.toLowerCase() === candidate.category.toLowerCase()
   );
 
+const NUMBER_INPUT = { type: "number", min: "0", required: true };
+
 export default function ProductFormModal({ product, onClose }) {
   const dispatch = useDispatch();
   const products = useSelector(selectProducts);
-  const { values, field } = useForm(toFormValues(product));
+  const { values, field, setValue } = useForm(toFormValues(product));
   const [error, setError] = useState("");
+  const [pricingErrors, setPricingErrors] = useState([]);
   const suggested = suggestedPrices(Number(values.purchaseRate) || 0);
 
   const submit = () => {
@@ -58,7 +65,7 @@ export default function ProductFormModal({ product, onClose }) {
     }
     const errors = priceErrors(candidate);
     if (errors.length) {
-      setError(errors.join("\n"));
+      setPricingErrors(errors);
       return;
     }
     dispatch(
@@ -70,28 +77,54 @@ export default function ProductFormModal({ product, onClose }) {
   };
 
   return (
-    <FormModal
-      title={product ? "Edit Product" : "Add New Product"}
-      size="lg"
-      error={error}
-      submitLabel={product ? "Save Changes" : "Add Product"}
-      onSubmit={submit}
-      onClose={onClose}
-    >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField label="Name" className="sm:col-span-2" required {...field("name")} />
-        <FormField label="Purchase Rate" type="number" min="0" step="any" required {...field("purchaseRate")} />
-        <FormField label="Retail Price" type="number" min="0" step="any" placeholder={`≥ ${suggested.retail}`} required {...field("retailPrice")} />
-        <FormField label="Wholesale Price" type="number" min="0" step="any" placeholder={`≈ ${suggested.wholesale}`} required {...field("wholesalePrice")} />
-        <FormField label="Min. Wholesale Quantity" type="number" min="1" required {...field("minWholesaleQty")} />
-        <FormField label="Current Stock" type="number" min="0" required {...field("quantity")} />
-        <FormField label="Min. Stock Level" type="number" min="0" required {...field("minStockLevel")} />
-        <FormField label="Category" suggestions={unique(products.map((entry) => entry.category))} required {...field("category")} />
-        <FormField label="Location" {...field("location")} />
-        {product && <FormField label="SKU" value={product.sku} disabled readOnly />}
-        <FormField label="Description" as={TextArea} className="sm:col-span-2" {...field("description")} />
-        <FormField label="Image URL" type="url" placeholder="https://example.com/image.jpg" className="sm:col-span-2" {...field("image")} />
-      </div>
-    </FormModal>
+    <Modal title={product ? "Edit Product" : "Add New Product"} className="p-8 max-w-2xl" onClose={onClose}>
+      {error && <Alert className="mb-4 p-3 rounded-md">{error}</Alert>}
+      {pricingErrors.length > 0 && (
+        <Alert className="mb-4 p-3 rounded-md">
+          {pricingErrors.map((message) => (
+            <div key={message}>{message}</div>
+          ))}
+        </Alert>
+      )}
+      <Form onSubmit={submit} className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormField
+            label="Name"
+            className="sm:col-span-2"
+            required
+            {...field("name")}
+            onChange={(event) => {
+              setValue("name", event.target.value);
+              setError("");
+            }}
+          />
+          <FormField label="Purchase Rate" {...NUMBER_INPUT} step="1" {...field("purchaseRate")} />
+          <FormField label="Retail Price" {...NUMBER_INPUT} step="1" placeholder={`>=${suggested.retail}`} {...field("retailPrice")} />
+          <FormField label="Wholesale Price" {...NUMBER_INPUT} step="1" placeholder={`>=${suggested.wholesale}`} {...field("wholesalePrice")} />
+          <FormField label="Min. Wholesale Quantity" {...NUMBER_INPUT} min="1" {...field("minWholesaleQty")} />
+          <FormField label="Current Stock" {...NUMBER_INPUT} {...field("quantity")} />
+          <FormField label="Min. Stock Level" {...NUMBER_INPUT} {...field("minStockLevel")} />
+          <CategoryField
+            value={values.category}
+            categories={unique(products.map((entry) => entry.category))}
+            onChange={(category) => {
+              setValue("category", category);
+              setError("");
+            }}
+          />
+          <FormField label="Location" {...field("location")} />
+          {product && <FormField label="SKU" controlClassName="bg-bg-tertiary" value={product.sku ?? ""} disabled readOnly />}
+          <FormField label="Description" as={TextArea} className="sm:col-span-2" {...field("description")} />
+          <FormField
+            label="Image URL"
+            type="url"
+            placeholder="https://example.com/image.jpg"
+            className="sm:col-span-2"
+            {...field("image")}
+          />
+        </div>
+        <FormActions submitLabel={product ? "Save Changes" : "Add Product"} onCancel={onClose} />
+      </Form>
+    </Modal>
   );
 }

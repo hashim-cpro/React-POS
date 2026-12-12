@@ -22,7 +22,9 @@ const authSlice = createSlice({
   reducers: {},
   extraReducers: (builder) =>
     builder
-      .addCase(restoreSession.fulfilled, setUser)
+      .addCase(restoreSession.fulfilled, (state, action) => {
+        if (action.payload) setUser(state, action);
+      })
       .addCase(signIn.fulfilled, setUser)
       .addCase(verifySignUp.fulfilled, (state, action) => {
         setUser(state, action);

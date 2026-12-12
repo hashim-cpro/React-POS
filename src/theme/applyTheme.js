@@ -18,5 +18,5 @@ export default function applyTheme(theme, root = document.documentElement) {
     })
   );
   root.style.colorScheme = theme.type;
-  root.dataset.theme = theme.id;
+  root.dataset.theme = theme.type;
 }

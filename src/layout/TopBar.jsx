@@ -1,29 +1,32 @@
 import { useSelector } from "react-redux";
-import { BellIcon } from "@heroicons/react/24/outline";
-import Button from "../components/Button";
-import IconButton from "../components/IconButton";
-import AccountMenu from "../features/account/AccountMenu";
-import AuthModal from "../features/auth/AuthModal";
-import { selectUser } from "../features/auth/authSlice";
-import useModal from "../hooks/useModal";
+import bellIcon from "../assets/bell.svg";
+import profileIcon from "../assets/ProfilePlaceholder.svg";
+import dividerSvg from "../assets/line2.svg";
+import { selectProfilePictureUrl } from "../features/account/accountSlice";
 
-export default function TopBar() {
-  const user = useSelector(selectUser);
-  const auth = useModal();
+export default function TopBar({ onToggleAccount }) {
+  const profilePictureUrl = useSelector(selectProfilePictureUrl);
 
   return (
-    <div className="fixed right-2 top-2 z-30 flex items-center gap-2 rounded-card p-1 sm:right-6 sm:top-3 sm:bg-surface sm:shadow">
-      {user ? (
-        <>
-          <IconButton icon={BellIcon} label="Notifications (coming soon)" />
-          <AccountMenu user={user} />
-        </>
-      ) : (
-        <Button size="sm" className="rounded-full" onClick={() => auth.open()}>
-          Sign Up!
-        </Button>
-      )}
-      {auth.isOpen && <AuthModal onClose={auth.close} />}
+    <div className="fixed sm:top-[12px] top-[7px] right-[5px] sm:right-[24px] sm:w-[116px] w-[95px] h-[46px] sm:bg-bg-secondary rounded-[10px] flex items-center justify-between px-2 py-1 sm:shadow z-20">
+      <div
+        className="w-[35px] h-[35px] flex items-center justify-center rounded-full hover:bg-hover-bg cursor-pointer relative"
+        onClick={() => alert("Notifications go here, (working on it)")}
+      >
+        <span className="h-[10px] w-[10px] bg-accent-secondary absolute top-[5px] right-[8px] rounded-full" />
+        <img src={bellIcon} alt="notifications icon" className="filter-icon" />
+      </div>
+      <img src={dividerSvg} alt="|" className="sm:inline-block hidden" />
+      <span
+        className="cursor-pointer border-bg-secondary hover:border-hover-bg border-[3px] rounded-full"
+        onClick={onToggleAccount}
+      >
+        {profilePictureUrl === "" ? (
+          <img src={profileIcon} alt="Profile Icon" className="h-[31px] border-[2px] border-accent-primary rounded-full" />
+        ) : (
+          <img src={profilePictureUrl} alt="Profile Picture" className="h-[32px] rounded-full" />
+        )}
+      </span>
     </div>
   );
 }

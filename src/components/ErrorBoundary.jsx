@@ -1,10 +1,10 @@
 import { Component } from "react";
-import Alert from "./Alert";
-import Button from "./Button";
-import Text from "./Text";
 
 export default class ErrorBoundary extends Component {
-  state = { error: null };
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
 
   static getDerivedStateFromError(error) {
     return { error };
@@ -17,13 +17,17 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <Alert className="m-6 space-y-3 p-6">
-        <Text variant="title">Something went wrong</Text>
-        <Text>{this.state.error.message}</Text>
-        <Button variant="danger" onClick={() => window.location.reload()}>
+      <div className="p-4 bg-error/10 border border-error/30 rounded-lg">
+        <h2 className="text-error font-semibold mb-2">Something went wrong</h2>
+        <p className="text-error">{this.state.error.message}</p>
+        <button
+          type="button"
+          className="mt-4 px-4 py-2 bg-error text-on-accent rounded hover:bg-error/90"
+          onClick={() => window.location.reload()}
+        >
           Reload Page
-        </Button>
-      </Alert>
+        </button>
+      </div>
     );
   }
 }

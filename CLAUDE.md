@@ -18,12 +18,16 @@
 - `store/`: Redux store setup, persistence and `createRecordsSlice`.
 - `theme/`: theme tokens, presets and theme application.
 
+## Design
+- The visual design is intentional: icons, divider lines, corner rounding, spacing, colours and fonts are all deliberate. Refactors must keep every component pixel-identical. Never restyle or "improve" the design unless explicitly asked.
+- Shared components in `components/` reproduce the existing markup and classes exactly. Before changing one, check every page that uses it.
+
 ## Theming
-- All styling comes from theme tokens. Never hard-code colours, radii, fonts or shadows.
-- Tailwind only exposes theme colours (`bg-surface`, `text-content`, `bg-primary`, …), so raw palette classes like `bg-red-500` will not work.
-- To add a theme, drop a JSON file in `src/theme/presets/`. It is picked up automatically and may use `"extends": "<theme id>"` to override only some values. Adding a theme must never require code changes.
+- All colours come from theme tokens. Never hard-code colours.
+- Tailwind only exposes theme colours (`bg-bg-secondary`, `text-text-primary`, `bg-accent-primary`, …), so raw palette classes like `bg-red-500` will not work.
+- Never build Tailwind class names dynamically (`btn-${variant}`). Tailwind only generates classes it finds written out in full, so map values to complete class names.
+- To add a theme, drop a JSON file in `src/theme/presets/`. It is picked up automatically, appears in Settings, and may use `"extends": "<theme id>"` to override only some values. Adding a theme must never require code changes.
 - To add a new token, add it to `src/theme/tokens.js` and `light.json`, the base theme.
-- Use `rounded-control` for controls (buttons, inputs) and `rounded-card` for containers.
 
 ## Git workflow
 - Never commit or push unless asked. Do new work on a new branch, never directly on `main`.

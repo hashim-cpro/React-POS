@@ -1,14 +1,3 @@
-import cx from "../lib/cx";
-
-export default function Spinner({ className }) {
-  return (
-    <span
-      role="status"
-      aria-label="Loading"
-      className={cx(
-        "inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent",
-        className
-      )}
-    />
-  );
+export default function Spinner() {
+  return <div className="animate-spin h-5 w-5 border-2 border-on-accent rounded-full" />;
 }

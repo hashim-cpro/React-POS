@@ -1,51 +1,45 @@
 import { useDispatch } from "react-redux";
 import { TrashIcon } from "@heroicons/react/24/outline";
-import FormField from "../../components/FormField";
-import IconButton from "../../components/IconButton";
 import QuantityStepper from "../../components/QuantityStepper";
-import Text from "../../components/Text";
-import { formatCurrency, formatPercent } from "../../lib/format";
+import { formatAmount, formatMoney } from "../../lib/format";
 import { marginPercent, maxDiscountPercent } from "../../lib/pricing";
 import { changeQuantity, discountChanged, removeFromCart } from "./cartSlice";
+import DiscountInput from "./DiscountInput";
 
 export default function CartItem({ line }) {
   const dispatch = useDispatch();
-  const maxDiscount = maxDiscountPercent(line.unitPrice, line.purchaseRate);
 
-  const setDiscount = (value) =>
-    dispatch(discountChanged({ id: line.id, discount: Math.min(Math.max(0, Number(value) || 0), maxDiscount) }));
+  const setQuantity = (quantity) => {
+    if (!dispatch(changeQuantity(line, quantity))) alert("Not enough stock available");
+  };
 
   return (
-    <div className="space-y-3 rounded-card border border-border p-3">
-      <div className="flex justify-between gap-2">
-        <div className="min-w-0">
-          <Text className="truncate font-medium">{line.name}</Text>
-          <Text variant="muted">
-            {formatCurrency(line.unitPrice)} × {line.quantity}
-          </Text>
+    <div className="p-3 border border-border-color rounded bg-bg-secondary">
+      <div className="flex justify-between mb-2">
+        <div className="flex-1">
+          <p className="font-medium text-text-primary">{line.name}</p>
+          <p className="text-sm text-text-secondary">
+            {formatMoney(line.unitPrice)} x {line.quantity}
+          </p>
           {line.discount > 0 && (
-            <Text variant="muted" className="text-success">
-              Discount {formatPercent(line.discount)} (−{formatCurrency(line.unitPrice - line.finalPrice)})
-            </Text>
+            <p className="text-sm text-success">
+              Discount: {line.discount}% ({formatMoney(line.unitPrice - line.finalPrice)})
+            </p>
           )}
-          <Text variant="caption">
-            Margin {formatPercent(marginPercent(line.finalPrice, line.purchaseRate))} · Max discount{" "}
-            {formatPercent(maxDiscount)}
-          </Text>
+          <p className="text-xs text-text-tertiary">Profit Margin: {formatAmount(marginPercent(line.finalPrice, line.purchaseRate))}%</p>
         </div>
-        <IconButton icon={TrashIcon} label="Remove item" variant="ghost-danger" onClick={() => dispatch(removeFromCart(line))} />
+        <div className="flex items-start space-x-2">
+          <QuantityStepper value={line.quantity} onChange={setQuantity} />
+          <button type="button" className="p-1 text-error hover:bg-error/10 rounded" onClick={() => dispatch(removeFromCart(line))}>
+            <TrashIcon className="h-4 w-4" />
+          </button>
+        </div>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <QuantityStepper value={line.quantity} onChange={(quantity) => dispatch(changeQuantity(line, quantity))} />
-        <FormField
-          label="Discount %"
-          type="number"
-          min="0"
-          max={maxDiscount}
-          step="0.1"
+      <div className="mt-2">
+        <DiscountInput
           value={line.discount}
-          onChange={(event) => setDiscount(event.target.value)}
-          className="w-24 shrink-0"
+          max={maxDiscountPercent(line.unitPrice, line.purchaseRate)}
+          onChange={(discount) => dispatch(discountChanged({ id: line.id, discount }))}
         />
       </div>
     </div>

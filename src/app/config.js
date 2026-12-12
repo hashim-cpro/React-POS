@@ -1,9 +1,8 @@
 export const appConfig = {
   name: "OrderUp",
   tagline: "Manage your whole business in 1 place!",
-  pitch: "OrderUp is your one stop shop to get free of all the difficult and complex business management.",
-  locale: "en-US",
-  currency: "USD",
+  pitch: "Order up is your one stop shop to get free of all the difficult and complex business management.",
+  currencySymbol: "$",
   store: {
     address: "123 Main Street, City, State 12345",
     phone: "(555) 123-4567",

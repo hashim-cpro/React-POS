@@ -1,6 +1,5 @@
 import cx from "../lib/cx";
-import { fieldClass } from "./fieldClass";
 
-export default function TextArea({ rows = 3, className, ...props }) {
-  return <textarea rows={rows} className={cx(fieldClass, className)} {...props} />;
+export default function TextArea({ className, ...props }) {
+  return <textarea rows="3" className={cx("input", className)} {...props} />;
 }

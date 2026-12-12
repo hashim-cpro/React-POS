@@ -1,19 +1,22 @@
-import { Link } from "react-router-dom";
 import { navigation } from "../app/navigation";
-import Logo from "../components/Logo";
+import logoIcon from "../assets/icon.svg";
+import logoText from "../assets/order-up.svg";
 import NavItem from "./NavItem";
 
 export default function Sidebar() {
   return (
-    <aside className="fixed inset-x-1 top-1 z-20 flex h-12 items-center rounded-card bg-surface px-3 shadow sm:static sm:m-1 sm:h-auto sm:w-36 sm:shrink-0 sm:flex-col sm:px-0 sm:py-4">
-      <Link to="/" aria-label="Home">
-        <Logo />
-      </Link>
-      <nav className="fixed inset-x-1 bottom-1 flex h-[72px] items-center justify-around rounded-card bg-surface shadow sm:static sm:mt-6 sm:h-auto sm:flex-col sm:justify-start sm:gap-2 sm:shadow-none">
-        {navigation.map((item) => (
-          <NavItem key={item.path} {...item} />
+    <div className="bg-bg-secondary flex sm:block sm:w-[140px] sm:h-[calc(100%-8px)] w-[calc(100%-10px)] h-[50px] sm:flex-col flex-row justify-between items-center flex-shrink-0 sm:m-[4px_5px] sm:rounded-[10px] rounded-[6px] shadow fixed sm:static top-[5px] left-[5px] z-20">
+      <div className="m-[0_0_0_-15px] sm:m-0 cursor-pointer">
+        <a href="/" className="flex items-center justify-center sm:flex-col scale-75 sm:scale-100">
+          <img src={logoIcon} alt="Icon" className="m-[-10px_0_0_0] sm:m-0" />
+          <img src={logoText} alt="OrderUp" className="sm:h-[25px] h-[30px]" />
+        </a>
+      </div>
+      <nav className="flex items-center sm:justify-center justify-around sm:flex-col flex-row flex-1 sm:m-[15px_0] m-0 fixed sm:static bottom-[5px] left-[5px] w-[calc(100%-10px)] sm:w-[140px] h-[75px] sm:h-auto bg-bg-secondary sm:rounded-[10px] rounded-[6px] sm:shadow-none shadow z-10">
+        {navigation.map((item, index) => (
+          <NavItem key={item.path} {...item} first={index === 0} />
         ))}
       </nav>
-    </aside>
+    </div>
   );
 }

@@ -3,8 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  ::placeholder {
+    @apply text-text-tertiary;
+  }
+
   body {
-    @apply bg-canvas font-body text-content antialiased;
+    @apply bg-bg-primary text-text-primary transition-colors duration-200;
   }
 
   *,
@@ -12,111 +16,118 @@
   *::after {
     @apply transition-colors duration-200;
   }
+}
 
-  ::-webkit-scrollbar {
-    width: 7px;
-    background: transparent;
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-colors duration-200;
   }
-
-  ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-gradient-to-b from-primary to-accent;
+  .btn-primary {
+    @apply bg-accent-primary text-on-accent hover:bg-accent-primary-hover;
+  }
+  .btn-secondary {
+    @apply bg-bg-secondary text-text-primary border border-border-color hover:bg-bg-tertiary;
+  }
+  .input {
+    @apply w-full px-3 py-2 border border-border-color rounded-lg bg-input-bg text-text-primary placeholder-text-tertiary focus:outline-none focus:ring-2 focus:ring-accent-primary;
+  }
+  .card {
+    @apply bg-bg-secondary border border-border-color rounded-lg shadow transition-all duration-200;
+  }
+  .table-header {
+    @apply bg-bg-tertiary text-text-secondary text-left text-xs font-medium uppercase tracking-wider;
+  }
+  .table-cell {
+    @apply text-text-primary whitespace-nowrap text-sm;
+  }
+  .table-row {
+    @apply hover:bg-bg-tertiary border-b border-border-color;
   }
 }
 
 @font-face {
   font-family: "Phantom Sans";
-  src: url("./assets/fonts/Regular.woff2") format("woff2"),
-    url("./assets/fonts/Regular.woff") format("woff");
+  src: url("./assets/Regular.woff") format("woff"),
+    url("./assets/Regular.woff2") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Phantom Sans";
-  src: url("./assets/fonts/Italic.woff2") format("woff2"),
-    url("./assets/fonts/Italic.woff") format("woff");
+  src: url("./assets/Italic.woff") format("woff"),
+    url("./assets/Italic.woff2") format("woff2");
   font-weight: normal;
   font-style: italic;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Phantom Sans";
-  src: url("./assets/fonts/Bold.woff2") format("woff2"),
-    url("./assets/fonts/Bold.woff") format("woff");
+  src: url("./assets/Bold.woff") format("woff"),
+    url("./assets/Bold.woff2") format("woff2");
   font-weight: bold;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-Thin.ttf") format("truetype");
+  src: url("./assets/Poppins-Thin.ttf") format("truetype");
   font-weight: 100;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-ExtraLight.ttf") format("truetype");
+  src: url("./assets/Poppins-ExtraLight.ttf") format("truetype");
   font-weight: 200;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-Light.ttf") format("truetype");
+  src: url("./assets/Poppins-Light.ttf") format("truetype");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-Regular.ttf") format("truetype");
+  src: url("./assets/Poppins-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-Medium.ttf") format("truetype");
+  src: url("./assets/Poppins-Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-SemiBold.ttf") format("truetype");
+  src: url("./assets/Poppins-SemiBold.ttf") format("truetype");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-Bold.ttf") format("truetype");
+  src: url("./assets/Poppins-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-ExtraBold.ttf") format("truetype");
+  src: url("./assets/Poppins-ExtraBold.ttf") format("truetype");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
-  src: url("./assets/fonts/Poppins-Black.ttf") format("truetype");
+  src: url("./assets/Poppins-Black.ttf") format("truetype");
   font-weight: 900;
   font-style: normal;
   font-display: swap;

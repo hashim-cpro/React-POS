@@ -1,16 +1,5 @@
 import ReactBarcode from "react-barcode";
-import useActiveTheme from "../theme/useActiveTheme";
 
-export default function Barcode({ value, height = 40, width = 1.5, fontSize = 12 }) {
-  const { color } = useActiveTheme();
-  return (
-    <ReactBarcode
-      value={value}
-      height={height}
-      width={width}
-      fontSize={fontSize}
-      lineColor={color.ink}
-      background={color.paper}
-    />
-  );
+export default function Barcode({ value, width = 1.5, height = 40, fontSize = 12 }) {
+  return <ReactBarcode value={value} width={width} height={height} fontSize={fontSize} />;
 }

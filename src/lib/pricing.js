@@ -1,4 +1,4 @@
-import { formatCurrency } from "./format";
+import { formatAmount } from "./format";
 
 const MIN_SALE_MARGIN = 0.1;
 const MIN_LIST_MARGIN = 0.2;
@@ -23,8 +23,8 @@ export const priceErrors = ({ purchaseRate, retailPrice, wholesalePrice }) => {
   const minRetail = purchaseRate * (1 + MIN_LIST_MARGIN);
   return [
     retailPrice < minRetail &&
-      `Retail price must be at least ${formatCurrency(minRetail)} to keep a ${MIN_LIST_MARGIN * 100}% margin`,
-    wholesalePrice <= purchaseRate && "Wholesale price must be greater than the purchase rate",
-    wholesalePrice >= retailPrice && "Wholesale price must be less than the retail price",
+      `Retail price must be at least $${formatAmount(minRetail)} to maintain ${MIN_LIST_MARGIN * 100}% profit margin`,
+    wholesalePrice <= purchaseRate && "Wholesale price must be greater than purchase rate",
+    wholesalePrice >= retailPrice && "Wholesale price must be less than retail price",
   ].filter(Boolean);
 };

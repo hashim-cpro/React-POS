@@ -1,25 +1,17 @@
 import { Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import EmptyState from "../../components/EmptyState";
-import { formatCurrency } from "../../lib/format";
-import useActiveTheme from "../../theme/useActiveTheme";
+import { formatMoney } from "../../lib/format";
+import { chartColors } from "../../theme/tokens";
 
 export default function ExpenseChart({ totals }) {
-  const { chart, color } = useActiveTheme();
-
-  const slices = totals.map((entry, index) => ({ ...entry, fill: chart[index % chart.length] }));
-
-  if (totals.length === 0) return <EmptyState>No expenses this month</EmptyState>;
+  const slices = totals.map((entry, index) => ({ ...entry, fill: chartColors[index % chartColors.length] }));
 
   return (
     <div className="h-64">
+      <h3 className="text-lg font-semibold mb-4">Expense Distribution</h3>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={slices} dataKey="value" nameKey="name" outerRadius={80} stroke={color.surface} />
-          <Tooltip
-            formatter={formatCurrency}
-            contentStyle={{ background: color.surface, borderColor: color.border, color: color.content }}
-            itemStyle={{ color: color.content }}
-          />
+          <Pie data={slices} cx="50%" cy="50%" labelLine={false} outerRadius={80} fill={chartColors[0]} dataKey="value" />
+          <Tooltip formatter={formatMoney} />
           <Legend />
         </PieChart>
       </ResponsiveContainer>
