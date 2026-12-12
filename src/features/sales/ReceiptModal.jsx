@@ -9,7 +9,7 @@ const PRINT_STYLE = "@page { size: 80mm 297mm; margin: 0; } @media print { body 
 
 export default function ReceiptModal({ sale, onClose }) {
   const receiptRef = useRef(null);
-  const print = useReactToPrint({ content: () => receiptRef.current, pageStyle: PRINT_STYLE });
+  const print = useReactToPrint({ contentRef: receiptRef, pageStyle: PRINT_STYLE });
 
   return (
     <Modal title="Receipt Preview" size="sm" onClose={onClose}>
@@ -17,7 +17,7 @@ export default function ReceiptModal({ sale, onClose }) {
         <Receipt ref={receiptRef} sale={sale} />
       </div>
       <div className="flex justify-end">
-        <Button icon={PrinterIcon} onClick={print}>
+        <Button icon={PrinterIcon} onClick={() => print()}>
           Print / Save as PDF
         </Button>
       </div>
