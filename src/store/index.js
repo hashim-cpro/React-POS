@@ -1,25 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
-import cartReducer from "./slices/cartSlice";
-import inventoryReducer from "./slices/inventorySlice";
-import salesReducer from "./slices/salesSlice";
-import purchaseReducer from "./slices/purchaseSlice";
-import expenseReducer from "./slices/expenseSlice";
-import authReducer from "./slices/authSlice";
-import userReducer from "./slices/userSlice";
-import { localStorageMiddleware } from "./middleware/localStorageMiddleware";
+import auth from "../features/auth/authSlice";
+import account from "../features/account/accountSlice";
+import inventory from "../features/inventory/inventorySlice";
+import cart from "../features/sales/cartSlice";
+import sales from "../features/sales/salesSlice";
+import purchases from "../features/purchases/purchasesSlice";
+import expenses from "../features/expenses/expensesSlice";
+import { persistence, restoreSessionState } from "./persistence";
 
-const store = configureStore({
-  reducer: {
-    cart: cartReducer,
-    inventory: inventoryReducer,
-    sales: salesReducer,
-    purchases: purchaseReducer,
-    expenses: expenseReducer,
-    auth: authReducer,
-    userdata: userReducer,
-  },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(localStorageMiddleware),
+export const store = configureStore({
+  reducer: { auth, account, inventory, cart, sales, purchases, expenses },
+  preloadedState: restoreSessionState(),
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(persistence),
 });
-
-export { store };

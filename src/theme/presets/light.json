@@ -1,0 +1,39 @@
+{
+  "name": "Light",
+  "type": "light",
+  "color": {
+    "canvas": "#f6f8fc",
+    "surface": "#ffffff",
+    "surface-muted": "#f3f4f6",
+    "field": "#e6e9f3",
+    "border": "#e5e7eb",
+    "content": "#1f2937",
+    "content-muted": "#4b5563",
+    "content-subtle": "#9db2ce",
+    "primary": "#9747ff",
+    "on-primary": "#ffffff",
+    "accent": "#ff5364",
+    "on-accent": "#ffffff",
+    "success": "#33d6a6",
+    "warning": "#ff8c37",
+    "danger": "#ec3750",
+    "on-danger": "#ffffff",
+    "info": "#338eda",
+    "overlay": "#0f172a",
+    "paper": "#ffffff",
+    "ink": "#000000"
+  },
+  "radius": {
+    "control": "0.5rem",
+    "card": "0.75rem"
+  },
+  "font": {
+    "body": "Poppins, ui-sans-serif, system-ui, sans-serif",
+    "display": "\"Phantom Sans\", Poppins, ui-sans-serif, sans-serif"
+  },
+  "shadow": {
+    "card": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+    "popover": "0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
+  },
+  "chart": ["#0088fe", "#00c49f", "#ffbb28", "#ff8042", "#8884d8", "#82ca9d", "#ffc658", "#ff7300"]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Dark",
+  "type": "dark",
+  "color": {
+    "canvas": "#111827",
+    "surface": "#1f2937",
+    "surface-muted": "#374151",
+    "field": "#374151",
+    "border": "#374151",
+    "content": "#f9fafb",
+    "content-muted": "#d1d5db",
+    "content-subtle": "#6b7280",
+    "success": "#059669",
+    "warning": "#d97706",
+    "danger": "#dc2626",
+    "info": "#2563eb",
+    "overlay": "#000000"
+  },
+  "shadow": {
+    "card": "0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.3)",
+    "popover": "0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4)"
+  }
+}

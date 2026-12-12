@@ -1,0 +1,24 @@
+{
+  "name": "Midnight",
+  "type": "dark",
+  "extends": "dark",
+  "color": {
+    "canvas": "#0b1020",
+    "surface": "#121a2f",
+    "surface-muted": "#1b2540",
+    "field": "#1b2540",
+    "border": "#24304f",
+    "content": "#e2e8f0",
+    "content-muted": "#94a3b8",
+    "content-subtle": "#64748b",
+    "primary": "#2dd4bf",
+    "on-primary": "#042f2e",
+    "accent": "#f472b6",
+    "on-accent": "#500724"
+  },
+  "radius": {
+    "control": "0.75rem",
+    "card": "1rem"
+  },
+  "chart": ["#2dd4bf", "#f472b6", "#a78bfa", "#facc15", "#38bdf8", "#fb923c", "#4ade80", "#f87171"]
+}
