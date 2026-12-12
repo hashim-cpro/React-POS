@@ -5,40 +5,9 @@ import { addProduct, updateProduct } from "../store/slices/inventorySlice";
 import { generateSKU } from "../utils/skuGenerator";
 import { calculatePrices, validatePrices } from "../utils/priceCalculator";
 
-function ProductModal({ isOpen, onClose, product: editingProduct }) {
-  const dispatch = useDispatch();
-  const { products } = useSelector((state) => state.inventory);
-  const [error, setError] = useState("");
-  const [priceErrors, setPriceErrors] = useState([]);
-  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
-  const dropdownRef = useRef(null);
-  const [minRetailPrice, setminRetailPrice] = useState(0);
-  const [suggestedWholesalePrice, setsuggestedWholesalePrice] = useState(0);
-  const [product, setProduct] = useState({
-    name: "",
-    retailPrice: "",
-    wholesalePrice: "",
-    purchaseRate: "",
-    minWholesaleQty: "0",
-    sku: "",
-    quantity: "",
-    minStockLevel: "",
-    category: "",
-    description: "",
-    image: "",
-    location: "",
-  });
-
-  const existingCategories = [
-    ...new Set(products.map((p) => p.category)),
-  ].filter(Boolean);
-  const filteredCategories = existingCategories.filter((category) =>
-    category.toLowerCase().includes(product.category.toLowerCase())
-  );
-
-  useEffect(() => {
-    if (editingProduct) {
-      setProduct({
+const productFormFrom = (editingProduct) =>
+  editingProduct
+    ? {
         ...editingProduct,
         retailPrice: editingProduct.retailPrice.toString(),
         wholesalePrice: editingProduct.wholesalePrice.toString(),
@@ -46,9 +15,8 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
         quantity: editingProduct.quantity.toString(),
         minStockLevel: editingProduct.minStockLevel.toString() || "5",
         minWholesaleQty: editingProduct.minWholesaleQty.toString() || "10",
-      });
-    } else {
-      setProduct({
+      }
+    : {
         name: "",
         retailPrice: "",
         wholesalePrice: "",
@@ -61,11 +29,37 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
         description: "",
         image: "",
         location: "",
-      });
-    }
+      };
+
+function ProductModal({ isOpen, onClose, product: editingProduct }) {
+  const dispatch = useDispatch();
+  const { products } = useSelector((state) => state.inventory);
+  const [error, setError] = useState("");
+  const [priceErrors, setPriceErrors] = useState([]);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+  const [minRetailPrice, setminRetailPrice] = useState(0);
+  const [suggestedWholesalePrice, setsuggestedWholesalePrice] = useState(0);
+  const [product, setProduct] = useState(() =>
+    productFormFrom(editingProduct)
+  );
+
+  const existingCategories = [
+    ...new Set(products.map((p) => p.category)),
+  ].filter(Boolean);
+  const filteredCategories = existingCategories.filter((category) =>
+    category.toLowerCase().includes(product.category.toLowerCase())
+  );
+
+  // Reset the form whenever a different product is passed in
+  // (state adjusted during render instead of in an effect).
+  const [prevEditingProduct, setPrevEditingProduct] = useState(editingProduct);
+  if (editingProduct !== prevEditingProduct) {
+    setPrevEditingProduct(editingProduct);
+    setProduct(productFormFrom(editingProduct));
     setError("");
     setPriceErrors([]);
-  }, [editingProduct]);
+  }
 
   useEffect(() => {
     const handleClickOutside = (event) => {

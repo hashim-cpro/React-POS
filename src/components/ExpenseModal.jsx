@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import PropTypes from "prop-types";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   addExpense,
@@ -6,35 +7,35 @@ import {
   addCategory,
 } from "../store/slices/expenseSlice";
 
-function ExpenseModal({ isOpen, onClose, expense }) {
-  const dispatch = useDispatch();
-  const { categories } = useSelector((state) => state.expenses);
-  const [formData, setFormData] = useState({
-    date: "",
-    category: "",
-    amount: "",
-    description: "",
-  });
-  const [newCategory, setNewCategory] = useState("");
-  const [showNewCategory, setShowNewCategory] = useState(false);
-
-  useEffect(() => {
-    if (expense) {
-      setFormData({
+const expenseFormFrom = (expense) =>
+  expense
+    ? {
         date: expense.date.split("T")[0],
         category: expense.category,
         amount: expense.amount.toString(),
         description: expense.description,
-      });
-    } else {
-      setFormData({
+      }
+    : {
         date: new Date().toISOString().split("T")[0],
         category: "",
         amount: "",
         description: "",
-      });
-    }
-  }, [expense]);
+      };
+
+function ExpenseModal({ isOpen, onClose, expense }) {
+  const dispatch = useDispatch();
+  const { categories } = useSelector((state) => state.expenses);
+  const [formData, setFormData] = useState(() => expenseFormFrom(expense));
+  const [newCategory, setNewCategory] = useState("");
+  const [showNewCategory, setShowNewCategory] = useState(false);
+
+  // Reset the form whenever a different expense is passed in
+  // (state adjusted during render instead of in an effect).
+  const [prevExpense, setPrevExpense] = useState(expense);
+  if (expense !== prevExpense) {
+    setPrevExpense(expense);
+    setFormData(expenseFormFrom(expense));
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -224,5 +225,17 @@ function ExpenseModal({ isOpen, onClose, expense }) {
     </div>
   );
 }
+
+ExpenseModal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  expense: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    date: PropTypes.string.isRequired,
+    category: PropTypes.string,
+    amount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    description: PropTypes.string,
+  }),
+};
 
 export default ExpenseModal;

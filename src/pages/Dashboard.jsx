@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { format } from "date-fns";
 import {
@@ -168,5 +169,12 @@ function DashboardCard({ title, value, icon, alert }) {
     </div>
   );
 }
+
+DashboardCard.propTypes = {
+  title: PropTypes.string.isRequired,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  icon: PropTypes.node,
+  alert: PropTypes.bool,
+};
 
 export default Dashboard;

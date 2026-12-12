@@ -1,5 +1,6 @@
+import PropTypes from "prop-types";
 import { TrashIcon, MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
-import { formatPrice, calculateItemTotal } from "../utils/priceFormatters";
+import { formatPrice } from "../utils/priceFormatters";
 import DiscountSection from "./DiscountSection";
 import {
   calculateDiscountedPrice,
@@ -81,5 +82,21 @@ function CartItem({
     </div>
   );
 }
+
+CartItem.propTypes = {
+  item: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string.isRequired,
+    quantity: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    retailPrice: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    wholesalePrice: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    purchaseRate: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    discount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  }).isRequired,
+  onUpdateQuantity: PropTypes.func.isRequired,
+  onRemove: PropTypes.func.isRequired,
+  onDiscountChange: PropTypes.func.isRequired,
+  billType: PropTypes.oneOf(["retail", "wholesale"]).isRequired,
+};
 
 export default CartItem;
