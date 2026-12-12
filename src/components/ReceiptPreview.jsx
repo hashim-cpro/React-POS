@@ -7,7 +7,7 @@ function ReceiptPreview({ sale, paymentMethod, onClose }) {
   const componentRef = useRef();
 
   const handlePrint = useReactToPrint({
-    content: () => componentRef.current,
+    contentRef: componentRef,
     pageStyle: `
       @page {
         size: 80mm 297mm;
