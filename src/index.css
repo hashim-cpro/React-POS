@@ -3,7 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  /* Color variables are generated from tailwind.config.js — don't add hex codes here. */
   ::placeholder {
     @apply text-text-tertiary;
   }
@@ -12,7 +11,6 @@
     @apply bg-bg-primary text-text-primary transition-colors duration-200;
   }
 
-  /* Add theme transitions to all elements */
   *,
   *::before,
   *::after {

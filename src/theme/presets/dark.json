@@ -1,0 +1,32 @@
+{
+  "name": "Dark",
+  "type": "dark",
+  "color": {
+    "bg-primary": "#111827",
+    "bg-secondary": "#1f2937",
+    "bg-tertiary": "#374151",
+    "input-bg": "#374151",
+    "text-primary": "#f9fafb",
+    "text-secondary": "#d1d5db",
+    "text-tertiary": "#6b7280",
+    "border-color": "#374151",
+    "accent-primary-hover": "#a95fff",
+    "accent-secondary-hover": "#ff6b7a",
+    "success": "#059669",
+    "warning": "#d97706",
+    "error": "#dc2626",
+    "info": "#2563eb",
+    "chart-1": "#a95fff",
+    "chart-2": "#4f9fe6",
+    "chart-3": "#2bb58c",
+    "chart-4": "#f59e4c",
+    "chart-5": "#ff6b7a",
+    "chart-6": "#e3b80c",
+    "chart-7": "#67c7e3",
+    "chart-8": "#9aa7b8"
+  },
+  "effect": {
+    "shadow-color": "rgba(0, 0, 0, 0.3)",
+    "hover-bg-alpha": "0.2"
+  }
+}

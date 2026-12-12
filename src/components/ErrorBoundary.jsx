@@ -1,43 +1,33 @@
-import React from "react";
-import PropTypes from "prop-types";
+import { Component } from "react";
 
-class ErrorBoundary extends React.Component {
+export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { error: null };
   }
 
   static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+    return { error };
   }
 
-  componentDidCatch(error, errorInfo) {
-    console.error("Error caught by boundary:", error, errorInfo);
+  componentDidCatch(error, info) {
+    console.error(error, info);
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div className="p-4 bg-error/10 border border-error/30 rounded-lg">
-          <h2 className="text-error font-semibold mb-2">
-            Something went wrong
-          </h2>
-          <p className="text-error">{this.state.error?.message}</p>
-          <button
-            className="mt-4 px-4 py-2 bg-error text-on-accent rounded hover:bg-error/90"
-            onClick={() => window.location.reload()}
-          >
-            Reload Page
-          </button>
-        </div>
-      );
-    }
-
-    return this.props.children;
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="p-4 bg-error/10 border border-error/30 rounded-lg">
+        <h2 className="text-error font-semibold mb-2">Something went wrong</h2>
+        <p className="text-error">{this.state.error.message}</p>
+        <button
+          type="button"
+          className="mt-4 px-4 py-2 bg-error text-on-accent rounded hover:bg-error/90"
+          onClick={() => window.location.reload()}
+        >
+          Reload Page
+        </button>
+      </div>
+    );
   }
 }
-ErrorBoundary.propTypes = {
-  children: PropTypes.node,
-};
-
-export default ErrorBoundary;
