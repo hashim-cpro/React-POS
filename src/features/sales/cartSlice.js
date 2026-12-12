@@ -8,12 +8,19 @@ const findItem = (state, id) => state.items.find((item) => item.id === id);
 
 const cartSlice = createSlice({
   name: "cart",
-  initialState: { items: [], billType: "retail" },
+  initialState: { items: [], billType: "retail", selectedId: null },
   reducers: {
-    itemAdded: (state, { payload: product }) => {
+    itemAdded: (state, { payload: { product, quantity } }) => {
       const item = findItem(state, product.id);
-      if (item) item.quantity += 1;
-      else state.items.push({ ...product, quantity: 1, discount: 0 });
+      if (item) item.quantity += quantity;
+      else state.items.push({ ...product, quantity, discount: 0 });
+      state.selectedId = product.id;
+    },
+    itemRestored: (state, { payload: item }) => {
+      const existing = findItem(state, item.id);
+      if (existing) existing.quantity += item.quantity;
+      else state.items.push(item);
+      state.selectedId = item.id;
     },
     quantityChanged: (state, { payload: { id, quantity } }) => {
       findItem(state, id).quantity = quantity;
@@ -23,20 +30,26 @@ const cartSlice = createSlice({
     },
     itemRemoved: (state, { payload: id }) => {
       state.items = state.items.filter((item) => item.id !== id);
+      if (state.selectedId === id) state.selectedId = state.items.at(-1)?.id ?? null;
+    },
+    lineSelected: (state, { payload: id }) => {
+      state.selectedId = id;
     },
     billTypeChanged: (state, { payload }) => {
       state.billType = payload;
     },
     cleared: (state) => {
       state.items = [];
+      state.selectedId = null;
     },
   },
 });
 
-const { itemAdded, quantityChanged, itemRemoved, cleared } = cartSlice.actions;
-export const { discountChanged, billTypeChanged } = cartSlice.actions;
+const { itemAdded, itemRestored, quantityChanged, itemRemoved, cleared } = cartSlice.actions;
+export const { discountChanged, billTypeChanged, lineSelected } = cartSlice.actions;
 
 export const selectBillType = (state) => state.cart.billType;
+export const selectSelectedLineId = (state) => state.cart.selectedId;
 
 export const selectCartLines = createSelector([(state) => state.cart], ({ items, billType }) =>
   items.map((item) => {
@@ -46,34 +59,56 @@ export const selectCartLines = createSelector([(state) => state.cart], ({ items,
   })
 );
 
-export const selectCartTotal = createSelector([selectCartLines], (lines) =>
-  sumBy(lines, (line) => line.lineTotal)
-);
+export const selectCartSummary = createSelector([selectCartLines], (lines) => {
+  const subtotal = sumBy(lines, (line) => line.unitPrice * line.quantity);
+  const total = sumBy(lines, (line) => line.lineTotal);
+  return { subtotal, discount: subtotal - total, total, count: sumBy(lines, (line) => line.quantity) };
+});
 
-const availableStock = (state, id) => selectProducts(state).find((product) => product.id === id)?.quantity ?? 0;
+export const selectCartTotal = (state) => selectCartSummary(state).total;
 
-export const addToCart = (product) => (dispatch) => {
-  if (product.quantity <= 0) return;
-  dispatch(itemAdded(product));
-  dispatch(stockAdjusted({ id: product.id, delta: -1 }));
+export const availableStock = (state, id) => selectProducts(state).find((product) => product.id === id)?.quantity ?? 0;
+
+export const addToCart = (product, quantity = 1) => (dispatch, getState) => {
+  if (quantity > availableStock(getState(), product.id)) return false;
+  dispatch(itemAdded({ product, quantity }));
+  dispatch(stockAdjusted({ id: product.id, delta: -quantity }));
+  return true;
 };
 
 export const changeQuantity = (item, quantity) => (dispatch, getState) => {
-  if (Number.isNaN(quantity) || quantity < 0) return true;
   if (quantity - item.quantity > availableStock(getState(), item.id)) return false;
   dispatch(quantityChanged({ id: item.id, quantity }));
   dispatch(stockAdjusted({ id: item.id, delta: item.quantity - quantity }));
   return true;
 };
 
-export const removeFromCart = (item) => (dispatch) => {
-  dispatch(itemRemoved(item.id));
-  dispatch(stockAdjusted({ id: item.id, delta: item.quantity }));
+export const removeFromCart = (id) => (dispatch, getState) => {
+  const item = findItem(getState().cart, id);
+  if (!item) return null;
+  dispatch(itemRemoved(id));
+  dispatch(stockAdjusted({ id, delta: item.quantity }));
+  return item;
+};
+
+export const restoreLine = (item) => (dispatch) => {
+  dispatch(itemRestored(item));
+  dispatch(stockAdjusted({ id: item.id, delta: -item.quantity }));
 };
 
 export const clearCart = () => (dispatch, getState) => {
-  getState().cart.items.forEach((item) => dispatch(stockAdjusted({ id: item.id, delta: item.quantity })));
+  const { items } = getState().cart;
+  items.forEach((item) => dispatch(stockAdjusted({ id: item.id, delta: item.quantity })));
   dispatch(cleared());
+  return items;
+};
+
+export const moveSelection = (step) => (dispatch, getState) => {
+  const { items, selectedId } = getState().cart;
+  if (!items.length) return;
+  const index = items.findIndex((item) => item.id === selectedId);
+  const next = Math.min(items.length - 1, Math.max(0, (index === -1 ? items.length : index) + step));
+  dispatch(lineSelected(items[next].id));
 };
 
 export const checkout = (payments) => (dispatch, getState) => {

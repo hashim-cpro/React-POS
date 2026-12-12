@@ -1,87 +1,74 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { Bars4Icon, Squares2X2Icon } from "@heroicons/react/24/outline";
-import Button from "../../components/Button";
-import Card from "../../components/Card";
-import CardBody from "../../components/CardBody";
-import CardHeader from "../../components/CardHeader";
-import Input from "../../components/Input";
+import { useLocation, useNavigate } from "react-router-dom";
+import { shortcuts } from "../../app/shortcuts";
 import Page from "../../components/Page";
-import ToggleButton from "../../components/ToggleButton";
+import useAutoFocus from "../../hooks/useAutoFocus";
 import useForm from "../../hooks/useForm";
 import useModal from "../../hooks/useModal";
+import useSearchFocus from "../../hooks/useSearchFocus";
+import useShortcut from "../../hooks/useShortcut";
 import useSort from "../../hooks/useSort";
 import { unique } from "../../lib/math";
 import sortRecords from "../../lib/sort";
-import ImportProductsModal from "./ImportProductsModal";
-import InventoryFilters from "./InventoryFilters";
+import ImportProductsDialog from "./ImportProductsDialog";
+import InventoryToolbar from "./InventoryToolbar";
 import { selectProducts } from "./inventorySlice";
-import ProductFormModal from "./ProductFormModal";
+import ProductDrawer from "./ProductDrawer";
 import ProductGrid from "./ProductGrid";
 import { INITIAL_FILTERS, filterProducts } from "./productFilters";
 import { exportProducts } from "./productSpreadsheet";
 import ProductTable from "./ProductTable";
-
-const VIEWS = [
-  { id: "table", title: "Table view", icon: Bars4Icon },
-  { id: "card", title: "Card view", icon: Squares2X2Icon },
-];
+import ProductTile from "./ProductTile";
 
 export default function InventoryPage() {
   const products = useSelector(selectProducts);
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const filters = useForm(INITIAL_FILTERS);
   const [sort, toggleSort] = useSort("name");
-  const [view, setView] = useState("card");
+  const [view, setView] = useState("list");
   const editor = useModal();
   const importer = useModal();
+  const searchRef = useRef(null);
+  useAutoFocus(searchRef);
+  useSearchFocus(searchRef);
+  useShortcut(shortcuts.newItem, () => editor.open());
+
+  useEffect(() => {
+    if (state?.intent !== "new") return;
+    editor.open();
+    navigate(".", { replace: true, state: null });
+  }, [state, editor, navigate]);
 
   const categories = useMemo(() => unique(products.map((product) => product.category)), [products]);
-  const visibleProducts = useMemo(
-    () => sortRecords(filterProducts(products, filters.values), sort),
-    [products, filters.values, sort]
-  );
+  const visibleProducts = useMemo(() => sortRecords(filterProducts(products, filters.values), sort), [products, filters.values, sort]);
 
   return (
     <Page>
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => importer.open()}>
-            Import Excel
-          </Button>
-          <Button variant="secondary" onClick={() => exportProducts(products)}>
-            Export Excel
-          </Button>
-          <Button onClick={() => editor.open()}>Add Product</Button>
-        </div>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Input placeholder="Search products..." className="flex-grow" {...filters.field("query")} />
-              <div className="flex gap-2">
-                {VIEWS.map(({ id, title, icon: Icon }) => (
-                  <ToggleButton key={id} active={view === id} onClick={() => setView(id)} title={title}>
-                    <Icon className="h-5 w-5" />
-                  </ToggleButton>
-                ))}
-              </div>
-            </div>
-            <InventoryFilters form={filters} categories={categories} sort={sort} onSort={toggleSort} />
-          </div>
-        </CardHeader>
-        <CardBody>
-          {view === "table" ? (
-            <ProductTable products={visibleProducts} onEdit={editor.open} />
-          ) : (
-            <ProductGrid products={visibleProducts} onEdit={editor.open} />
+      <InventoryToolbar
+        ref={searchRef}
+        filters={filters}
+        categories={categories}
+        view={view}
+        onViewChange={setView}
+        onImport={() => importer.open()}
+        onExport={() => exportProducts(products)}
+        onAdd={() => editor.open()}
+      />
+      {view === "list" ? (
+        <ProductTable products={visibleProducts} query={filters.values.query} sort={sort} onSort={toggleSort} onOpen={editor.open} />
+      ) : (
+        <ProductGrid
+          products={visibleProducts}
+          emptyMessage="No products match. Clear the search or filters, or add a new product."
+          renderTile={(product) => (
+            <ProductTile key={product.id} product={product} price={product.retailPrice} query={filters.values.query} onSelect={editor.open} />
           )}
-        </CardBody>
-      </Card>
-
-      {editor.isOpen && <ProductFormModal product={editor.record} onClose={editor.close} />}
-      {importer.isOpen && <ImportProductsModal onClose={importer.close} />}
+        />
+      )}
+      {editor.isOpen && <ProductDrawer product={editor.record} onClose={editor.close} />}
+      {importer.isOpen && <ImportProductsDialog onClose={importer.close} />}
     </Page>
   );
 }

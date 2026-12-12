@@ -1,33 +1,34 @@
+import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { Link } from "react-router-dom";
+import Button from "../../components/Button";
 import Card from "../../components/Card";
-import CardBody from "../../components/CardBody";
 import CardHeader from "../../components/CardHeader";
-import CardTitle from "../../components/CardTitle";
 import EmptyState from "../../components/EmptyState";
+import TextLink from "../../components/TextLink";
+import ProductName from "../inventory/ProductName";
 import StockBadge from "../inventory/StockBadge";
-import { minStockLevel } from "../inventory/stock";
+
+const VISIBLE = 6;
 
 export default function LowStockCard({ products }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Low Stock Alerts</CardTitle>
-      </CardHeader>
-      <CardBody>
-        <div className="space-y-4">
-          {products.map((product) => (
-            <div key={product.id} className="flex items-center justify-between p-2 bg-warning/10 rounded-lg">
-              <div>
-                <p className="font-medium">{product.name}</p>
-                <p className="text-sm text-text-secondary">
-                  Current: {product.quantity} / Min: {minStockLevel(product)}
-                </p>
-              </div>
-              <StockBadge product={product} className="py-1" />
-            </div>
-          ))}
-          {products.length === 0 && <EmptyState className="py-4">All stock levels are healthy</EmptyState>}
-        </div>
-      </CardBody>
+    <Card className="flex flex-col">
+      <CardHeader title="Low stock">{products.length > 0 && <TextLink to="/inventory">View all</TextLink>}</CardHeader>
+      <ul className="flex flex-col">
+        {products.slice(0, VISIBLE).map((product) => (
+          <li key={product.id} className="flex items-center gap-3 border-t py-2.5">
+            <ProductName name={product.name} lines={1} className="min-w-0 flex-1 text-product" />
+            <StockBadge product={product} />
+          </li>
+        ))}
+      </ul>
+      {products.length === 0 ? (
+        <EmptyState icon={CheckCircleIcon} title="Stock looks healthy" className="border-t" />
+      ) : (
+        <Button as={Link} to="/purchases" block className="mt-3">
+          Start a purchase for these {products.length}
+        </Button>
+      )}
     </Card>
   );
 }

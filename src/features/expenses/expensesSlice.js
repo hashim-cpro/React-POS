@@ -18,6 +18,7 @@ export const {
   added: expenseAdded,
   updated: expenseUpdated,
   removed: expenseRemoved,
+  restored: expenseRestored,
   categoryAdded,
 } = expensesSlice.actions;
 

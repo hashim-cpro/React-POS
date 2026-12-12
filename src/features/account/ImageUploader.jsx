@@ -1,17 +1,20 @@
 import { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { PhotoIcon } from "@heroicons/react/24/outline";
+import Alert from "../../components/Alert";
+import Avatar from "../../components/Avatar";
 import Button from "../../components/Button";
 import useAsync from "../../hooks/useAsync";
-import { profilePictureChanged, selectProfilePictureId } from "./accountSlice";
-import ImagePreview from "./ImagePreview";
+import { profilePictureChanged, selectProfilePictureId, selectProfilePictureUrl } from "./accountSlice";
 import { ACCEPTED_IMAGE_TYPES, uploadProfilePicture, validateImage } from "./profilePictureStorage";
 
-export default function ImageUploader() {
+export default function ImageUploader({ name }) {
   const dispatch = useDispatch();
   const currentId = useSelector(selectProfilePictureId);
+  const currentUrl = useSelector(selectProfilePictureUrl);
   const fileInputRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(currentUrl);
 
   const select = useAsync(async (selected) => {
     try {
@@ -35,31 +38,26 @@ export default function ImageUploader() {
   const error = select.error || upload.error;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col items-center">
-        <ImagePreview url={previewUrl} />
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={ACCEPTED_IMAGE_TYPES}
-          onChange={(event) => event.target.files[0] && select.run(event.target.files[0])}
-          className="hidden"
-          id="profile-picture-input"
-        />
-        <label htmlFor="profile-picture-input" className="btn btn-secondary mt-4 cursor-pointer">
-          Select Image
-        </label>
-      </div>
-
-      {error && <div className="text-error text-sm text-center">{error}</div>}
-
-      {file && (
-        <div className="flex justify-center">
-          <Button onClick={() => upload.run()} disabled={upload.loading}>
-            {upload.loading ? "Uploading..." : "Upload Picture"}
+    <div className="flex flex-col items-center gap-3">
+      <Avatar url={previewUrl} name={name} size="lg" />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={ACCEPTED_IMAGE_TYPES}
+        onChange={(event) => event.target.files[0] && select.run(event.target.files[0])}
+        className="hidden"
+      />
+      <div className="flex gap-2">
+        <Button icon={PhotoIcon} size="sm" onClick={() => fileInputRef.current.click()}>
+          Choose picture
+        </Button>
+        {file && (
+          <Button variant="primary" size="sm" onClick={() => upload.run()} disabled={upload.loading}>
+            {upload.loading ? "Uploading…" : "Save picture"}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
+      {error && <Alert className="w-full">{error}</Alert>}
     </div>
   );
 }

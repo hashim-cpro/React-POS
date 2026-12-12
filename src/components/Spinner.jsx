@@ -1,3 +1,3 @@
 export default function Spinner() {
-  return <div className="animate-spin h-5 w-5 border-2 border-on-accent rounded-full" />;
+  return <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-label="Loading" />;
 }

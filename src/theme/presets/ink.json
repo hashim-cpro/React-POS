@@ -1,0 +1,35 @@
+{
+  "name": "Ink",
+  "scheme": "light",
+  "color": {
+    "accent": "#1f2557",
+    "accent-hover": "#2c3470",
+    "accent-pressed": "#151a40",
+    "accent-text": "#2c3470",
+    "accent-soft": "#e9eaf0",
+    "accent-ghost": "#1f25570f",
+    "canvas": "#f3f3f5",
+    "surface-sunken": "#f3f3f5",
+    "field": "#efeff2",
+    "inverse": "#1f2557",
+    "scrim": "#0b0e2580",
+    "border": "#e4e4e9",
+    "border-strong": "#878aa0",
+    "rail-divider": "#1f255740",
+    "focus": "#1f2557",
+    "text": "#15183a",
+    "text-secondary": "#4a4e6a",
+    "text-muted": "#5e627c",
+    "text-placeholder": "#a3a6ba",
+    "icon": "#2c3050",
+    "wholesale": "#0f766e",
+    "wholesale-soft": "#e3f3f1",
+    "chart-1": "#1f2557",
+    "chart-5": "#9747ff",
+    "chart-6": "#a3a6ba"
+  },
+  "shadow": {
+    "card": "0 1px 2px 0 rgba(21,24,58,0.06), 0 0 0 1px rgba(21,24,58,0.05)",
+    "fab": "0 4px 12px 0 rgba(31,37,87,0.45)"
+  }
+}

@@ -1,9 +1,9 @@
 const DEFAULT_MIN_STOCK = 5;
 
 export const STOCK_STATUSES = {
-  inStock: { label: "In Stock", tone: "success" },
-  lowStock: { label: "Low Stock", tone: "warning" },
-  outOfStock: { label: "Out of Stock", tone: "error" },
+  inStock: { label: "In stock", tone: "success" },
+  lowStock: { label: "Low stock", tone: "warning" },
+  outOfStock: { label: "Out of stock", tone: "danger" },
 };
 
 export const minStockLevel = (product) => product.minStockLevel || DEFAULT_MIN_STOCK;

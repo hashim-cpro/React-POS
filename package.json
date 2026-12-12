@@ -15,10 +15,8 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
     "@heroicons/react": "^2.1.5",
     "@reduxjs/toolkit": "^2.8.2",
-    "@table-library/react-table-library": "^4.1.15",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "appwrite": "^14.0.1",

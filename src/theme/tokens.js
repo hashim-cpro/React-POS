@@ -1,47 +1,97 @@
 export const themeTokens = {
   color: [
-    "bg-primary",
-    "bg-secondary",
-    "bg-tertiary",
-    "input-bg",
-    "text-primary",
-    "text-secondary",
-    "text-tertiary",
+    "accent",
+    "accent-hover",
+    "accent-pressed",
     "on-accent",
-    "border-color",
-    "accent-primary",
-    "accent-primary-hover",
-    "accent-secondary",
-    "accent-secondary-hover",
+    "accent-text",
+    "accent-soft",
+    "accent-ghost",
+    "coral",
+    "plum",
+    "canvas",
+    "surface",
+    "surface-sunken",
+    "surface-raised",
+    "field",
+    "inverse",
+    "on-inverse",
+    "scrim",
+    "border",
+    "border-strong",
+    "rail-divider",
+    "focus",
+    "text",
+    "text-secondary",
+    "text-muted",
+    "text-placeholder",
+    "icon",
     "success",
+    "success-text",
+    "success-soft",
     "warning",
-    "error",
+    "warning-text",
+    "warning-soft",
+    "danger",
+    "danger-strong",
+    "danger-text",
+    "danger-soft",
     "info",
-    "overlay",
-    "paper",
-    "ink",
+    "info-text",
+    "info-soft",
+    "wholesale",
+    "on-wholesale",
+    "wholesale-soft",
     "chart-1",
     "chart-2",
     "chart-3",
     "chart-4",
     "chart-5",
     "chart-6",
-    "chart-7",
-    "chart-8",
+    "paper",
+    "ink",
   ],
-  effect: ["shadow-color", "hover-bg-alpha"],
+  shadow: ["rail", "card", "fab", "popover", "dialog"],
 };
 
-export const cssVariable = (group, name) => (group === "color" ? `--color-${name}` : `--${name}`);
+export const sizeTokens = [
+  "control-sm",
+  "control-md",
+  "control-lg",
+  "control-xl",
+  "touch-min",
+  "row-compact",
+  "row-comfortable",
+  "rail",
+  "rail-compact",
+  "rail-item",
+  "rail-item-height",
+  "rail-disc",
+  "rail-icon",
+  "topbar",
+  "bottombar",
+  "cart",
+  "cart-wide",
+  "tile-min",
+  "content-max",
+];
 
-export const themeColor = (token, alpha) =>
-  alpha === undefined ? `rgb(var(--color-${token}))` : `rgb(var(--color-${token}) / ${alpha})`;
+export const durationTokens = ["instant", "fast", "base", "slow", "rail"];
 
-export const chartColors = themeTokens.color.filter((name) => name.startsWith("chart-")).map((name) => themeColor(name));
+export const layerTokens = ["rail", "sticky", "popover", "dialog", "toast", "palette"];
 
-export const tailwindColors = {
-  ...Object.fromEntries(
-    themeTokens.color.map((name) => [name, `rgb(var(${cssVariable("color", name)}) / <alpha-value>)`])
-  ),
-  "hover-bg": `rgb(var(${cssVariable("color", "accent-primary")}) / var(${cssVariable("effect", "hover-bg-alpha")}))`,
+export const cssVariable = (group, name) => (group === "color" ? `--${name}` : `--${group}-${name}`);
+
+const variableMap = (group, names) => Object.fromEntries(names.map((name) => [name, `var(${cssVariable(group, name)})`]));
+
+export const themeColor = (name) => `var(${cssVariable("color", name)})`;
+
+export const chartColors = themeTokens.color.filter((name) => name.startsWith("chart-")).map(themeColor);
+
+export const tailwindTokens = {
+  colors: variableMap("color", themeTokens.color),
+  boxShadow: variableMap("shadow", themeTokens.shadow),
+  spacing: variableMap("size", sizeTokens),
+  transitionDuration: variableMap("dur", durationTokens),
+  zIndex: variableMap("z", layerTokens),
 };

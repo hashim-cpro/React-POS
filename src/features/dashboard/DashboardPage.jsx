@@ -1,36 +1,58 @@
 import { useMemo } from "react";
 import { useSelector } from "react-redux";
-import { CubeIcon, CurrencyDollarIcon, ExclamationCircleIcon } from "@heroicons/react/24/outline";
+import Money from "../../components/Money";
 import Page from "../../components/Page";
-import SplitView from "../../components/SplitView";
-import { formatMoney } from "../../lib/format";
+import StatTile from "../../components/StatTile";
+import { formatPercent } from "../../lib/format";
 import { sumBy } from "../../lib/math";
 import sortRecords from "../../lib/sort";
 import { selectProducts } from "../inventory/inventorySlice";
 import { needsRestock } from "../inventory/stock";
-import { selectTodayTotal } from "../sales/salesSlice";
+import { selectTodaySales, selectTodayTotal } from "../sales/salesSlice";
+import { grossProfit } from "./dashboardStats";
 import LowStockCard from "./LowStockCard";
+import QuickActions from "./QuickActions";
 import RecentSalesCard from "./RecentSalesCard";
-import StatCard from "./StatCard";
+import SalesByHourCard from "./SalesByHourCard";
 
 export default function DashboardPage() {
   const products = useSelector(selectProducts);
+  const todaySales = useSelector(selectTodaySales);
   const todayTotal = useSelector(selectTodayTotal);
-  const lowStock = useMemo(
-    () => sortRecords(products.filter(needsRestock), { key: "quantity", direction: "asc" }),
-    [products]
-  );
+  const profit = useMemo(() => grossProfit(todaySales), [todaySales]);
+  const lowStock = useMemo(() => sortRecords(products.filter(needsRestock), { key: "quantity", direction: "asc" }), [products]);
+  const unitsInStock = sumBy(products, (product) => product.quantity);
 
   return (
     <Page>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <StatCard title="Today's Sales" value={formatMoney(todayTotal)} icon={CurrencyDollarIcon} />
-        <StatCard title="Items in Stock" value={sumBy(products, (product) => product.quantity)} icon={CubeIcon} />
-        <StatCard title="Low Stock Items" value={lowStock.length} icon={ExclamationCircleIcon} alert={lowStock.length > 0} />
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatTile
+          to="/sales"
+          label="Sales today"
+          value={<Money value={todayTotal} />}
+          context={`${todaySales.length} ${todaySales.length === 1 ? "sale" : "sales"}`}
+        />
+        <StatTile
+          label="Gross profit today"
+          value={<Money value={profit} />}
+          context={todayTotal ? `${formatPercent((profit / todayTotal) * 100)} margin` : "No sales yet"}
+        />
+        <StatTile to="/inventory" label="Units in stock" value={unitsInStock.toLocaleString("en-US")} context={`${products.length} products`} />
+        <StatTile
+          to="/inventory"
+          label="Low stock"
+          value={lowStock.length}
+          valueTone={lowStock.length ? "warning" : "default"}
+          context={lowStock.length ? "Need restocking" : "All healthy"}
+          contextTone={lowStock.length ? "warning" : "success"}
+        />
       </div>
-      <SplitView aside={<LowStockCard products={lowStock} />}>
-        <RecentSalesCard />
-      </SplitView>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <SalesByHourCard />
+        <LowStockCard products={lowStock} />
+      </div>
+      <QuickActions />
+      <RecentSalesCard />
     </Page>
   );
 }

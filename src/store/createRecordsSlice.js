@@ -16,6 +16,9 @@ export default function createRecordsSlice({ name, field, idPrefix, initialState
         },
         prepare: (record) => ({ payload: { ...record, id: createId(idPrefix), createdAt: now() } }),
       },
+      restored: (state, { payload }) => {
+        state[field].unshift(payload);
+      },
       updated: (state, { payload }) => {
         const index = state[field].findIndex((record) => record.id === payload.id);
         if (index !== -1) state[field][index] = { ...state[field][index], ...payload, updatedAt: now() };

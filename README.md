@@ -111,14 +111,14 @@ Because we all love spending hours setting up projects, here's how to get this b
 
 Now you're ready to run `npm run dev` and watch your creation come to life! 🎉
 
-## 🎨 Colors & Theming
+## 🎨 Design system & theming
 
-All colors live in **one place: `tailwind.config.js`**. Each token has a light and a dark value; they're emitted as CSS variables and exposed as normal Tailwind colors.
+The UI follows the OrderUp design system (rail, text-first product tiles, keyboard-first selling, crisp 1px boxes). Its tokens live in code:
 
-- Use tokens in classes: `bg-bg-secondary`, `text-text-secondary`, `bg-accent-primary hover:bg-accent-primary-hover`, `text-error`, `bg-success/10`, `bg-overlay/50`…
-- Outside class names (charts, inline styles), use `themeColor("chart-1")` / `CHART_COLORS` from `src/utils/theme.js`.
-- The default Tailwind palette (`gray-500`, `red-50`, …) is intentionally disabled, and hex codes shouldn't appear in components. To change a color, edit the config.
-- The theme is switched by setting `data-theme="dark"` on `<html>` (`src/utils/theme.js`); `dark:` variants follow the same switch.
+- **Colours and shadows** come from theme presets in `src/theme/presets/*.json` (Light, Dark, Studio, Graphite, Ink, Midnight, High contrast). Drop in a new JSON file (optionally with `"extends": "<theme id>"`) and it appears in Settings with no code changes.
+- **Use tokens in classes:** `bg-canvas`, `bg-surface`, `text-text`, `text-text-muted`, `border-border`, `bg-accent text-on-accent`, `bg-success-soft text-success-text`, `rounded-lg`, `shadow-card`, `h-control-md`, `text-title-2`, `text-figure-lg`. Outside class names (charts, inline styles) use `themeColor("chart-1")` from `src/theme/tokens.js`.
+- **Appearance is per device:** theme, Match device, text size (overall and per area), density and motion are saved in localStorage and applied before first paint by a script that `src/theme/themePlugin.js` injects into `index.html`.
+- **Keyboard:** every shortcut is declared once in `src/app/shortcuts.js` and shown on its control with `KeyCombo`. `Ctrl/⌘ K` opens the command palette, `Alt 1–6` jumps between pages, `Ctrl/⌘ ↵` charges a sale or saves a purchase.
 
 ## 🎨 Figma File
 
