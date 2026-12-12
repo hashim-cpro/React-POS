@@ -1,4 +1,4 @@
-import React from "react";
+import PropTypes from "prop-types";
 import { formatPrice } from "../utils/priceFormatters";
 import { calculateMaxDiscount } from "../utils/discountCalculator";
 
@@ -37,5 +37,19 @@ function DiscountSection({ item, discount, onDiscountChange }) {
     </div>
   );
 }
+
+DiscountSection.propTypes = {
+  item: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string.isRequired,
+    quantity: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    retailPrice: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    wholesalePrice: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    purchaseRate: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    discount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  }).isRequired,
+  discount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onDiscountChange: PropTypes.func.isRequired,
+};
 
 export default DiscountSection;

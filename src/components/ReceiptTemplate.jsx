@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import React from "react";
 import Barcode from "react-barcode";
 import { format } from "date-fns";
@@ -82,5 +83,15 @@ const ReceiptTemplate = React.forwardRef(({ sale, paymentMethod }, ref) => {
 });
 
 ReceiptTemplate.displayName = "ReceiptTemplate";
+
+ReceiptTemplate.propTypes = {
+  sale: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    date: PropTypes.string.isRequired,
+    total: PropTypes.number.isRequired,
+    items: PropTypes.arrayOf(PropTypes.object).isRequired,
+  }).isRequired,
+  paymentMethod: PropTypes.string,
+};
 
 export default ReceiptTemplate;

@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { addPurchase } from "../store/slices/purchaseSlice";
@@ -194,5 +195,15 @@ function PurchaseModal({ isOpen, onClose, product }) {
     </div>
   );
 }
+
+PurchaseModal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  product: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    name: PropTypes.string.isRequired,
+    quantity: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  }),
+};
 
 export default PurchaseModal;

@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 function BillTypeSelector({ billType, onBillTypeChange }) {
   return (
     <div className="mb-4">
@@ -15,5 +16,10 @@ function BillTypeSelector({ billType, onBillTypeChange }) {
     </div>
   );
 }
+
+BillTypeSelector.propTypes = {
+  billType: PropTypes.oneOf(["retail", "wholesale"]).isRequired,
+  onBillTypeChange: PropTypes.func.isRequired,
+};
 
 export default BillTypeSelector;
