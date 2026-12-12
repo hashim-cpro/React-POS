@@ -17,7 +17,7 @@ function ProductCard({ product, onAddToCart, billType }) {
   const price = billType === "wholesale" ? wholesalePrice : retailPrice;
 
   return (
-    <div className="bg-white rounded-lg shadow p-4">
+    <div className="bg-bg-secondary rounded-lg shadow p-4">
       <div className="aspect-w-1 aspect-h-1 mb-4">
         <img
           src={image || "https://via.placeholder.com/150"}
@@ -26,14 +26,14 @@ function ProductCard({ product, onAddToCart, billType }) {
         />
       </div>
       <h3 className="text-lg font-semibold">{name}</h3>
-      <p className="text-gray-600 text-sm mb-2">
+      <p className="text-text-secondary text-sm mb-2">
         {description || "No description available"}
       </p>
       <div className="flex justify-between items-center mb-2">
         <span className="text-lg font-bold">${formatPrice(price)}</span>
         <span
           className={`text-sm ${
-            quantity > 0 ? "text-green-600" : "text-red-600"
+            quantity > 0 ? "text-success" : "text-error"
           }`}
         >
           Stock: {quantity}

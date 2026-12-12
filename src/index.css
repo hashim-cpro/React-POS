@@ -3,24 +3,9 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    /* Default light theme variables */
-    --bg-primary: #f6f8fc;
-    --bg-secondary: #ffffff;
-    --bg-tertiary: #f3f4f6;
-    --text-primary: #1f2937;
-    --text-secondary: #4b5563;
-    --text-tertiary: #9db2ce;
-    --border-color: #e5e7eb;
-    --accent-primary: #9747ff;
-    --accent-secondary: #ff5364;
-    --input-bg: #e6e9f3;
-    --shadow-color: rgba(0, 0, 0, 0.1);
-    --hover-bg: #9747ff1a;
-    --success: #33d6a6;
-    --warning: #ff8c37;
-    --error: #ec3750;
-    --info: #338eda;
+  /* Color variables are generated from tailwind.config.js — don't add hex codes here. */
+  ::placeholder {
+    @apply text-text-tertiary;
   }
 
   body {
@@ -40,7 +25,7 @@
     @apply px-4 py-2 rounded-lg font-medium transition-colors duration-200;
   }
   .btn-primary {
-    @apply bg-accent-primary text-white hover:bg-opacity-90;
+    @apply bg-accent-primary text-on-accent hover:bg-accent-primary-hover;
   }
   .btn-secondary {
     @apply bg-bg-secondary text-text-primary border border-border-color hover:bg-bg-tertiary;

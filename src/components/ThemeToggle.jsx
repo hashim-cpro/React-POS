@@ -42,7 +42,7 @@ function ThemeToggle() {
             value="light"
             checked={themePreference === "light"}
             onChange={() => handleThemeChange("light")}
-            className="text-accent-primary focus:ring-accent-primary"
+            className="accent-accent-primary focus:ring-accent-primary"
             aria-label="Light theme"
           />
           <label htmlFor="theme-light" className="text-text-primary">
@@ -58,7 +58,7 @@ function ThemeToggle() {
             value="dark"
             checked={themePreference === "dark"}
             onChange={() => handleThemeChange("dark")}
-            className="text-accent-primary focus:ring-accent-primary"
+            className="accent-accent-primary focus:ring-accent-primary"
             aria-label="Dark theme"
           />
           <label htmlFor="theme-dark" className="text-text-primary">
@@ -74,7 +74,7 @@ function ThemeToggle() {
             value="system"
             checked={themePreference === "system"}
             onChange={() => handleThemeChange("system")}
-            className="text-accent-primary focus:ring-accent-primary"
+            className="accent-accent-primary focus:ring-accent-primary"
             aria-label="System theme"
           />
           <label htmlFor="theme-system" className="text-text-primary">

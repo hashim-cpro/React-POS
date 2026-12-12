@@ -6,17 +6,8 @@ import {
   Legend,
   Tooltip,
 } from "recharts";
+import { CHART_COLORS } from "../utils/theme";
 
-const COLORS = [
-  "#0088FE",
-  "#00C49F",
-  "#FFBB28",
-  "#FF8042",
-  "#8884d8",
-  "#82ca9d",
-  "#ffc658",
-  "#ff7300",
-];
 
 // eslint-disable-next-line react/prop-types
 function ExpenseChart({ expenses }) {
@@ -45,13 +36,13 @@ function ExpenseChart({ expenses }) {
             cy="50%"
             labelLine={false}
             outerRadius={80}
-            fill="#8884d8"
+            fill={CHART_COLORS[0]}
             dataKey="value"
           >
             {data.map((entry, index) => (
               <Cell
                 key={`cell-${index}`}
-                fill={COLORS[index % COLORS.length]}
+                fill={CHART_COLORS[index % CHART_COLORS.length]}
               />
             ))}
           </Pie>

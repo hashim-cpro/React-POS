@@ -120,12 +120,12 @@ function ExcelImportModal({ isOpen, onClose }) {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto" aria-modal="true">
       <div className="flex items-center justify-center min-h-screen p-4">
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75"></div>
-        <div className="relative bg-white rounded-lg p-8 max-w-lg w-full">
+        <div className="fixed inset-0 bg-overlay/50"></div>
+        <div className="relative bg-bg-secondary rounded-lg p-8 max-w-lg w-full">
           <div className="absolute top-4 right-4">
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-500"
+              className="text-text-tertiary hover:text-text-secondary"
             >
               <span className="sr-only">Close</span>
               <svg
@@ -156,31 +156,31 @@ function ExcelImportModal({ isOpen, onClose }) {
               >
                 Download Template
               </button>
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-text-secondary mt-2">
                 Use this template for the correct data format
               </p>
             </div>
 
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+            <div className="border-2 border-dashed border-border-color rounded-lg p-6">
               <input
                 type="file"
                 accept=".xlsx,.xls"
                 onChange={handleFileUpload}
                 className="w-full"
               />
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-text-secondary mt-2">
                 Upload your Excel file (.xlsx or .xls)
               </p>
             </div>
 
             {error && (
-              <div className="bg-red-50 text-red-700 p-4 rounded-md whitespace-pre-line">
+              <div className="bg-error/10 text-error p-4 rounded-md whitespace-pre-line">
                 {error}
               </div>
             )}
 
             {successCount > 0 && (
-              <div className="bg-green-50 text-green-700 p-4 rounded-md">
+              <div className="bg-success/10 text-success p-4 rounded-md">
                 Successfully imported {successCount} products
               </div>
             )}

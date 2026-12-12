@@ -85,7 +85,7 @@ const ImageUploader = ({ userId, currentImageId, onUploadSuccess }) => {
         </label>
       </div>
 
-      {error && <div className="text-red-500 text-sm text-center">{error}</div>}
+      {error && <div className="text-error text-sm text-center">{error}</div>}
 
       {selectedFile && (
         <div className="flex justify-center">

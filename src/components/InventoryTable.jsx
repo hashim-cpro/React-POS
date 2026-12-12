@@ -15,6 +15,7 @@ import {
 import placeholderImg from "../assets/placeholder-img.svg";
 import { ArrowsUpDownIcon } from "@heroicons/react/24/outline";
 import { formatPrice } from "../utils/priceFormatters";
+import { themeColor } from "../utils/theme";
 
 function InventoryTable({ onEdit = () => {}, products }) {
   const data = { nodes: products };
@@ -25,28 +26,31 @@ function InventoryTable({ onEdit = () => {}, products }) {
 
     `,
     HeaderRow: `
-      background-color: #f9fafb;
+      background-color: ${themeColor("bg-tertiary")};
+      color: ${themeColor("text-secondary")};
       font-weight: bold;
       
     `,
     HeaderCell: `
-      border-right: 2px solid #d1d5db;
+      border-right: 2px solid ${themeColor("border-color")};
       padding: 0.75rem;
     `,
     Row: `
+      background-color: ${themeColor("bg-secondary")};
+      color: ${themeColor("text-primary")};
       &:hover {
-        background-color: #f3f4f6;
+        background-color: ${themeColor("bg-tertiary")};
         cursor: pointer;
       }
     `,
     Cell: `
       padding: 0.75rem;
-          border-bottom: 2px solid #d1d5db;
+          border-bottom: 2px solid ${themeColor("border-color")};
 
     `,
   });
   const resize = {
-    resizerHighlight: "#d1d5db",
+    resizerHighlight: themeColor("border-color"),
   };
   const sort = useSort(
     data,
@@ -100,7 +104,7 @@ function InventoryTable({ onEdit = () => {}, products }) {
 
   return (
     <div
-      className="overflow-auto shadow ring-1 ring-black ring-opacity-5 rounded-lg"
+      className="overflow-auto shadow ring-1 ring-overlay/5 rounded-lg"
       style={{ height: "700px" }}
     >
       <Table
@@ -149,7 +153,7 @@ function InventoryTable({ onEdit = () => {}, products }) {
                   tableList === null) && (
                   <Row>
                     <Cell colSpan={8}>
-                      <span className="text-center py-4 text-gray-500">
+                      <span className="text-center py-4 text-text-secondary">
                         No products found
                       </span>
                     </Cell>
@@ -170,7 +174,7 @@ function InventoryTable({ onEdit = () => {}, products }) {
                         />
                         <span>
                           <span className="font-medium">{product.name}</span>
-                          {/* <span className="text-gray-500 text-sm">
+                          {/* <span className="text-text-secondary text-sm">
                             {product.description}
                           </span> */}
                         </span>
@@ -182,7 +186,7 @@ function InventoryTable({ onEdit = () => {}, products }) {
                       <span
                         className={`${
                           product.quantity <= (product.minStockLevel || 5)
-                            ? "text-red-600"
+                            ? "text-error"
                             : ""
                         }`}
                       >

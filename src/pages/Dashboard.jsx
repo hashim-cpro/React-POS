@@ -51,39 +51,39 @@ function Dashboard() {
             </div>
             <div className="p-4">
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-border-color">
+                  <thead className="bg-bg-tertiary">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
                         Date
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
                         Receipt #
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
                         Items
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
                         Total
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="bg-bg-secondary divide-y divide-border-color">
                     {sales.slice(0, 5).map((sale) => (
                       <tr key={sale.id}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                           {format(new Date(sale.date), "MMM dd, yyyy HH:mm")}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-text-primary">
                           #{sale.id}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                           {sale.items?.reduce(
                             (sum, item) => sum + (item?.quantity || 0),
                             0
                           )}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-text-primary">
                           ${(sale.total || 0).toFixed(2)}
                         </td>
                       </tr>
@@ -92,7 +92,7 @@ function Dashboard() {
                       <tr>
                         <td
                           colSpan="4"
-                          className="px-6 py-4 text-center text-sm text-gray-500"
+                          className="px-6 py-4 text-center text-sm text-text-secondary"
                         >
                           No sales recorded yet
                         </td>
@@ -106,7 +106,7 @@ function Dashboard() {
         </div>
 
         <div>
-          <div className="bg-white rounded-lg shadow">
+          <div className="bg-bg-secondary rounded-lg shadow">
             <div className="p-4 border-b">
               <h2 className="text-lg font-semibold">Low Stock Alerts</h2>
             </div>
@@ -115,11 +115,11 @@ function Dashboard() {
                 {lowStockProducts.map((product) => (
                   <div
                     key={product.id}
-                    className="flex items-center justify-between p-2 bg-yellow-50 rounded-lg"
+                    className="flex items-center justify-between p-2 bg-warning/10 rounded-lg"
                   >
                     <div>
                       <p className="font-medium">{product.name}</p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-text-secondary">
                         Current: {product.quantity} / Min:{" "}
                         {product.minStockLevel || 5}
                       </p>
@@ -127,8 +127,8 @@ function Dashboard() {
                     <span
                       className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
                         product.quantity === 0
-                          ? "bg-red-100 text-red-800"
-                          : "bg-yellow-100 text-yellow-800"
+                          ? "bg-error/10 text-error"
+                          : "bg-warning/10 text-warning"
                       }`}
                     >
                       {product.quantity === 0 ? "Out of Stock" : "Low Stock"}
@@ -136,7 +136,7 @@ function Dashboard() {
                   </div>
                 ))}
                 {lowStockProducts.length === 0 && (
-                  <p className="text-center text-gray-500 py-4">
+                  <p className="text-center text-text-secondary py-4">
                     All stock levels are healthy
                   </p>
                 )}

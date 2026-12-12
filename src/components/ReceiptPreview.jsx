@@ -31,12 +31,12 @@ function ReceiptPreview({ sale, paymentMethod, onClose }) {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex items-center justify-center min-h-screen px-4">
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75"></div>
-        <div className="relative bg-white rounded-lg p-6 max-w-md w-full">
+        <div className="fixed inset-0 bg-overlay/50"></div>
+        <div className="relative bg-bg-secondary rounded-lg p-6 max-w-md w-full">
           <div className="absolute top-4 right-4">
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-500"
+              className="text-text-tertiary hover:text-text-secondary"
             >
               <span className="sr-only">Close</span>
               <svg

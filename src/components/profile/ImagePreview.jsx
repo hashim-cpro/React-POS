@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 
 const ImagePreview = ({ url }) => {
   return (
-    <div className="w-40 h-40 rounded-full overflow-hidden bg-gray-100 border-2 border-gray-200">
+    <div className="w-40 h-40 rounded-full overflow-hidden bg-bg-tertiary border-2 border-border-color">
       {url ? (
         <img
           src={url}
@@ -10,7 +10,7 @@ const ImagePreview = ({ url }) => {
           className="w-full h-full object-cover"
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center text-gray-400">
+        <div className="w-full h-full flex items-center justify-center text-text-tertiary">
           <svg
             className="w-20 h-20"
             fill="none"

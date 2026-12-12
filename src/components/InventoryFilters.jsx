@@ -53,9 +53,9 @@ function InventoryFilters({ onFilterChange, onSortChange }) {
       </div>
 
       {showFilters && (
-        <div className="bg-white p-4 rounded-lg shadow space-y-4">
+        <div className="bg-bg-secondary p-4 rounded-lg shadow space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-text-secondary mb-1">
               Category
             </label>
             <select
@@ -72,7 +72,7 @@ function InventoryFilters({ onFilterChange, onSortChange }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-text-secondary mb-1">
               Stock Status
             </label>
             <select
@@ -91,7 +91,7 @@ function InventoryFilters({ onFilterChange, onSortChange }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-text-secondary mb-1">
                 Min Price
               </label>
               <input
@@ -103,7 +103,7 @@ function InventoryFilters({ onFilterChange, onSortChange }) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-text-secondary mb-1">
                 Max Price
               </label>
               <input
@@ -119,7 +119,7 @@ function InventoryFilters({ onFilterChange, onSortChange }) {
       )}
 
       {showSortOptions && (
-        <div className="bg-white p-4 rounded-lg shadow">
+        <div className="bg-bg-secondary p-4 rounded-lg shadow">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[
               { label: "Name", field: "name" },

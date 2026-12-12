@@ -211,7 +211,7 @@ function Sales() {
               ))}
 
               {cartItems.length === 0 && (
-                <p className="text-gray-500 text-center py-4">Cart is empty</p>
+                <p className="text-text-secondary text-center py-4">Cart is empty</p>
               )}
 
               {cartItems.length > 0 && (

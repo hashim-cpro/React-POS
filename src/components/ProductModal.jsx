@@ -159,12 +159,12 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex items-center justify-center min-h-screen px-4">
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75"></div>
-        <div className="relative bg-white rounded-lg p-8 max-w-2xl w-full">
+        <div className="fixed inset-0 bg-overlay/50"></div>
+        <div className="relative bg-bg-secondary rounded-lg p-8 max-w-2xl w-full">
           <div className="absolute top-4 right-4">
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-500"
+              className="text-text-tertiary hover:text-text-secondary"
             >
               <span className="sr-only">Close</span>
               <svg
@@ -188,13 +188,13 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
           </h2>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-md">
+            <div className="mb-4 p-3 bg-error/10 text-error rounded-md">
               {error}
             </div>
           )}
 
           {priceErrors.length > 0 && (
-            <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-md">
+            <div className="mb-4 p-3 bg-error/10 text-error rounded-md">
               {priceErrors.map((error, index) => (
                 <div key={index}>{error}</div>
               ))}
@@ -204,7 +204,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Name
                 </label>
                 <input
@@ -220,7 +220,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Purchase Rate
                 </label>
                 <input
@@ -235,7 +235,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Retail Price
                 </label>
                 <input
@@ -253,7 +253,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Wholesale Price
                 </label>
                 <input
@@ -271,7 +271,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Min. Wholesale Quantity
                 </label>
                 <input
@@ -287,7 +287,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Current Stock
                 </label>
                 <input
@@ -303,7 +303,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Min. Stock Level
                 </label>
                 <input
@@ -319,7 +319,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
 
               <div className="relative" ref={dropdownRef}>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Category
                 </label>
                 <input
@@ -335,13 +335,13 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
                   required
                 />
                 {showCategoryDropdown && (
-                  <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                  <div className="absolute z-10 w-full mt-1 bg-bg-secondary border border-border-color rounded-md shadow-lg">
                     {filteredCategories.length > 0 ? (
                       <ul className="max-h-48 overflow-auto">
                         {filteredCategories.map((category) => (
                           <li
                             key={category}
-                            className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                            className="px-4 py-2 hover:bg-bg-tertiary cursor-pointer"
                             onClick={() => {
                               setProduct({ ...product, category });
                               setShowCategoryDropdown(false);
@@ -353,7 +353,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
                       </ul>
                     ) : (
                       <div className="p-4">
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-text-secondary">
                           No matching categories
                         </p>
                       </div>
@@ -362,7 +362,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
                 )}
               </div>
               <div className="">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Location
                 </label>
                 <input
@@ -376,12 +376,12 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
               {editingProduct && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-text-secondary">
                     SKU
                   </label>
                   <input
                     type="text"
-                    className="input mt-1 bg-gray-100"
+                    className="input mt-1 bg-bg-tertiary"
                     value={product.sku}
                     disabled
                   />
@@ -389,7 +389,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               )}
 
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Description
                 </label>
                 <textarea
@@ -403,7 +403,7 @@ function ProductModal({ isOpen, onClose, product: editingProduct }) {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-text-secondary">
                   Image URL
                 </label>
                 <input

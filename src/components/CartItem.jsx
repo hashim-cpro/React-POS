@@ -44,7 +44,7 @@ function CartItem({
         <div className="flex items-start space-x-2">
           <div className="flex items-center space-x-1">
             <button
-              className="p-1 hover:bg-gray-100 rounded"
+              className="p-1 hover:bg-bg-tertiary rounded"
               onClick={() => onUpdateQuantity(item, item.quantity - 1)}
             >
               <MinusIcon className="h-4 w-4" />
@@ -57,14 +57,14 @@ function CartItem({
               min="1"
             />
             <button
-              className="p-1 hover:bg-gray-100 rounded"
+              className="p-1 hover:bg-bg-tertiary rounded"
               onClick={() => onUpdateQuantity(item, item.quantity + 1)}
             >
               <PlusIcon className="h-4 w-4" />
             </button>
           </div>
           <button
-            className="p-1 text-red-500 hover:bg-red-50 rounded"
+            className="p-1 text-error hover:bg-error/10 rounded"
             onClick={() => onRemove(item)}
           >
             <TrashIcon className="h-4 w-4" />

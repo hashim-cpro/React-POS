@@ -14,7 +14,7 @@ function InventoryCardView({ onEdit = () => {}, products }) {
         return (
           <div
             key={product.id}
-            className="bg-white rounded-lg shadow overflow-hidden"
+            className="bg-bg-secondary rounded-lg shadow overflow-hidden"
           >
             <div className="aspect-w-3 aspect-h-2">
               <img
@@ -25,22 +25,22 @@ function InventoryCardView({ onEdit = () => {}, products }) {
             </div>
             <div className="p-4">
               <h3 className="text-lg font-semibold">{product.name}</h3>
-              <p className="text-sm text-gray-500">{product.category}</p>
+              <p className="text-sm text-text-secondary">{product.category}</p>
               <div className="mt-2 space-y-1">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Retail:</span>
+                  <span className="text-sm text-text-secondary">Retail:</span>
                   <span className="font-medium">
                     ${formatPrice(retailPrice)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Wholesale:</span>
+                  <span className="text-sm text-text-secondary">Wholesale:</span>
                   <span className="font-medium">
                     ${formatPrice(wholesalePrice)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Purchase:</span>
+                  <span className="text-sm text-text-secondary">Purchase:</span>
                   <span className="font-medium">
                     ${formatPrice(purchaseRate)}
                   </span>
@@ -50,18 +50,18 @@ function InventoryCardView({ onEdit = () => {}, products }) {
                 <span
                   className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${
                     stockStatus.color === "green"
-                      ? "bg-green-100 text-green-800"
+                      ? "bg-success/10 text-success"
                       : stockStatus.color === "yellow"
-                      ? "bg-yellow-100 text-yellow-800"
-                      : "bg-red-100 text-red-800"
+                      ? "bg-warning/10 text-warning"
+                      : "bg-error/10 text-error"
                   }`}
                 >
                   {stockStatus.text} ({product.quantity})
                 </span>
               </div>
-              <p className="text-sm text-gray-500 mt-2">SKU: {product.sku}</p>
+              <p className="text-sm text-text-secondary mt-2">SKU: {product.sku}</p>
               {product.quantity <= (product.minStockLevel || 5) && (
-                <p className="text-sm text-yellow-600 mt-1">
+                <p className="text-sm text-warning mt-1">
                   Below minimum stock level ({product.minStockLevel || 5})
                 </p>
               )}
@@ -78,7 +78,7 @@ function InventoryCardView({ onEdit = () => {}, products }) {
         );
       })}
       {products.length === 0 && (
-        <div className="col-span-full text-center py-8 text-gray-500">
+        <div className="col-span-full text-center py-8 text-text-secondary">
           No products found
         </div>
       )}

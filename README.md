@@ -111,6 +111,15 @@ Because we all love spending hours setting up projects, here's how to get this b
 
 Now you're ready to run `npm run dev` and watch your creation come to life! 🎉
 
+## 🎨 Colors & Theming
+
+All colors live in **one place: `tailwind.config.js`**. Each token has a light and a dark value; they're emitted as CSS variables and exposed as normal Tailwind colors.
+
+- Use tokens in classes: `bg-bg-secondary`, `text-text-secondary`, `bg-accent-primary hover:bg-accent-primary-hover`, `text-error`, `bg-success/10`, `bg-overlay/50`…
+- Outside class names (charts, inline styles), use `themeColor("chart-1")` / `CHART_COLORS` from `src/utils/theme.js`.
+- The default Tailwind palette (`gray-500`, `red-50`, …) is intentionally disabled, and hex codes shouldn't appear in components. To change a color, edit the config.
+- The theme is switched by setting `data-theme="dark"` on `<html>` (`src/utils/theme.js`); `dark:` variants follow the same switch.
+
 ## 🎨 Figma File
 
 [Figma File](https://www.figma.com/design/Jg0Cp8zg8F97PQq1xwd1c9/POS-system?node-id=0-1&m=dev&t=QzyM9ngsWeXjcnLJ-1). Dev mode is turned on.

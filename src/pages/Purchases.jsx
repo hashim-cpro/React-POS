@@ -51,10 +51,10 @@ function Purchases() {
                       />
                       <div className="flex-1">
                         <h3 className="font-semibold">{product.name}</h3>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-text-secondary">
                           SKU: {product.sku}
                         </p>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-text-secondary">
                           Current Stock: {product.quantity}
                         </p>
                         <button
@@ -68,7 +68,7 @@ function Purchases() {
                   </div>
                 ))}
                 {filteredProducts.length === 0 && (
-                  <div className="col-span-full text-center py-4 text-gray-500">
+                  <div className="col-span-full text-center py-4 text-text-secondary">
                     No products found
                   </div>
                 )}
@@ -78,7 +78,7 @@ function Purchases() {
         </div>
 
         <div>
-          <div className="bg-white rounded-lg shadow">
+          <div className="bg-bg-secondary rounded-lg shadow">
             <div className="p-4 border-b">
               <h2 className="text-lg font-semibold">Recent Purchases</h2>
             </div>
@@ -92,7 +92,7 @@ function Purchases() {
                     <div className="flex justify-between items-start">
                       <div>
                         <p className="font-medium">{purchase.productName}</p>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-text-secondary">
                           {format(new Date(purchase.date), "MMM dd, yyyy")}
                         </p>
                       </div>
@@ -100,19 +100,19 @@ function Purchases() {
                         ${purchase.totalCost.toFixed(2)}
                       </p>
                     </div>
-                    <div className="mt-1 text-sm text-gray-500">
+                    <div className="mt-1 text-sm text-text-secondary">
                       Quantity: {purchase.quantity} @ $
                       {purchase.costPerUnit.toFixed(2)}/unit
                     </div>
                     {purchase.supplier && (
-                      <div className="mt-1 text-sm text-gray-500">
+                      <div className="mt-1 text-sm text-text-secondary">
                         Supplier: {purchase.supplier}
                       </div>
                     )}
                   </div>
                 ))}
                 {purchases.length === 0 && (
-                  <p className="text-center text-gray-500">
+                  <p className="text-center text-text-secondary">
                     No recent purchases
                   </p>
                 )}
@@ -120,36 +120,36 @@ function Purchases() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow mt-6">
+          <div className="bg-bg-secondary rounded-lg shadow mt-6">
             <div className="p-4 border-b">
               <h2 className="text-lg font-semibold">Purchase History</h2>
             </div>
             <div className="p-4">
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-border-color">
+                  <thead className="bg-bg-tertiary">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase">
                         Date
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase">
                         Product
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase">
                         Total
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody className="divide-y divide-border-color">
                     {purchases.map((purchase) => (
-                      <tr key={purchase.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                      <tr key={purchase.id} className="hover:bg-bg-tertiary">
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-text-secondary">
                           {format(new Date(purchase.date), "MMM dd, yyyy")}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-text-primary">
                           {purchase.productName}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-text-primary">
                           ${purchase.totalCost.toFixed(2)}
                         </td>
                       </tr>
