@@ -1,6 +1,7 @@
 import { initialPermissions } from "../../backend/functions/gateway/src/policy.js";
 import { callGateway, GatewayError } from "../services/gateway";
 import { createRow, deleteRow, updateRow } from "../services/rows";
+import { rowDropped } from "./remoteActions";
 import { syncFailed, syncStarted, syncSucceeded } from "./syncSlice";
 
 const STORAGE_PREFIX = "orderup-outbox-";
@@ -82,6 +83,7 @@ async function pump() {
       queue.shift();
       if (result === "dropped") {
         console.error(`Could not save ${op.kind} ${op.tableId ?? op.action} ${op.id ?? ""}`, error);
+        if (op.kind === "create") dispatch(rowDropped({ tableId: op.tableId, id: op.id }));
         dispatch(syncFailed());
       }
     }
