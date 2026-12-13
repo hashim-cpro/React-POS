@@ -3,7 +3,7 @@ import { recordAudit } from "./audit.js";
 import { applyCreated, applyDeleted } from "./effects.js";
 import { DATABASE_ID, rowPermissions, TABLE_POLICIES } from "./policy.js";
 
-const EVENT_PATTERN = new RegExp(`^databases\\.${DATABASE_ID}\\.tables\\.([^.]+)\\.rows\\.([^.]+)\\.(create|update|delete)$`);
+const EVENT_PATTERN = new RegExp(`^(?:databases|tablesdb)\\.${DATABASE_ID}\\.tables\\.([^.]+)\\.rows\\.([^.]+)\\.(create|update|delete)$`);
 
 export const parseRowEvent = (event) => {
   const match = EVENT_PATTERN.exec(event ?? "");
