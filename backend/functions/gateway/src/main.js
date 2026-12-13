@@ -30,11 +30,12 @@ const runAction = async (context, { action, ...input }) => {
   return SIGNED_IN_ACTIONS[action](context, input);
 };
 
-export default async ({ req, res, error }) => {
+export default async ({ req, res, log, error }) => {
   const server = createServer(req);
   const actorId = req.headers["x-appwrite-user-id"] || null;
   try {
     if (req.headers["x-appwrite-trigger"] === "event") {
+      log(`${req.headers["x-appwrite-event"]} actor=${actorId ?? "none"}`);
       return res.json(await handleRowEvent(server, { event: req.headers["x-appwrite-event"], row: req.bodyJson, actorId }));
     }
     return res.json({ ok: true, ...(await runAction({ server, actorId }, req.bodyJson ?? {})) });
