@@ -8,15 +8,14 @@ import Popover from "../../components/Popover";
 import Spinner from "../../components/Spinner";
 import useAsync from "../../hooks/useAsync";
 import { splashClose } from "../../app/splash";
-import { clearSessionState } from "../../store/persistence";
 import { signOut } from "../auth/authApi";
-import { selectIsSyncing } from "../auth/authSlice";
+import StoreSwitcher from "../stores/StoreSwitcher";
+import { selectStoreLoading, selectStores } from "../stores/storesSlice";
 import { selectProfilePictureUrl } from "./accountSlice";
 import ProfileDialog from "./ProfileDialog";
 
 const endSession = async () => {
   await signOut();
-  clearSessionState();
   sessionStorage.removeItem("ou-splash-seen");
   await splashClose();
   window.location.reload();
@@ -24,7 +23,8 @@ const endSession = async () => {
 
 export default function AccountPopover({ user, onClose }) {
   const pictureUrl = useSelector(selectProfilePictureUrl);
-  const syncing = useSelector(selectIsSyncing);
+  const syncing = useSelector(selectStoreLoading);
+  const hasStores = useSelector(selectStores).length > 0;
   const [profileOpen, setProfileOpen] = useState(false);
   const logout = useAsync(endSession);
 
@@ -39,6 +39,7 @@ export default function AccountPopover({ user, onClose }) {
         </div>
         <Button variant="ghost" size="sm" icon={PencilSquareIcon} aria-label="Edit profile" onClick={() => setProfileOpen(true)} />
       </div>
+      {hasStores && <StoreSwitcher canCreate={!user.staff} onSwitched={onClose} />}
       <div className="mt-3 flex gap-2 border-t pt-3">
         <Button as={Link} to="/settings" onClick={onClose} icon={Cog6ToothIcon} size="sm" className="flex-1 md:hidden">
           Settings

@@ -24,7 +24,7 @@ export default function CredentialsForm({ mode, submitting, run, onModeChange, o
         await dispatch(signIn(values)).unwrap();
         onSignedIn();
       } else {
-        onRegistered({ ...values, userId: await registerAccount(values) });
+        onRegistered({ ...values, tokenId: await registerAccount(values) });
       }
     });
 
@@ -54,6 +54,11 @@ export default function CredentialsForm({ mode, submitting, run, onModeChange, o
         {isLogin ? "New to OrderUp? " : "Already have an account? "}
         <TextLink onClick={() => onModeChange(isLogin ? "signup" : "signin")}>{isLogin ? "Create an account" : "Sign in"}</TextLink>
       </p>
+      {isLogin && (
+        <TextLink className="self-center" onClick={() => onModeChange("staff")}>
+          Staff? Sign in with your PIN
+        </TextLink>
+      )}
     </Form>
   );
 }

@@ -34,7 +34,7 @@ export const validateImage = async (file) => {
 };
 
 export const uploadProfilePicture = async (file, previousId) => {
-  const bucketId = appwriteConfig.profilePicturesBucketId;
+  const bucketId = appwriteConfig.avatarsBucketId;
   const compressed = await imageCompression(file, {
     maxSizeMB: 0.5,
     maxWidthOrHeight: MIN_DIMENSION,

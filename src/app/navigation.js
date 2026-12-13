@@ -1,9 +1,9 @@
 export const navigation = [
-  { id: "dashboard", path: "/", label: "Dashboard", icon: "dashboard" },
-  { id: "inventory", path: "/inventory", label: "Inventory", icon: "inventory" },
+  { id: "dashboard", path: "/", label: "Dashboard", icon: "dashboard", capability: "reports_view" },
+  { id: "inventory", path: "/inventory", label: "Inventory", icon: "inventory", capability: "inventory_view" },
   { id: "sales", path: "/sales", label: "Sales", icon: "sales" },
-  { id: "purchases", path: "/purchases", label: "Purchases", icon: "purchases" },
-  { id: "expenses", path: "/expenses", label: "Expenses", icon: "expenses" },
+  { id: "purchases", path: "/purchases", label: "Purchases", icon: "purchases", capability: "purchases_view" },
+  { id: "expenses", path: "/expenses", label: "Expenses", icon: "expenses", capability: "expenses_view" },
   { id: "settings", path: "/settings", label: "Settings", icon: "settings" },
 ];
 

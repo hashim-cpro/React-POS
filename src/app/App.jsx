@@ -5,6 +5,7 @@ import ErrorBoundary from "../components/ErrorBoundary";
 import ToastProvider from "../components/ToastProvider";
 import { restoreSession } from "../features/auth/authSlice";
 import PasswordRecoveryPage from "../features/auth/PasswordRecoveryPage";
+import CapabilityRoute from "../features/stores/CapabilityRoute";
 import AppShell from "../layout/AppShell";
 import { store } from "../store";
 import AppearanceProvider from "../theme/AppearanceProvider";
@@ -26,9 +27,19 @@ export default function App() {
             <ErrorBoundary>
               <Routes>
                 <Route element={<AppShell />}>
-                  {navigation.map(({ path }) => {
+                  {navigation.map(({ path, capability }) => {
                     const Page = pages[path];
-                    return <Route key={path} path={path === "/" ? path : `${path}/*`} element={<Page />} />;
+                    return (
+                      <Route
+                        key={path}
+                        path={path === "/" ? path : `${path}/*`}
+                        element={
+                          <CapabilityRoute capability={capability}>
+                            <Page />
+                          </CapabilityRoute>
+                        }
+                      />
+                    );
                   })}
                 </Route>
                 <Route path="/password-recovery" element={<PasswordRecoveryPage />} />

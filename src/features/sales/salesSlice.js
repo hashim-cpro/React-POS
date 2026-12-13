@@ -5,6 +5,7 @@ import createId from "../../lib/id";
 import { sumBy } from "../../lib/math";
 import sortRecords from "../../lib/sort";
 import { stockAdjusted } from "../inventory/inventorySlice";
+import { selectCurrentStore } from "../stores/storesSlice";
 
 const FIRST_NUMBER = 1001;
 const NONE = [];
@@ -15,13 +16,11 @@ const salesSlice = createRecordsSlice({
   name: "sales",
   field: "sales",
   idPrefix: "sale",
-  initialState: { held: [], parties: [], nextNumber: FIRST_NUMBER },
+  initialState: { held: [], parties: [] },
   reducers: {
     billRecorded: {
       reducer: (state, { payload }) => {
-        state.nextNumber = state.nextNumber ?? FIRST_NUMBER;
-        state.sales.unshift({ ...payload, number: state.nextNumber });
-        state.nextNumber += 1;
+        state.sales.unshift(payload);
       },
       prepare: withId("sale"),
     },
@@ -75,7 +74,7 @@ export const {
 export const selectSales = (state) => state.sales.sales;
 export const selectHeld = (state) => state.sales.held ?? NONE;
 export const selectParties = (state) => state.sales.parties ?? NONE;
-export const selectNextNumber = (state) => state.sales.nextNumber ?? FIRST_NUMBER;
+export const selectNextNumber = (state) => selectCurrentStore(state)?.nextSaleNumber ?? FIRST_NUMBER;
 export const selectParty = (state, id) => selectParties(state).find((party) => party.id === id) ?? null;
 
 export const selectTodaySales = createSelector([selectSales], (sales) => sales.filter((sale) => isToday(new Date(sale.date))));

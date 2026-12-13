@@ -1,4 +1,5 @@
 import createRecordsSlice from "../../store/createRecordsSlice";
+import { storeConfigLoaded } from "../../store/remoteActions";
 
 const DEFAULT_CATEGORIES = ["Rent", "Salaries", "Utilities", "Supplies", "Marketing", "Insurance", "Maintenance", "Other"];
 
@@ -12,6 +13,10 @@ const expensesSlice = createRecordsSlice({
       if (!state.categories.includes(payload)) state.categories.push(payload);
     },
   },
+  extraReducers: (builder) =>
+    builder.addCase(storeConfigLoaded, (state, { payload }) => {
+      if ("expenses" in payload) state.categories = payload.expenses ?? DEFAULT_CATEGORIES;
+    }),
 });
 
 export const {

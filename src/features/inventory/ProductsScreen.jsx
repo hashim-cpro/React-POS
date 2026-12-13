@@ -12,7 +12,8 @@ import cx from "../../lib/cx";
 import { comboLabels } from "../../lib/keys";
 import { formatAmount } from "../../lib/format";
 import { sumBy } from "../../lib/math";
-import { selectIsSyncing } from "../auth/authSlice";
+import { selectStoreLoading } from "../stores/storesSlice";
+import useCan from "../stores/useCan";
 import { selectBills } from "../purchases/purchasesSlice";
 import { selectSales } from "../sales/salesSlice";
 import ListView from "../views/ListView";
@@ -58,8 +59,11 @@ export default function ProductsScreen() {
   const products = useSelector(selectProducts);
   const sales = useSelector(selectSales);
   const bills = useSelector(selectBills);
-  const syncing = useSelector(selectIsSyncing);
+  const syncing = useSelector(selectStoreLoading);
   const wide = useMediaQuery(WIDE);
+  const canEdit = useCan("inventory_edit");
+  const canAdjust = useCan("stock_adjust");
+  const canStartPurchase = useCan("purchases_edit");
   const searchRef = useRef(null);
   const [editor, setEditor] = useState(() => (state?.intent === "new" ? NEW_PRODUCT : null));
   const [dialog, setDialog] = useState(null);
@@ -74,8 +78,8 @@ export default function ProductsScreen() {
   const closeDialog = () => setDialog(null);
   const openNew = useCallback(() => setEditor(NEW_PRODUCT), []);
 
-  useShortcut(shortcuts.newItem, openNew);
-  useShortcut(listShortcuts.importRows, () => setDialog({ kind: "import" }));
+  useShortcut(shortcuts.newItem, openNew, { enabled: canEdit });
+  useShortcut(listShortcuts.importRows, () => setDialog({ kind: "import" }), { enabled: canEdit });
 
   useEffect(() => {
     if (state?.intent === "new") navigate(".", { replace: true, state: null });
@@ -97,14 +101,16 @@ export default function ProductsScreen() {
     [query]
   );
 
-  const bulkActions = (rows, clear) => [
-    { label: "Adjust stock", onClick: () => setDialog({ kind: "adjust", products: rows }) },
-    { label: "Start purchase", icon: TruckIcon, onClick: () => navigate("/purchases", { state: { restock: rows.map((row) => row.id) } }) },
-    { label: "Change category", onClick: () => setDialog({ kind: "category", products: rows }) },
-    { label: "Labels", icon: PrinterIcon, onClick: () => setDialog({ kind: "labels", products: rows }) },
-    { label: "Export", icon: ArrowUpTrayIcon, onClick: () => listView.actions.exportRows(rows) },
-    { label: "Delete", icon: TrashIcon, tone: "danger", shortcut: listShortcuts.deleteRows, onClick: () => remove(rows, clear) },
-  ];
+  const bulkActions = (rows, clear) =>
+    [
+      canAdjust && { label: "Adjust stock", onClick: () => setDialog({ kind: "adjust", products: rows }) },
+      canStartPurchase && { label: "Start purchase", icon: TruckIcon, onClick: () => navigate("/purchases", { state: { restock: rows.map((row) => row.id) } }) },
+      canEdit && { label: "Change category", onClick: () => setDialog({ kind: "category", products: rows }) },
+      { label: "Labels", icon: PrinterIcon, onClick: () => setDialog({ kind: "labels", products: rows }) },
+      { label: "Export", icon: ArrowUpTrayIcon, onClick: () => listView.actions.exportRows(rows) },
+      canEdit && { label: "Delete", icon: TrashIcon, tone: "danger", shortcut: listShortcuts.deleteRows, onClick: () => remove(rows, clear) },
+    ].filter(Boolean);
+  const openProduct = canEdit ? (product) => setEditor({ product, focus: "price" }) : undefined;
 
   const editing = editor && (editor.product ? products.find((product) => product.id === editor.product.id) ?? null : null);
   const drawer = editor && <ProductDrawer key={editor.product?.id ?? "new"} product={editing} focus={editor.focus} inline={wide} onClose={closeEditor} />;
@@ -118,11 +124,11 @@ export default function ProductsScreen() {
           searchRef={searchRef}
           cells={cells}
           renderTile={(product, active) => (
-            <ProductTile key={product.id} product={product} price={product.retailPrice} query={query} active={active} onSelect={() => setEditor({ product, focus: "price" })} />
+            <ProductTile key={product.id} product={product} price={product.retailPrice} query={query} active={active} onSelect={() => openProduct?.(product)} />
           )}
-          onOpen={(product) => setEditor({ product, focus: "price" })}
-          onDelete={remove}
-          onAdjust={(product) => setDialog({ kind: "adjust", products: [product] })}
+          onOpen={openProduct}
+          onDelete={canEdit ? remove : undefined}
+          onAdjust={canAdjust ? (product) => setDialog({ kind: "adjust", products: [product] }) : undefined}
           bulkActions={bulkActions}
           groupMeta={groupMeta}
           footFigure={(rows) => (
@@ -138,8 +144,8 @@ export default function ProductsScreen() {
           status={syncing && !products.length ? "loading" : "ready"}
           emptyState={{
             title: "No products yet",
-            meta: "Add your first product, or import a spreadsheet of them.",
-            action: (
+            meta: canEdit ? "Add your first product, or import a spreadsheet of them." : "Products added by your team appear here.",
+            action: canEdit && (
               <>
                 <Button variant="primary" size="sm" icon={PlusIcon} shortcut={shortcuts.newItem} onClick={openNew}>
                   New product
@@ -151,12 +157,14 @@ export default function ProductsScreen() {
             ),
           }}
           actions={
-            <>
-              <Button variant="ghost" size="sm" icon={ArrowDownTrayIcon} aria-label="Import from Excel" title={`Import from Excel (${comboLabels(listShortcuts.importRows).join(" ")})`} className="max-md:hidden" onClick={() => setDialog({ kind: "import" })} />
-              <Button variant="primary" size="sm" icon={PlusIcon} shortcut={shortcuts.newItem} aria-label="New product" className="max-md:w-control-sm max-md:px-0 max-md:[&>:not(svg)]:hidden" onClick={openNew}>
-                <span>New product</span>
-              </Button>
-            </>
+            canEdit && (
+              <>
+                <Button variant="ghost" size="sm" icon={ArrowDownTrayIcon} aria-label="Import from Excel" title={`Import from Excel (${comboLabels(listShortcuts.importRows).join(" ")})`} className="max-md:hidden" onClick={() => setDialog({ kind: "import" })} />
+                <Button variant="primary" size="sm" icon={PlusIcon} shortcut={shortcuts.newItem} aria-label="New product" className="max-md:w-control-sm max-md:px-0 max-md:[&>:not(svg)]:hidden" onClick={openNew}>
+                  <span>New product</span>
+                </Button>
+              </>
+            )
           }
         />
         {wide && drawer}

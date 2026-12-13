@@ -1,6 +1,6 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
 import createId from "../../lib/id";
-import { loadUserData } from "../../store/userData";
+import { storeConfigLoaded } from "../../store/remoteActions";
 
 const initialState = { custom: {}, names: {} };
 
@@ -29,7 +29,7 @@ const fieldsSlice = createSlice({
     },
   },
   extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (state, { payload }) => (payload.fields ? { ...initialState, ...payload.fields } : state)),
+    builder.addCase(storeConfigLoaded, (state, { payload }) => ("fields" in payload ? { ...initialState, ...payload.fields } : state)),
 });
 
 export const { fieldCreated, fieldUpdated, fieldRenamed, fieldDeleted, fieldRestored } = fieldsSlice.actions;

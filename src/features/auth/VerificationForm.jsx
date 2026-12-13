@@ -14,7 +14,7 @@ export default function VerificationForm({ registration, submitting, run, onVeri
 
   const verify = () =>
     run(async () => {
-      await dispatch(verifySignUp({ userId: registration.userId, secret: otp })).unwrap();
+      await dispatch(verifySignUp({ tokenId: registration.tokenId, secret: otp })).unwrap();
       onVerified();
     });
 

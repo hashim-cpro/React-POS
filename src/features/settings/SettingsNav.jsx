@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { shortcuts } from "../../app/shortcuts";
 import Card from "../../components/Card";
@@ -9,17 +10,22 @@ import useListCursor from "../../hooks/useListCursor";
 import { useShortcutMatcher } from "../../hooks/useShortcut";
 import cx from "../../lib/cx";
 import searchRecords from "../../lib/search";
-import { settingPath, settingsSections } from "./settingsSections";
+import { selectSettingsSections, settingPath } from "./settingsSections";
 
-const sectionRows = settingsSections.map((section) => ({ key: section.id, label: section.label, keywords: section.settings.map((setting) => `${setting.label} ${setting.keywords}`).join(" "), to: settingPath(section) }));
+const toSectionRows = (sections) =>
+  sections.map((section) => ({ key: section.id, label: section.label, keywords: section.settings.map((setting) => `${setting.label} ${setting.keywords}`).join(" "), to: settingPath(section) }));
 
-const settingRows = settingsSections.flatMap((section) =>
-  section.settings.map((setting) => ({ key: `${section.id}#${setting.id}`, label: setting.label, detail: section.label, keywords: setting.keywords, to: settingPath(section, setting) }))
-);
+const toSettingRows = (sections) =>
+  sections.flatMap((section) =>
+    section.settings.map((setting) => ({ key: `${section.id}#${setting.id}`, label: setting.label, detail: section.label, keywords: setting.keywords, to: settingPath(section, setting) }))
+  );
 
 export default function SettingsNav({ current, className }) {
   const navigate = useNavigate();
   const matches = useShortcutMatcher();
+  const sections = useSelector(selectSettingsSections);
+  const sectionRows = useMemo(() => toSectionRows(sections), [sections]);
+  const settingRows = useMemo(() => toSettingRows(sections), [sections]);
   const [query, setQuery] = useState("");
   const searchRef = useRef(null);
   const listRef = useRef(null);

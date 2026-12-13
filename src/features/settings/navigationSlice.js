@@ -10,7 +10,8 @@ import {
   findPage,
   navigation,
 } from "../../app/navigation";
-import { loadUserData } from "../../store/userData";
+import { userPrefsLoaded } from "../../store/remoteActions";
+import { rolesAllow, selectGrantedRoles } from "../stores/storesSlice";
 import { selectViews } from "../views/viewsSlice";
 
 const initialState = { items: null, phoneSlots: null };
@@ -67,7 +68,7 @@ const navigationSlice = createSlice({
     navigationReset: () => initialState,
   },
   extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (_, { payload }) => ({ ...initialState, ...payload.preferences?.navigation })),
+    builder.addCase(userPrefsLoaded, (_, { payload }) => ({ ...initialState, ...payload.preferences?.navigation })),
 });
 
 export const {
@@ -121,10 +122,12 @@ const resolveEntry = (item, views) => {
   return page && viewEntry(view, page);
 };
 
-export const selectNavigationEntries = createSelector([selectStoredItems, selectViews], (items, views) =>
+const pageAllowed = (page, roles) => rolesAllow(roles, page.capability);
+
+export const selectNavigationEntries = createSelector([selectStoredItems, selectViews, selectGrantedRoles], (items, views, roles) =>
   items.map((item) => {
     const entry = resolveEntry(item, views);
-    return entry && { ...entry, hidden: Boolean(item.hidden) };
+    return entry && pageAllowed(entry.page, roles) && { ...entry, hidden: Boolean(item.hidden) };
   }).filter(Boolean)
 );
 
@@ -140,11 +143,11 @@ export const selectOverflowEntries = createSelector([selectVisibleEntries], (ent
 
 export const selectMoreShortcut = createSelector([selectRailEntries], (entries) => shortcutFor(entries.length));
 
-export const selectPinnableEntries = createSelector([selectNavigationEntries, selectViews], (entries, views) => {
+export const selectPinnableEntries = createSelector([selectNavigationEntries, selectViews, selectGrantedRoles], (entries, views, roles) => {
   const taken = new Set(entries.map((entry) => entry.key));
   const pages = navigation.map(pageEntry);
   const viewEntries = views.map((view) => findPage(view.page) && viewEntry(view, findPage(view.page))).filter(Boolean);
-  return [...pages, ...viewEntries].filter((entry) => !taken.has(entry.key));
+  return [...pages, ...viewEntries].filter((entry) => !taken.has(entry.key) && pageAllowed(entry.page, roles));
 });
 
 export const selectLauncherEntries = createSelector(

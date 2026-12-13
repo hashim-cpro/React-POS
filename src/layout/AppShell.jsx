@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Outlet } from "react-router-dom";
 import { shortcuts } from "../app/shortcuts";
 import CommandPalette from "../features/command/CommandPalette";
+import StoreGate from "../features/stores/StoreGate";
 import { appearanceChanged, selectAppearance } from "../features/settings/appearanceSlice";
 import NavEditorPopover from "../features/settings/NavEditorPopover";
 import ShortcutSheet from "../features/settings/ShortcutSheet";
@@ -63,7 +64,9 @@ export default function AppShell() {
             <TopBar slotRef={setSlot} onOpenPalette={shell.openPalette} />
             <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-[calc(var(--size-bottombar)+20px+env(safe-area-inset-bottom))] sm:px-4 md:pb-6 lg:px-6 focused:pt-4">
               <div className="mx-auto flex w-full max-w-content-max flex-1 flex-col lg:min-h-0">
-                <Outlet />
+                <StoreGate>
+                  <Outlet />
+                </StoreGate>
               </div>
             </main>
           </div>

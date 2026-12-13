@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { ChevronLeftIcon } from "@heroicons/react/24/outline";
+import { useSelector } from "react-redux";
 import { Navigate, useLocation, useParams } from "react-router-dom";
 import Page from "../../components/Page";
 import TextLink from "../../components/TextLink";
 import useMediaQuery from "../../hooks/useMediaQuery";
-import { DEFAULT_SECTION_ID, findSettingsSection } from "./settingsSections";
+import { selectStoreResolving } from "../stores/storesSlice";
+import { DEFAULT_SECTION_ID, selectSettingsSections } from "./settingsSections";
 import SettingsNav from "./SettingsNav";
 
 const FOCUSABLE = "input, select, button, [tabindex='0']";
@@ -13,7 +15,10 @@ export default function SettingsPage() {
   const { "*": rest = "" } = useParams();
   const { hash } = useLocation();
   const twoPane = useMediaQuery("(min-width: 840px)");
-  const section = findSettingsSection(rest.split("/")[0]);
+  const sections = useSelector(selectSettingsSections);
+  const resolving = useSelector(selectStoreResolving);
+  const wantedId = rest.split("/")[0];
+  const section = sections.find((entry) => entry.id === wantedId);
 
   useEffect(() => {
     const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -22,7 +27,7 @@ export default function SettingsPage() {
     target.querySelector(FOCUSABLE)?.focus({ preventScroll: true });
   }, [hash, section]);
 
-  if (!section && twoPane) return <Navigate to={`/settings/${DEFAULT_SECTION_ID}`} replace />;
+  if (!section && (twoPane || wantedId) && !resolving) return <Navigate to={`/settings/${DEFAULT_SECTION_ID}`} replace />;
 
   const Section = section?.component;
 

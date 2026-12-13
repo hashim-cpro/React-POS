@@ -1,3 +1,8 @@
+import { createSelector } from "@reduxjs/toolkit";
+import DevicesSettings from "../stores/DevicesSettings";
+import MembersSettings from "../stores/MembersSettings";
+import RolesSettings from "../stores/RolesSettings";
+import { rolesAllow, selectCurrentStoreId, selectGrantedRoles } from "../stores/storesSlice";
 import AppearanceSettings from "./AppearanceSettings";
 import FieldsSettings from "./FieldsSettings";
 import KeyboardSettings from "./KeyboardSettings";
@@ -50,13 +55,41 @@ export const settingsSections = [
   {
     id: "fields",
     label: "Fields",
+    capability: "settings_edit",
     component: FieldsSettings,
     settings: [{ id: "deleted-fields", label: "Deleted fields", keywords: "restore columns custom" }],
   },
+  {
+    id: "members",
+    label: "Members",
+    capability: "members_manage",
+    requiresStore: true,
+    component: MembersSettings,
+    settings: [{ id: "members", label: "Members", keywords: "staff team invite pin username people employees" }],
+  },
+  {
+    id: "roles",
+    label: "Roles",
+    capability: "members_manage",
+    requiresStore: true,
+    component: RolesSettings,
+    settings: [{ id: "roles", label: "Roles", keywords: "permissions presets access manager sales employee" }],
+  },
+  {
+    id: "devices",
+    label: "Devices",
+    capability: "devices_manage",
+    requiresStore: true,
+    component: DevicesSettings,
+    settings: [{ id: "devices", label: "Devices", keywords: "till register approve store code tablet" }],
+  },
 ];
+
+export const selectSettingsSections = createSelector([selectCurrentStoreId, selectGrantedRoles], (storeId, roles) =>
+  settingsSections.filter((section) => (!section.requiresStore || storeId) && rolesAllow(roles, section.capability))
+);
 
 export const DEFAULT_SECTION_ID = settingsSections[0].id;
 
-export const findSettingsSection = (id) => settingsSections.find((section) => section.id === id);
 
 export const settingPath = (section, setting) => `/settings/${section.id}${setting ? `#${setting.id}` : ""}`;

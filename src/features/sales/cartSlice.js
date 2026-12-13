@@ -2,9 +2,12 @@ import { createSelector, createSlice } from "@reduxjs/toolkit";
 import { addDays } from "date-fns";
 import { selectProducts, stockAdjusted } from "../inventory/inventorySlice";
 import { priceLine, summarise, toCents } from "./lineMath";
+import { storeDataLoaded } from "../../store/remoteActions";
 import { partyBalanceChanged, recordedBill, restock, saleHeld, heldRemoved, selectParties } from "./salesSlice";
 
 const EMPTY_BILL = { items: [], selectedId: null, customerId: null, billDiscount: null, credit: null, priceList: "wholesale", termsDays: 0 };
+
+const emptied = (state) => ({ ...state, ...EMPTY_BILL, priceList: state.priceList });
 
 const findItem = (state, id) => state.items.find((item) => item.id === id);
 
@@ -62,8 +65,9 @@ const cartSlice = createSlice({
       state.scannerSeen = true;
     },
     billLoaded: (state, { payload }) => ({ ...state, ...EMPTY_BILL, ...payload }),
-    cleared: (state) => ({ ...state, ...EMPTY_BILL, priceList: state.priceList }),
+    cleared: emptied,
   },
+  extraReducers: (builder) => builder.addCase(storeDataLoaded, emptied),
 });
 
 const { itemAdded, itemRestored, itemRemoved, billLoaded, cleared } = cartSlice.actions;
