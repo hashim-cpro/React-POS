@@ -1,0 +1,17 @@
+{
+  "projectId": "6b1e33de0017dfc668b5",
+  "projectName": "React-POS",
+  "endpoint": "https://sgp.cloud.appwrite.io/v1",
+  "includes": {
+    "tables": "backend/appwrite/tables.json",
+    "functions": "backend/appwrite/functions.json",
+    "buckets": "backend/appwrite/buckets.json"
+  },
+  "tablesDB": [
+    {
+      "$id": "pos",
+      "name": "POS",
+      "enabled": true
+    }
+  ]
+}

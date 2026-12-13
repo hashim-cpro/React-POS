@@ -1,0 +1,52 @@
+[
+  {
+    "$id": "gateway",
+    "name": "Gateway",
+    "enabled": true,
+    "logging": true,
+    "runtime": "node-22",
+    "execute": [
+      "any"
+    ],
+    "scopes": [
+      "users.read",
+      "users.write",
+      "teams.read",
+      "teams.write",
+      "rows.read",
+      "rows.write"
+    ],
+    "events": [
+      "databases.pos.tables.store_config.rows.*.create",
+      "databases.pos.tables.store_config.rows.*.update",
+      "databases.pos.tables.store_config.rows.*.delete",
+      "databases.pos.tables.products.rows.*.create",
+      "databases.pos.tables.products.rows.*.update",
+      "databases.pos.tables.products.rows.*.delete",
+      "databases.pos.tables.stock_moves.rows.*.create",
+      "databases.pos.tables.stock_moves.rows.*.update",
+      "databases.pos.tables.stock_moves.rows.*.delete",
+      "databases.pos.tables.parties.rows.*.create",
+      "databases.pos.tables.parties.rows.*.update",
+      "databases.pos.tables.parties.rows.*.delete",
+      "databases.pos.tables.sales.rows.*.create",
+      "databases.pos.tables.sales.rows.*.update",
+      "databases.pos.tables.sales.rows.*.delete",
+      "databases.pos.tables.purchases.rows.*.create",
+      "databases.pos.tables.purchases.rows.*.update",
+      "databases.pos.tables.purchases.rows.*.delete",
+      "databases.pos.tables.expenses.rows.*.create",
+      "databases.pos.tables.expenses.rows.*.update",
+      "databases.pos.tables.expenses.rows.*.delete",
+      "databases.pos.tables.drafts.rows.*.create",
+      "databases.pos.tables.drafts.rows.*.update",
+      "databases.pos.tables.drafts.rows.*.delete"
+    ],
+    "schedule": "",
+    "timeout": 15,
+    "entrypoint": "src/main.js",
+    "commands": "npm install",
+    "ignore": "node_modules\n.tmp",
+    "path": "../functions/gateway"
+  }
+]

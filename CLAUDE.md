@@ -7,6 +7,10 @@
 - Use one component per file, with a clear, descriptive name.
 - ESLint must pass (`npm run lint`) and the build must succeed (`npm run build`) before work is considered done.
 
+## Folder structure (`backend/`)
+- `appwrite/`: table, function and bucket definitions included by the root `appwrite.config.json`.
+- `functions/gateway/`: the one Appwrite Function: HTTP actions in `src/actions/`, row event handling in `src/events.js` and `src/effects.js`, access rules in `src/policy.js`.
+
 ## Folder structure (`src/`)
 - `app/`: the app root, navigation metadata (`navigation.js`), route pages (`routes.js`), the keyboard shortcut registry (`shortcuts.js`) and app constants (`config.js`).
 - `components/`: generic, reusable UI with no business logic (Button, Card, Dialog, Overlay, DataTable, TextField, SearchField, SegmentedControl, Badge, KeyCombo, Toast, …). Build new UI from these before writing raw elements.
@@ -18,6 +22,14 @@
 - `services/`: Appwrite client and data access.
 - `store/`: Redux store setup, persistence and `createRecordsSlice`.
 - `theme/`: theme tokens, presets, per-device appearance (theme, text size, density, motion) and the Vite plugin that writes theme CSS and the first-paint script.
+
+## Backend (Appwrite Cloud, Free plan)
+- `appwrite.config.json` plus `backend/appwrite/*.json` are the source of truth for the database, tables, bucket and function (`appwrite push`). Change the schema there first, then apply it.
+- Stay inside the Free plan: one database (`pos`), one function (`gateway`), one bucket (`avatars`), at most 100 stores (one Appwrite Team per store). Every client write costs about three database writes (row, permission stamp, audit entry), against 250K writes a month.
+- Every store-owned row has `storeId` (= the store's Team ID). Filter by it when debugging.
+- Access is Appwrite team roles named after capabilities (`sales_create`, `inventory_edit`, …). `backend/functions/gateway/src/policy.js` is the only place that defines capabilities, role presets and each table's read/write/create rules. The frontend imports it from there.
+- Clients create rows with `initialPermissions(table, storeId)`. The gateway's row events check access, stamp `rowPermissions`, apply stock, balance and bill-number effects, and write `audit_log`. Never update `quantity`, `balance` or `number` from the client.
+- Members, roles, devices, staff PIN login and payments go through the `gateway` function (`{ action, ...input }`). `members`, `role_presets`, `devices`, `secrets`, `stores` and `audit_log` are never written by clients.
 
 ## Design
 - The OrderUp design system is the spec: https://claude.ai/artifact/4VvqyNookqwpNY1ZpyoguW. Its rail, icons, divider lines, corner rounding, spacing, colours and fonts are deliberate. Refactors must keep every component pixel-identical to it. Never restyle or "improve" the design unless explicitly asked.

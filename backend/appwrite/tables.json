@@ -1,0 +1,1390 @@
+[
+  {
+    "$id": "stores",
+    "$permissions": [],
+    "databaseId": "pos",
+    "name": "Stores",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "name",
+        "type": "varchar",
+        "size": 128,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "code",
+        "type": "varchar",
+        "size": 12,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "ownerId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "currency",
+        "type": "varchar",
+        "size": 8,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "nextSaleNumber",
+        "type": "integer",
+        "required": false,
+        "array": false,
+        "default": 1001
+      },
+      {
+        "key": "settings",
+        "type": "text",
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "code",
+        "type": "unique",
+        "columns": [
+          "code"
+        ],
+        "orders": [
+          "asc"
+        ]
+      },
+      {
+        "key": "owner",
+        "type": "key",
+        "columns": [
+          "ownerId"
+        ],
+        "orders": [
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "members",
+    "$permissions": [],
+    "databaseId": "pos",
+    "name": "Members",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "userId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "membershipId",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "name",
+        "type": "varchar",
+        "size": 128,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "username",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "email",
+        "type": "varchar",
+        "size": 255,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "kind",
+        "type": "enum",
+        "elements": [
+          "owner",
+          "email",
+          "staff"
+        ],
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "preset",
+        "type": "varchar",
+        "size": 32,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "grants",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": true
+      },
+      {
+        "key": "revokes",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": true
+      },
+      {
+        "key": "status",
+        "type": "enum",
+        "elements": [
+          "active",
+          "disabled"
+        ],
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "failedPins",
+        "type": "integer",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "lockedAt",
+        "type": "datetime",
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store",
+        "type": "key",
+        "columns": [
+          "storeId"
+        ],
+        "orders": [
+          "asc"
+        ]
+      },
+      {
+        "key": "store_user",
+        "type": "unique",
+        "columns": [
+          "storeId",
+          "userId"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      },
+      {
+        "key": "store_username",
+        "type": "unique",
+        "columns": [
+          "storeId",
+          "username"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      },
+      {
+        "key": "user",
+        "type": "key",
+        "columns": [
+          "userId"
+        ],
+        "orders": [
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "role_presets",
+    "$permissions": [],
+    "databaseId": "pos",
+    "name": "Role presets",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "key",
+        "type": "varchar",
+        "size": 32,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "name",
+        "type": "varchar",
+        "size": 64,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "permissions",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": true
+      },
+      {
+        "key": "rank",
+        "type": "integer",
+        "required": false,
+        "array": false,
+        "default": 0
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_key",
+        "type": "unique",
+        "columns": [
+          "storeId",
+          "key"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "devices",
+    "$permissions": [],
+    "databaseId": "pos",
+    "name": "Devices",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "name",
+        "type": "varchar",
+        "size": 64,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "status",
+        "type": "enum",
+        "elements": [
+          "pending",
+          "approved",
+          "revoked"
+        ],
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "requestedBy",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "decidedBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "decidedAt",
+        "type": "datetime",
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "lastSeenAt",
+        "type": "datetime",
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_status",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "status"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "secrets",
+    "$permissions": [],
+    "databaseId": "pos",
+    "name": "Secrets",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "kind",
+        "type": "enum",
+        "elements": [
+          "pin",
+          "device"
+        ],
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "refId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "hash",
+        "type": "varchar",
+        "size": 255,
+        "required": true,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "kind_ref",
+        "type": "unique",
+        "columns": [
+          "kind",
+          "refId"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "audit_log",
+    "$permissions": [],
+    "databaseId": "pos",
+    "name": "Audit log",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "at",
+        "type": "datetime",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "actorId",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "action",
+        "type": "enum",
+        "elements": [
+          "create",
+          "update",
+          "delete",
+          "rejected",
+          "action"
+        ],
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "tableId",
+        "type": "varchar",
+        "size": 32,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "rowId",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "data",
+        "type": "text",
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_at",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "at"
+        ],
+        "orders": [
+          "asc",
+          "desc"
+        ]
+      },
+      {
+        "key": "store_row",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "tableId",
+          "rowId"
+        ],
+        "orders": [
+          "asc",
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "store_config",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "databaseId": "pos",
+    "name": "Store config",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "key",
+        "type": "varchar",
+        "size": 32,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "data",
+        "type": "mediumtext",
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "createdBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_key",
+        "type": "unique",
+        "columns": [
+          "storeId",
+          "key"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "products",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "databaseId": "pos",
+    "name": "Products",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "name",
+        "type": "varchar",
+        "size": 255,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "sku",
+        "type": "varchar",
+        "size": 64,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "barcode",
+        "type": "varchar",
+        "size": 64,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "category",
+        "type": "varchar",
+        "size": 128,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "location",
+        "type": "varchar",
+        "size": 128,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "description",
+        "type": "text",
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "image",
+        "type": "varchar",
+        "size": 2048,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "purchaseRate",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "retailPrice",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "wholesalePrice",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "minWholesaleQty",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "quantity",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "minStockLevel",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "createdBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "extra",
+        "type": "text",
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_name",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "name"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      },
+      {
+        "key": "store_sku",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "sku"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      },
+      {
+        "key": "store_barcode",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "barcode"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      },
+      {
+        "key": "store_category",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "category"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "stock_moves",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "databaseId": "pos",
+    "name": "Stock moves",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "productId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "delta",
+        "type": "double",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "reason",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "note",
+        "type": "varchar",
+        "size": 255,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "date",
+        "type": "datetime",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "createdBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_date",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "date"
+        ],
+        "orders": [
+          "asc",
+          "desc"
+        ]
+      },
+      {
+        "key": "store_product",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "productId"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "parties",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "databaseId": "pos",
+    "name": "Parties",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "name",
+        "type": "varchar",
+        "size": 128,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "phone",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "wholesale",
+        "type": "boolean",
+        "required": false,
+        "default": false,
+        "array": false
+      },
+      {
+        "key": "balance",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "discount",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "termsDays",
+        "type": "integer",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "priceList",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "createdBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "extra",
+        "type": "text",
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_name",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "name"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "sales",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "databaseId": "pos",
+    "name": "Sales",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "number",
+        "type": "integer",
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "type",
+        "type": "enum",
+        "elements": [
+          "sale",
+          "return"
+        ],
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "billType",
+        "type": "enum",
+        "elements": [
+          "retail",
+          "wholesale"
+        ],
+        "required": false,
+        "array": false,
+        "default": "retail"
+      },
+      {
+        "key": "date",
+        "type": "datetime",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "partyId",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "partyName",
+        "type": "varchar",
+        "size": 128,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "items",
+        "type": "mediumtext",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "subtotal",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "discount",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "total",
+        "type": "double",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "paid",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "due",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "dueDate",
+        "type": "datetime",
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "balanceDelta",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "previousBalance",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "payments",
+        "type": "text",
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "returnOf",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "returnOfNumber",
+        "type": "integer",
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "createdBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "extra",
+        "type": "text",
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_date",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "date"
+        ],
+        "orders": [
+          "asc",
+          "desc"
+        ]
+      },
+      {
+        "key": "store_number",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "number"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      },
+      {
+        "key": "store_party",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "partyId"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      },
+      {
+        "key": "store_return",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "returnOf"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "purchases",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "databaseId": "pos",
+    "name": "Purchases",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "supplier",
+        "type": "varchar",
+        "size": 128,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "invoiceNo",
+        "type": "varchar",
+        "size": 64,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "date",
+        "type": "datetime",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "lines",
+        "type": "mediumtext",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "freight",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "payment",
+        "type": "enum",
+        "elements": [
+          "paid",
+          "credit",
+          "part"
+        ],
+        "required": false,
+        "array": false,
+        "default": "paid"
+      },
+      {
+        "key": "paid",
+        "type": "double",
+        "required": false,
+        "array": false,
+        "default": 0
+      },
+      {
+        "key": "total",
+        "type": "double",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "draftedAt",
+        "type": "datetime",
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "createdBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "extra",
+        "type": "text",
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_date",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "date"
+        ],
+        "orders": [
+          "asc",
+          "desc"
+        ]
+      },
+      {
+        "key": "store_supplier",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "supplier"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "expenses",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "databaseId": "pos",
+    "name": "Expenses",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "date",
+        "type": "datetime",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "amount",
+        "type": "double",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "category",
+        "type": "varchar",
+        "size": 64,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "description",
+        "type": "varchar",
+        "size": 255,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "paidFrom",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "repeats",
+        "type": "varchar",
+        "size": 32,
+        "required": false,
+        "array": false
+      },
+      {
+        "key": "createdBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_date",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "date"
+        ],
+        "orders": [
+          "asc",
+          "desc"
+        ]
+      },
+      {
+        "key": "store_category",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "category"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  },
+  {
+    "$id": "drafts",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "databaseId": "pos",
+    "name": "Drafts",
+    "enabled": true,
+    "rowSecurity": true,
+    "columns": [
+      {
+        "key": "storeId",
+        "type": "varchar",
+        "size": 36,
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "kind",
+        "type": "enum",
+        "elements": [
+          "held_sale"
+        ],
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "data",
+        "type": "mediumtext",
+        "required": true,
+        "array": false
+      },
+      {
+        "key": "createdBy",
+        "type": "varchar",
+        "size": 36,
+        "required": false,
+        "array": false
+      }
+    ],
+    "indexes": [
+      {
+        "key": "store_kind",
+        "type": "key",
+        "columns": [
+          "storeId",
+          "kind"
+        ],
+        "orders": [
+          "asc",
+          "asc"
+        ]
+      }
+    ]
+  }
+]

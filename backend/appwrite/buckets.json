@@ -1,0 +1,21 @@
+[
+  {
+    "$id": "avatars",
+    "$permissions": [
+      "create(\"users\")"
+    ],
+    "fileSecurity": true,
+    "name": "Avatars",
+    "enabled": true,
+    "maximumFileSize": 2000000,
+    "allowedFileExtensions": [
+      "jpg",
+      "jpeg",
+      "png",
+      "webp"
+    ],
+    "compression": "none",
+    "encryption": true,
+    "antivirus": true
+  }
+]
