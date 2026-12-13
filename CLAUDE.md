@@ -5,7 +5,7 @@
 - No new markdown files, except this one and the existing README.
 - Keep code minimal and modular. Never repeat markup or logic: if something appears twice, make it a shared component, hook or helper.
 - Use one component per file, with a clear, descriptive name.
-- ESLint must pass (`npm run lint`) and the build must succeed (`npm run build`) before work is considered done.
+- `npm run verify` (lint, every test, build) must pass before work is considered done.
 
 ## Folder structure (`backend/`)
 - `appwrite/`: table, function and bucket definitions included by the root `appwrite.config.json`.
@@ -19,8 +19,9 @@
 - `layout/`: the app shell (nav rail with its sliding indicator, phone bottom bar, top bar and its `TopBarActions` slot).
 - `hooks/`: generic React hooks (`useForm`, `useModal`, `useSort`, `useAsync`, …).
 - `lib/`: pure helpers with no React (formatting, pricing, sorting, search, spreadsheets).
-- `services/`: Appwrite client and data access.
-- `store/`: Redux store setup, persistence and `createRecordsSlice`.
+- `services/`: Appwrite client and data access for things the sync engine doesn't own (auth, teams, gateway actions, read-only team tables).
+- `store/`: Redux store setup, `createRecordsSlice`, and the bridge to the sync engine (`syncBridge.js`, `recordActions.js`, `docSync.js`).
+- `sync/`: the sync engine, the critical core. See "Sync engine" below.
 - `theme/`: theme tokens, presets, per-device appearance (theme, text size, density, motion) and the Vite plugin that writes theme CSS and the first-paint script.
 
 ## Backend (Appwrite Cloud, Free plan)
@@ -30,6 +31,16 @@
 - Access is Appwrite team roles named after capabilities (`sales_create`, `inventory_edit`, …). `backend/functions/gateway/src/policy.js` is the only place that defines capabilities, role presets and each table's read/write/create rules. The frontend imports it from there.
 - Clients create rows with `initialPermissions(table, storeId)`. The gateway's row events check access, stamp `rowPermissions`, apply stock, balance and bill-number effects, and write `audit_log`. Never update `quantity`, `balance` or `number` from the client.
 - Members, roles, devices, staff PIN login and payments go through the `gateway` function (`{ action, ...input }`). `members`, `role_presets`, `devices`, `secrets`, `stores` and `audit_log` are never written by clients.
+
+## Sync engine (`src/sync/`): critical, read before touching data
+- It is the only path between local state and the database for store data (`products`, `stock_moves`, `parties`, `sales`, `purchases`, `expenses`, `drafts`), store config (`store_config`) and account prefs. It has no React, Redux or app imports; ESLint enforces this, and app code may import it only through `src/sync/index.js`.
+- Redux record slices are read-only projections of the engine's view. Features change data only through the thunks in `store/recordActions.js` (`createRecord`, `updateRecord`, `removeRecord`, `runAction`), never by reducing records locally.
+- Never write whole documents or blobs. Creates send one validated row; updates send only the fields that changed; settings and config change through path ops (`set`, `unset`, `add`, `pull`) merged into the server's current value. A save that would erase anything it didn't target is refused.
+- Never drop a change silently. Network, 429 and 5xx failures retry forever with backoff; an ended session pauses saving; anything the server refuses becomes an issue the user sees and must retry or discard themselves. Invalid data is rejected at the call site with a clear message, never truncated, coerced or zeroed.
+- Never compute stock, balances or bill numbers on the client and write them. The gateway applies them; `src/sync/effects.js` only predicts them for display and must mirror `backend/functions/gateway/src/effects.js` (a test checks this).
+- Gateway actions called through the engine must be idempotent, because a change can be sent more than once (`requestId`, expected counts).
+- Any change in `src/sync/`, `store/syncBridge.js`, `store/docSync.js`, `store/recordActions.js` or the gateway's effects needs tests in `src/sync/tests/` that fail without it. Run `npm run test:sync`. Never weaken or delete an existing sync test to make a change pass.
+- A new synced table needs, in the same change: its columns in `backend/appwrite/tables.json`, its rules in `src/sync/schema.js`, a `TABLE_POLICIES` entry, gateway events in `backend/appwrite/functions.json`, and an entry in `store/syncedTables.js`.
 
 ## Design
 - The OrderUp design system is the spec: https://claude.ai/artifact/4VvqyNookqwpNY1ZpyoguW. Its rail, icons, divider lines, corner rounding, spacing, colours and fonts are deliberate. Refactors must keep every component pixel-identical to it. Never restyle or "improve" the design unless explicitly asked.

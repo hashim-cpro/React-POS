@@ -7,7 +7,7 @@ import EmptyState from "../../components/EmptyState";
 import KeyCombo from "../../components/KeyCombo";
 import useToast from "../../hooks/useToast";
 import { formatMoney } from "../../lib/format";
-import { restock, heldRemoved, heldRestored, selectHeld } from "./salesSlice";
+import { heldRemoved, heldRestored, selectHeld } from "./salesSlice";
 import HeldRow from "./HeldRow";
 import TableFrame from "./TableFrame";
 import TableHead from "./TableHead";
@@ -39,18 +39,14 @@ export default function HeldTab() {
   };
 
   const discard = (entry) => {
-    dispatch(heldRemoved(entry.id));
-    restock(dispatch, entry.items, 1);
+    if (!dispatch(heldRemoved(entry.id))) return;
     showToast({
       message: `Discarded the held sale · ${formatMoney(entry.total)}`,
       actions: [
         {
           label: "Undo",
           shortcut: shortcuts.undo,
-          onClick: () => {
-            restock(dispatch, entry.items, -1);
-            dispatch(heldRestored(entry));
-          },
+          onClick: () => dispatch(heldRestored(entry)),
         },
       ],
     });

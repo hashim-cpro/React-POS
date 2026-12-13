@@ -2,39 +2,22 @@ import { useSelector } from "react-redux";
 import Button from "../components/Button";
 import Popover from "../components/Popover";
 import { selectUser } from "../features/auth/authSlice";
-import { selectStoreLoading } from "../features/stores/storesSlice";
 import useOnline from "../hooks/useOnline";
 import cx from "../lib/cx";
-import { retryNow } from "../store/outbox";
+import { retrySync } from "../store/syncBridge";
 import { selectSyncStatus } from "../store/syncSlice";
+import SyncIssueRow from "./SyncIssueRow";
+import { RETRYABLE_STATES, SYNC_STATES, syncHint, syncStateOf } from "./syncStates";
 import usePopover from "./usePopover";
-
-const STATES = {
-  local: { label: "Not backed up", hint: "Sign in to back up your data. Until then it's kept on this device.", pill: "border-border bg-surface text-text-secondary", dot: "bg-warning" },
-  offline: { label: "Offline", hint: "Changes are kept on this device and sent when you're back online.", pill: "border-transparent bg-warning-soft text-warning-text", dot: "bg-warning" },
-  saving: { label: "Saving…", hint: "Sending your changes.", pill: "border-border bg-surface text-text-secondary", dot: "bg-info" },
-  failed: { label: "Not saved · Retry", hint: "Couldn't save your changes. They're kept on this device.", pill: "border-transparent bg-danger-soft text-danger-text", dot: "bg-danger" },
-  saved: { label: "Saved", hint: "Every change reached the server.", pill: "border-border bg-surface text-text-secondary", dot: "bg-success" },
-};
-
-const RETRYABLE = ["failed", "offline"];
-
-const currentState = ({ user, online, syncing, status }) => {
-  if (!user) return "local";
-  if (!online) return "offline";
-  if (syncing || status === "saving") return "saving";
-  if (status === "failed") return "failed";
-  return "saved";
-};
 
 export default function SyncStatus() {
   const user = useSelector(selectUser);
-  const syncing = useSelector(selectStoreLoading);
-  const status = useSelector(selectSyncStatus);
+  const sync = useSelector(selectSyncStatus);
   const online = useOnline();
   const { open, toggle, containerRef } = usePopover();
-  const state = currentState({ user, online, syncing, status });
-  const { label, hint, pill, dot } = STATES[state];
+  const state = syncStateOf({ user, online, sync });
+  const { label, pill, dot } = SYNC_STATES[state];
+  const hint = syncHint(state, sync);
 
   return (
     <div ref={containerRef} className="relative">
@@ -52,15 +35,22 @@ export default function SyncStatus() {
         <span className="max-md:sr-only">{label}</span>
       </button>
       {open && (
-        <Popover className="flex w-72 flex-col gap-3 p-3">
+        <Popover className="flex max-h-[70vh] w-80 flex-col gap-3 overflow-y-auto p-3">
           <div>
             <p className="font-sans text-label text-text">{label}</p>
             <p className="font-sans text-caption text-text-muted">{hint}</p>
           </div>
-          {RETRYABLE.includes(state) && (
-            <Button size="sm" variant="secondary" onClick={retryNow} disabled={!online}>
-              Retry
+          {RETRYABLE_STATES.includes(state) && (
+            <Button size="sm" variant="secondary" onClick={() => retrySync()} disabled={!online}>
+              Retry now
             </Button>
+          )}
+          {sync.issues.length > 0 && (
+            <ul className="flex flex-col gap-3">
+              {sync.issues.map((issue) => (
+                <SyncIssueRow key={issue.id} issue={issue} />
+              ))}
+            </ul>
           )}
         </Popover>
       )}

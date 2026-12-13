@@ -17,6 +17,7 @@ import { ShellContext } from "./ShellContext";
 import TopBar from "./TopBar";
 import { TopBarSlotContext } from "./TopBarSlotContext";
 import useNavigationShortcuts from "./useNavigationShortcuts";
+import useSyncIssueToasts from "./useSyncIssueToasts";
 
 export default function AppShell() {
   const dispatch = useDispatch();
@@ -26,6 +27,7 @@ export default function AppShell() {
   const [launcherAnchor, setLauncherAnchor] = useState(null);
   const moreRef = useRef(null);
   const close = useCallback(() => setLayer(null), []);
+  useSyncIssueToasts();
 
   const shell = useMemo(
     () => ({

@@ -1,75 +1,24 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { isToday } from "date-fns";
 import createRecordsSlice from "../../store/createRecordsSlice";
-import createId from "../../lib/id";
+import { createRecord, removeRecord, runAction } from "../../store/recordActions";
 import { sumBy } from "../../lib/math";
 import sortRecords from "../../lib/sort";
-import { stockAdjusted } from "../inventory/inventorySlice";
 import { selectCurrentStore } from "../stores/storesSlice";
 
 const FIRST_NUMBER = 1001;
 const NONE = [];
 const now = () => new Date().toISOString();
-const withId = (prefix) => (record) => ({ payload: { ...record, id: createId(prefix), createdAt: now() } });
+const roundMoney = (value) => Math.round(value * 100) / 100;
 
-const salesSlice = createRecordsSlice({
-  name: "sales",
-  field: "sales",
-  idPrefix: "sale",
-  initialState: { held: [], parties: [] },
-  reducers: {
-    billRecorded: {
-      reducer: (state, { payload }) => {
-        state.sales.unshift(payload);
-      },
-      prepare: withId("sale"),
-    },
-    billPaid: (state, { payload: { id, amount } }) => {
-      const sale = state.sales.find((record) => record.id === id);
-      sale.due = Math.max(0, (sale.due ?? 0) - amount);
-      sale.payments.push({ method: "cash", amount, date: now() });
-    },
-    paymentReversed: (state, { payload: id }) => {
-      const sale = state.sales.find((record) => record.id === id);
-      const payment = sale.payments.pop();
-      sale.due = (sale.due ?? 0) + payment.amount;
-    },
-    saleHeld: {
-      reducer: (state, { payload }) => {
-        (state.held ??= []).unshift(payload);
-      },
-      prepare: withId("held"),
-    },
-    heldRestored: (state, { payload }) => {
-      (state.held ??= []).unshift(payload);
-    },
-    heldRemoved: (state, { payload: id }) => {
-      state.held = (state.held ?? []).filter((entry) => entry.id !== id);
-    },
-    partyAdded: {
-      reducer: (state, { payload }) => {
-        (state.parties ??= []).push(payload);
-      },
-      prepare: withId("party"),
-    },
-    partyBalanceChanged: (state, { payload: { id, delta } }) => {
-      const party = (state.parties ?? []).find((record) => record.id === id);
-      if (party) party.balance = Math.round(((party.balance ?? 0) + delta) * 100) / 100;
-    },
-  },
-});
+const salesSlice = createRecordsSlice({ name: "sales" });
 
-export const {
-  removed: saleRemoved,
-  billRecorded,
-  billPaid,
-  paymentReversed,
-  saleHeld,
-  heldRestored,
-  heldRemoved,
-  partyAdded,
-  partyBalanceChanged,
-} = salesSlice.actions;
+export const saleRemoved = (id) => removeRecord("sales", id);
+export const billRecorded = (bill) => createRecord("sales", bill);
+export const saleHeld = (entry) => createRecord("drafts", entry);
+export const heldRestored = (entry) => createRecord("drafts", entry);
+export const heldRemoved = (id) => removeRecord("drafts", id);
+export const partyAdded = (party) => createRecord("parties", party);
 
 export const selectSales = (state) => state.sales.sales;
 export const selectHeld = (state) => state.sales.held ?? NONE;
@@ -99,24 +48,14 @@ export const returnedQuantities = (sales, saleId) =>
     .flatMap((sale) => sale.items)
     .reduce((totals, item) => ({ ...totals, [item.id]: (totals[item.id] ?? 0) - item.quantity }), {});
 
-export const restock = (dispatch, items, sign) =>
-  items.forEach((item) => dispatch(stockAdjusted({ id: item.id, delta: sign * item.quantity })));
+export const recordedBill = (dispatch, bill) => dispatch(billRecorded({ date: now(), ...bill }));
 
-export const recordedBill = (dispatch, getState, bill) => {
-  const { payload } = dispatch(billRecorded({ date: now(), ...bill }));
-  return selectSales(getState()).find((sale) => sale.id === payload.id);
-};
+export const voidSale = (sale) => saleRemoved(sale.id);
 
-export const voidSale = (sale) => (dispatch) => {
-  dispatch(saleRemoved(sale.id));
-  restock(dispatch, sale.items, 1);
-  if (sale.partyId && sale.balanceDelta) dispatch(partyBalanceChanged({ id: sale.partyId, delta: -sale.balanceDelta }));
-};
-
-export const recordReturn = ({ sale, lines, method }) => (dispatch, getState) => {
-  const total = -Math.round(sumBy(lines, (line) => line.lineTotal) * 100) / 100;
+export const recordReturn = ({ sale, lines, method }) => (dispatch) => {
+  const total = -roundMoney(sumBy(lines, (line) => line.lineTotal));
   const onAccount = method === "credit" && sale?.partyId;
-  const bill = recordedBill(dispatch, getState, {
+  return recordedBill(dispatch, {
     type: "return",
     returnOf: sale?.id ?? null,
     returnOfNumber: sale?.number ?? null,
@@ -128,19 +67,33 @@ export const recordReturn = ({ sale, lines, method }) => (dispatch, getState) =>
     balanceDelta: onAccount ? total : 0,
     payments: [{ method, amount: total }],
   });
-  restock(dispatch, lines, 1);
-  if (onAccount) dispatch(partyBalanceChanged({ id: sale.partyId, delta: total }));
-  return bill;
 };
 
-export const paymentUndone = (sale) => (dispatch) => {
-  dispatch(paymentReversed(sale.id));
-  if (sale.partyId) dispatch(partyBalanceChanged({ id: sale.partyId, delta: sale.due }));
+const partyDelta = (sale, delta) => (sale.partyId && delta ? [{ table: "parties", rowId: sale.partyId, column: "balance", delta }] : []);
+
+const salePatch = (sale, changes) => [{ table: "sales", rowId: sale.id, changes }];
+
+const currentSale = (getState, sale) => selectSales(getState()).find((entry) => entry.id === sale.id) ?? null;
+
+export const recordPayment = (sale, amount) => (dispatch, getState) => {
+  const current = currentSale(getState, sale);
+  const value = roundMoney(amount);
+  if (!current || !(value > 0)) return null;
+  const payments = [...(current.payments ?? []), { method: "cash", amount: value, date: now() }];
+  const due = roundMoney(Math.max(0, (current.due ?? 0) - value));
+  return dispatch(
+    runAction("recordPayment", { saleId: current.id, amount: value, method: "cash" }, { label: `payment on bill ${billNumber(current)}`, effects: { patches: salePatch(current, { payments, due }), deltas: partyDelta(current, -value) } })
+  );
 };
 
-export const recordPayment = (sale, amount) => (dispatch) => {
-  dispatch(billPaid({ id: sale.id, amount }));
-  if (sale.partyId) dispatch(partyBalanceChanged({ id: sale.partyId, delta: -amount }));
+export const paymentUndone = (sale) => (dispatch, getState) => {
+  const current = currentSale(getState, sale);
+  const last = current?.payments?.at(-1);
+  if (!last) return null;
+  const due = roundMoney((current.due ?? 0) + last.amount);
+  return dispatch(
+    runAction("reversePayment", { saleId: current.id, expectedPayments: current.payments.length }, { label: `payment on bill ${billNumber(current)}`, effects: { patches: salePatch(current, { payments: current.payments.slice(0, -1), due }), deltas: partyDelta(current, last.amount) } })
+  );
 };
 
 export default salesSlice.reducer;

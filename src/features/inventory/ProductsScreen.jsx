@@ -86,7 +86,7 @@ export default function ProductsScreen() {
   }, [state, navigate]);
 
   const remove = (targets, clearSelection) => {
-    targets.forEach((product) => dispatch(productRemoved(product.id)));
+    targets.forEach((product) => dispatch(productRemoved(product.id, { bulk: targets.length > 1 })));
     clearSelection?.();
     showToast({
       message: targets.length === 1 ? `Deleted ${targets[0].name}` : `Deleted ${targets.length} products`,

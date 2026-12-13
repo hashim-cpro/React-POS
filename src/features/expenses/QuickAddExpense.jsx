@@ -32,7 +32,8 @@ const QuickAddExpense = forwardRef(function QuickAddExpense({ onAdded }, ref) {
     if (!(amount > 0) || !category) return;
     const { note, date } = parseBackdate(values.description);
     dispatch(categoryAdded(category));
-    const { payload: expense } = dispatch(expenseAdded({ amount, category, description: note, paidFrom: values.paidFrom, date: date.toISOString() }));
+    const expense = dispatch(expenseAdded({ amount, category, description: note, paidFrom: values.paidFrom, date: date.toISOString() }));
+    if (!expense) return;
     showToast({
       message: `Added ${category} · ${formatMoney(amount)}`,
       actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(expenseRemoved(expense.id)) }],

@@ -24,7 +24,8 @@ export default function AdjustStockDialog({ products, onClose }) {
     const moves = products
       .map((product) => ({ product, delta: stockDelta(mode, amount, product.quantity) }))
       .filter(({ delta }) => delta !== 0)
-      .map(({ product, delta }) => dispatch(stockMoved({ productId: product.id, name: product.name, delta, reason, before: product.quantity })).payload);
+      .map(({ product, delta }) => dispatch(stockMoved({ productId: product.id, name: product.name, delta, reason, before: product.quantity })))
+      .filter(Boolean);
     onClose();
     if (!moves.length) return;
     showToast({

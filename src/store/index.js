@@ -11,12 +11,13 @@ import stores from "../features/stores/storesSlice";
 import views from "../features/views/viewsSlice";
 import fields from "../features/views/fieldsSlice";
 import preferences from "../features/settings/preferencesReducer";
-import { rowSync } from "./rowSync";
-import { storeConfigSync } from "./storeConfigSync";
+import { docSync } from "./docSync";
 import sync from "./syncSlice";
-import { userPrefsSync } from "./userPrefsSync";
+import { connectSync } from "./syncBridge";
 
 export const store = configureStore({
   reducer: { auth, account, inventory, cart, sales, purchases, expenses, appearance, stores, views, fields, preferences, sync },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(rowSync, storeConfigSync, userPrefsSync),
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(docSync),
 });
+
+connectSync(store);

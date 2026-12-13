@@ -77,6 +77,7 @@ export default function ReturnsTab() {
 
   const finish = (refundMethod) => {
     const bill = dispatch(recordReturn({ sale: draft.bill, lines: draft.chosen, method: refundMethod }));
+    if (!bill) return null;
     draft.reset();
     setMethod("cash");
     return bill;
@@ -85,6 +86,7 @@ export default function ReturnsTab() {
   const refund = () => {
     if (!draft.count) return;
     const bill = finish(method);
+    if (!bill) return;
     print(bill);
     showToast({
       message: `Refund recorded · ${formatMoney(-bill.total)} ${methods.find((option) => option.value === method).label.toLowerCase()}`,
@@ -96,6 +98,7 @@ export default function ReturnsTab() {
   const swap = () => {
     if (!draft.count) return;
     const bill = finish("swap");
+    if (!bill) return;
     dispatch(creditApplied({ amount: -bill.total, number: bill.number }));
     showToast({ message: `Return ${billNumber(bill)} · ${formatMoney(-bill.total)} credit on the new sale` });
     navigate("/sales");

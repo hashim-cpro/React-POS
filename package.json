@@ -12,6 +12,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
+    "test:sync": "vitest run src/sync",
+    "verify": "npm run lint && vitest run && npm run build",
     "serve": "vite preview"
   },
   "dependencies": {

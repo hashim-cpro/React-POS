@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { userPrefsLoaded } from "../../store/remoteActions";
+import { startAccountSync } from "../../store/syncBridge";
 import { loadStores } from "../stores/storeSession";
 import { fetchCurrentUser, signInWithPassword, signInWithPin, verifyEmailCode } from "./authApi";
 
@@ -9,6 +10,7 @@ const startSession = (authenticate) => async (input, { dispatch }) => {
   const { prefs, storeId, ...profile } = user;
   dispatch(signedIn(profile));
   dispatch(userPrefsLoaded(prefs ?? {}));
+  startAccountSync(profile.id);
   dispatch(loadStores(storeId));
   return profile;
 };

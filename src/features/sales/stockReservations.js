@@ -1,11 +1,7 @@
-import { sumBy } from "../../lib/math";
-
 const reservedItems = (cartItems, held) => [...cartItems, ...held.flatMap((entry) => entry.items ?? [])];
 
-export const reservedQuantity = (cartItems, held, productId) =>
-  sumBy(reservedItems(cartItems, held).filter((item) => item.id === productId), (item) => item.quantity);
+export const reservedByProduct = (cartItems, held) =>
+  reservedItems(cartItems, held).reduce((totals, item) => totals.set(item.id, (totals.get(item.id) ?? 0) + (Number(item.quantity) || 0)), new Map());
 
-export const withReservations = (product, cartItems, held) => ({
-  ...product,
-  quantity: (product.quantity ?? 0) - reservedQuantity(cartItems, held, product.id),
-});
+export const withReservations = (products, reserved) =>
+  reserved.size ? products.map((product) => (reserved.has(product.id) ? { ...product, quantity: (product.quantity ?? 0) - reserved.get(product.id) } : product)) : products;

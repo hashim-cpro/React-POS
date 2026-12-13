@@ -49,8 +49,8 @@ export default function CustomerPicker({ wholesale, onPick, onClose }) {
 
   const save = () => {
     if (!form.values.name.trim()) return;
-    const { payload } = dispatch(partyAdded(toParty(form.values, wholesale)));
-    onPick(payload);
+    const party = dispatch(partyAdded(toParty(form.values, wholesale)));
+    if (party) onPick(party);
   };
 
   const handleKeyDown = (event) => {

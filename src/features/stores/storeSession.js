@@ -1,11 +1,6 @@
 import { listStoreRows, subscribeToTables } from "../../services/rows";
-import { startOutbox, stopOutbox } from "../../store/outbox";
-import { rowDropped, rowReceived, storeConfigLoaded, storeDataLoaded } from "../../store/remoteActions";
-import { fromRow } from "../../store/rowCodec";
-import { isOwnConfigEcho, parseConfig } from "../../store/storeConfigSync";
-import { findTableRecord, syncedTableIds } from "../../store/syncedTables";
-import { stockAdjusted } from "../inventory/inventorySlice";
-import { withReservations } from "../sales/stockReservations";
+import { storeSwitched } from "../../store/remoteActions";
+import { startStoreSync, stopStoreSync } from "../../store/syncBridge";
 import { fetchRoles, listMyStores } from "./storesApi";
 import {
   rolesChanged,
@@ -21,38 +16,13 @@ import {
 } from "./storesSlice";
 
 const LAST_STORE_KEY = "orderup-store";
-const LIVE_TABLES = [...syncedTableIds, ...TEAM_TABLE_IDS, "store_config", "stores"];
+const LIVE_TABLES = [...TEAM_TABLE_IDS, "stores"];
 
 let unsubscribe = () => {};
 
-const newestFirst = (records) => [...records].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-
-const loadTables = async (storeId) => {
-  const tableIds = [...syncedTableIds, ...TEAM_TABLE_IDS, "store_config"];
-  const rows = await Promise.all(tableIds.map((tableId) => listStoreRows(tableId, storeId)));
-  return Object.fromEntries(tableIds.map((tableId, index) => [tableId, rows[index]]));
-};
-
-const decodeTables = (rows) => {
-  const records = Object.fromEntries(syncedTableIds.map((tableId) => [tableId, newestFirst(rows[tableId].map((row) => fromRow(tableId, row)))]));
-  return { ...records, products: records.products.map((product) => withReservations(product, [], records.drafts)) };
-};
-
-const adjustHeldStock = (dispatch, entry, sign) =>
-  (entry.items ?? []).forEach((item) => dispatch(stockAdjusted({ id: item.id, delta: sign * item.quantity })));
-
-const applyRecordChange = (dispatch, getState, { tableId, row, deleted }) => {
-  const state = getState();
-  const existing = findTableRecord(state, tableId, row.$id);
-  if (deleted) {
-    if (tableId === "drafts" && existing) adjustHeldStock(dispatch, existing, 1);
-    dispatch(rowDropped({ tableId, id: row.$id }));
-    return;
-  }
-  const record = fromRow(tableId, row);
-  if (tableId === "drafts" && !existing) adjustHeldStock(dispatch, record, -1);
-  const received = tableId === "products" ? withReservations(record, state.cart.items, state.sales.held ?? []) : record;
-  dispatch(rowReceived({ tableId, record: received }));
+const loadTeamTables = async (storeId) => {
+  const rows = await Promise.all(TEAM_TABLE_IDS.map((tableId) => listStoreRows(tableId, storeId)));
+  return Object.fromEntries(TEAM_TABLE_IDS.map((tableId, index) => [tableId, rows[index]]));
 };
 
 const applyTeamChange = (dispatch, getState, { tableId, row, deleted }) => {
@@ -69,27 +39,20 @@ const applyRemoteChange = (change) => (dispatch, getState) => {
     if (row.$id === storeId && !deleted) dispatch(storeRowReceived(row));
     return;
   }
-  if (row.storeId !== storeId) return;
-  if (tableId === "store_config") {
-    if (!deleted && !isOwnConfigEcho(row)) dispatch(storeConfigLoaded(parseConfig([row])));
-    return;
-  }
-  if (TEAM_TABLE_IDS.includes(tableId)) applyTeamChange(dispatch, getState, change);
-  else applyRecordChange(dispatch, getState, change);
+  if (row.storeId === storeId) applyTeamChange(dispatch, getState, change);
 };
 
 export const openStore = (storeId) => async (dispatch, getState) => {
   unsubscribe();
-  stopOutbox();
+  stopStoreSync();
   const userId = getState().auth.user.id;
   dispatch(storeOpening(storeId));
+  dispatch(storeSwitched());
   try {
-    const [roles, rows] = await Promise.all([fetchRoles(storeId, userId), loadTables(storeId)]);
+    const [roles, team] = await Promise.all([fetchRoles(storeId, userId), loadTeamTables(storeId)]);
     localStorage.setItem(LAST_STORE_KEY, storeId);
-    dispatch(storeDataLoaded(decodeTables(rows)));
-    dispatch(storeConfigLoaded(parseConfig(rows.store_config)));
-    dispatch(storeOpened({ id: storeId, roles, members: rows.members, presets: rows.role_presets, devices: rows.devices }));
-    startOutbox({ storeId, key: `${userId}-${storeId}`, dispatch });
+    await startStoreSync({ userId, storeId });
+    dispatch(storeOpened({ id: storeId, roles, members: team.members, presets: team.role_presets, devices: team.devices }));
     unsubscribe = subscribeToTables(LIVE_TABLES, (change) => dispatch(applyRemoteChange(change)));
   } catch (error) {
     console.error("Could not open the store", error);
