@@ -1,14 +1,14 @@
 import { useEffect, useMemo } from "react";
-import { CheckCircleIcon, ExclamationTriangleIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { CheckIcon, ExclamationTriangleIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import useShortcut from "../hooks/useShortcut";
 import cx from "../lib/cx";
 import Button from "./Button";
 
 const isEmptyField = (target) => !target.value;
 
-export default function Toast({ message, tone = "success", actions = [], duration, onDismiss }) {
+export default function Toast({ message, tone = "success", icon, actions = [], duration, onDismiss }) {
   const lasting = tone !== "error";
-  const Icon = lasting ? CheckCircleIcon : ExclamationTriangleIcon;
+  const Icon = icon ?? (lasting ? CheckIcon : ExclamationTriangleIcon);
 
   useEffect(() => {
     if (!lasting) return undefined;

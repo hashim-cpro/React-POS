@@ -1,6 +1,7 @@
 {
   "name": "Graphite",
   "scheme": "dark",
+  "order": 4,
   "color": {
     "accent-text": "#b98cff",
     "accent-soft": "#2a2a30",

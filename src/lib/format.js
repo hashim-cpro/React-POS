@@ -1,7 +1,7 @@
 import { format, isSameYear, isToday, isYesterday } from "date-fns";
 import { appConfig } from "../app/config";
 
-const MINUS = "−";
+export const MINUS = "−";
 
 const toNumber = (value) => (typeof value === "number" && !Number.isNaN(value) ? value : 0);
 
@@ -31,3 +31,5 @@ export const formatMonth = (value) => format(new Date(value), "MMMM yyyy");
 export const toDateInput = (value = new Date()) => format(new Date(value), "yyyy-MM-dd");
 
 export const toMonthInput = (value = new Date()) => format(new Date(value), "yyyy-MM");
+
+export const countLabel = (count, singular, plural = `${singular}s`) => `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;

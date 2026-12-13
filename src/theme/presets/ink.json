@@ -1,6 +1,7 @@
 {
   "name": "Ink",
   "scheme": "light",
+  "order": 5,
   "color": {
     "accent": "#1f2557",
     "accent-hover": "#2c3470",

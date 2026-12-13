@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect } from "react";
 import { useSelector } from "react-redux";
 import { selectAppearance } from "../features/settings/appearanceSlice";
+import { setMotionSpeed } from "../lib/motion";
 import { saveAppearance } from "./appearance";
 import applyAppearance from "./applyAppearance";
 
@@ -12,6 +13,7 @@ export default function AppearanceProvider({ children }) {
   useLayoutEffect(() => {
     applyAppearance(appearance, document.documentElement);
     saveAppearance(appearance);
+    setMotionSpeed(appearance.speed);
   }, [appearance]);
 
   useEffect(() => {

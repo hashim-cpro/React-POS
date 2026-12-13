@@ -2,25 +2,28 @@ import { useDispatch, useSelector } from "react-redux";
 import { shortcuts } from "../../app/shortcuts";
 import KeyCombo from "../../components/KeyCombo";
 import SegmentedControl from "../../components/SegmentedControl";
+import useMediaQuery from "../../hooks/useMediaQuery";
 import useShortcut from "../../hooks/useShortcut";
-import cx from "../../lib/cx";
 import { billTypeChanged, selectBillType } from "./cartSlice";
+import WholesaleLabel from "./WholesaleLabel";
+
+const PHONE = "(max-width: 599px)";
 
 const BILL_TYPES = [
   { value: "retail", label: "Retail" },
-  { value: "wholesale", label: "Wholesale", tone: "wholesale" },
+  { value: "wholesale", label: <WholesaleLabel />, tone: "wholesale" },
 ];
 
-export default function BillTypeSwitch({ withShortcut = false, className }) {
+export default function BillTypeSwitch() {
   const dispatch = useDispatch();
   const billType = useSelector(selectBillType);
-  const toggle = () => dispatch(billTypeChanged(billType === "retail" ? "wholesale" : "retail"));
-  useShortcut(shortcuts.toggleWholesale, toggle, { enabled: withShortcut });
+  const phone = useMediaQuery(PHONE);
+  useShortcut(shortcuts.toggleWholesale, () => dispatch(billTypeChanged(billType === "retail" ? "wholesale" : "retail")));
 
   return (
-    <div className={cx("items-center gap-2", className)}>
-      <SegmentedControl label="Prices" options={BILL_TYPES} value={billType} onChange={(value) => dispatch(billTypeChanged(value))} />
-      {withShortcut && <KeyCombo combo={shortcuts.toggleWholesale} />}
+    <div className="flex items-center gap-2">
+      <SegmentedControl size={phone ? "sm" : "md"} label="Prices" options={BILL_TYPES} value={billType} onChange={(value) => dispatch(billTypeChanged(value))} />
+      <KeyCombo combo={shortcuts.toggleWholesale} className="max-md:hidden" />
     </div>
   );
 }

@@ -4,6 +4,7 @@ export default function useModifierHints() {
   useEffect(() => {
     const root = document.documentElement;
     const show = (event) => {
+      if (event.key && event.key !== "Unidentified") root.dataset.keyboard = "";
       if (event.key === "Alt") root.dataset.keys = "";
     };
     const hide = () => delete root.dataset.keys;

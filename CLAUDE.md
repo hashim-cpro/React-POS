@@ -11,6 +11,7 @@
 - `app/`: the app root, navigation metadata (`navigation.js`), route pages (`routes.js`), the keyboard shortcut registry (`shortcuts.js`) and app constants (`config.js`).
 - `components/`: generic, reusable UI with no business logic (Button, Card, Dialog, Overlay, DataTable, TextField, SearchField, SegmentedControl, Badge, KeyCombo, Toast, …). Build new UI from these before writing raw elements.
 - `features/<feature>/`: everything one feature or page owns: its page, components, Redux slice and helpers. If several features use something, it belongs to the feature that owns the domain (for example product UI lives in `inventory/`).
+- `features/views/`: the shared list engine (views, columns, fields, formulas, layouts). Every list page declares its fields and built-in views in a `<feature>List.js`, registers it in `listPages.js` and renders it with `useListView` + `ListView`. Never build a list table by hand.
 - `layout/`: the app shell (nav rail with its sliding indicator, phone bottom bar, top bar and its `TopBarActions` slot).
 - `hooks/`: generic React hooks (`useForm`, `useModal`, `useSort`, `useAsync`, …).
 - `lib/`: pure helpers with no React (formatting, pricing, sorting, search, spreadsheets).
@@ -24,7 +25,7 @@
 - Products are text-first: show names with `ProductName` and tiles with `ProductTile`; never show a grey placeholder image.
 - Keyboard first: declare every shortcut in `src/app/shortcuts.js`, bind it with `useShortcut` and show it on its control (`shortcut` prop or `KeyCombo`). Focus lands in the page's main field and returns there after each action.
 - Undo, don't ask: reversible actions show a toast with Undo (`useToast`) instead of a confirmation dialog.
-- Only `transform` and `opacity` animate, using the `duration-*` tokens so the Motion settings apply.
+- Only `transform` and `opacity` animate, using the `duration-*` tokens so the Motion settings apply. The two signature motions (splash in `app/splash.js`, rail glide in `layout/useRailIndicator.js`) use GSAP from `lib/motion.js`, which follows the Speed setting and `prefersStillness()`.
 
 ## Theming
 - All colours come from theme tokens. Never hard-code colours.

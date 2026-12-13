@@ -10,10 +10,12 @@ import { store } from "../store";
 import AppearanceProvider from "../theme/AppearanceProvider";
 import { navigation } from "./navigation";
 import { pages } from "./routes";
+import { splashOut } from "./splash";
 
 export default function App() {
   useEffect(() => {
     store.dispatch(restoreSession());
+    splashOut();
   }, []);
 
   return (
@@ -26,7 +28,7 @@ export default function App() {
                 <Route element={<AppShell />}>
                   {navigation.map(({ path }) => {
                     const Page = pages[path];
-                    return <Route key={path} path={path} element={<Page />} />;
+                    return <Route key={path} path={path === "/" ? path : `${path}/*`} element={<Page />} />;
                   })}
                 </Route>
                 <Route path="/password-recovery" element={<PasswordRecoveryPage />} />

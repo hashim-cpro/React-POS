@@ -11,10 +11,10 @@ const variants = {
 };
 
 const sizes = {
-  sm: { box: "h-control-sm text-label-sm", padding: "px-3", square: "w-control-sm", icon: "h-4 w-4" },
-  md: { box: "h-control-md text-label", padding: "px-4", square: "w-control-md", icon: "h-5 w-5" },
-  lg: { box: "h-control-lg text-label", padding: "px-5", square: "w-control-lg", icon: "h-5 w-5" },
-  xl: { box: "h-control-xl rounded-lg text-label-lg", padding: "px-6", square: "w-control-xl", icon: "h-6 w-6" },
+  sm: { box: "h-control-sm text-label-sm [[data-density=large]_&]:text-[calc(16px*var(--fs-ui))]", padding: "px-3", square: "w-control-sm", icon: "h-4 w-4" },
+  md: { box: "h-control-md text-label [[data-density=large]_&]:text-[calc(16px*var(--fs-ui))]", padding: "px-4", square: "w-control-md", icon: "h-5 w-5" },
+  lg: { box: "h-control-lg text-label [[data-density=large]_&]:text-[calc(16px*var(--fs-ui))]", padding: "px-5", square: "w-control-lg", icon: "h-5 w-5" },
+  xl: { box: "h-control-xl rounded-lg text-label-lg [[data-density=large]_&]:text-[calc(20px*var(--fs-ui))]", padding: "px-6", square: "w-control-xl", icon: "h-6 w-6" },
 };
 
 const KEY_TONES = { primary: "inherit", danger: "inherit", inverse: "inherit" };

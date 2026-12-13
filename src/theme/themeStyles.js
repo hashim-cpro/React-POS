@@ -2,8 +2,6 @@ import { cssVariable, themeTokens } from "./tokens.js";
 
 export const BASE_THEME_ID = "light";
 
-const PRIMARY_THEME_IDS = [BASE_THEME_ID, "dark"];
-
 export const presetId = (path) => path.match(/([^/\\]+)\.json$/)[1];
 
 const resolve = (definitions, id, lineage = []) => {
@@ -21,10 +19,7 @@ const resolve = (definitions, id, lineage = []) => {
   };
 };
 
-const rank = (theme) => {
-  const index = PRIMARY_THEME_IDS.indexOf(theme.id);
-  return index === -1 ? PRIMARY_THEME_IDS.length : index;
-};
+const rank = (theme) => theme.order ?? Number.MAX_SAFE_INTEGER;
 
 export const resolveThemes = (presets) => {
   const definitions = Object.fromEntries(presets.map(([path, definition]) => [presetId(path), definition]));

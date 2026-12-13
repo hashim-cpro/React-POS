@@ -1,16 +1,21 @@
 import { useDispatch, useSelector } from "react-redux";
+import Button from "../components/Button";
+import Popover from "../components/Popover";
 import { selectIsSyncing, selectUser } from "../features/auth/authSlice";
 import useOnline from "../hooks/useOnline";
 import cx from "../lib/cx";
 import { selectSyncStatus, syncRetryRequested } from "../store/syncSlice";
+import usePopover from "./usePopover";
 
 const STATES = {
-  local: { label: "Not backed up", hint: "Sign in to back up your data", pill: "border-border bg-surface text-text-secondary", dot: "bg-warning" },
-  offline: { label: "Offline", hint: "Changes are kept on this device", pill: "border-transparent bg-warning-soft text-warning-text", dot: "bg-warning" },
-  saving: { label: "Saving…", hint: "Saving your changes", pill: "border-border bg-surface text-text-secondary", dot: "bg-info" },
-  failed: { label: "Not saved · Retry", hint: "Your changes are kept on this device. Click to retry", pill: "border-transparent bg-danger-soft text-danger-text", dot: "bg-danger" },
-  saved: { label: "Saved", hint: "All changes saved", pill: "border-border bg-surface text-text-secondary", dot: "bg-success" },
+  local: { label: "Not backed up", hint: "Sign in to back up your data. Until then it's kept on this device.", pill: "border-border bg-surface text-text-secondary", dot: "bg-warning" },
+  offline: { label: "Offline", hint: "Changes are kept on this device and sent when you're back online.", pill: "border-transparent bg-warning-soft text-warning-text", dot: "bg-warning" },
+  saving: { label: "Saving…", hint: "Sending your changes.", pill: "border-border bg-surface text-text-secondary", dot: "bg-info" },
+  failed: { label: "Not saved · Retry", hint: "Couldn't save your changes. They're kept on this device.", pill: "border-transparent bg-danger-soft text-danger-text", dot: "bg-danger" },
+  saved: { label: "Saved", hint: "Every change reached the server.", pill: "border-border bg-surface text-text-secondary", dot: "bg-success" },
 };
+
+const RETRYABLE = ["failed", "offline"];
 
 const currentState = ({ user, online, syncing, status }) => {
   if (!user) return "local";
@@ -26,23 +31,38 @@ export default function SyncStatus() {
   const syncing = useSelector(selectIsSyncing);
   const status = useSelector(selectSyncStatus);
   const online = useOnline();
+  const { open, toggle, containerRef } = usePopover();
   const state = currentState({ user, online, syncing, status });
   const { label, hint, pill, dot } = STATES[state];
 
   return (
-    <button
-      type="button"
-      title={hint}
-      aria-label={`${label}. ${hint}`}
-      disabled={state !== "failed"}
-      onClick={() => dispatch(syncRetryRequested())}
-      className={cx(
-        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 font-sans text-caption font-medium disabled:cursor-default max-md:border-transparent max-md:bg-transparent max-md:px-1.5",
-        pill
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        aria-label={`${label}. ${hint}`}
+        aria-expanded={open}
+        onClick={toggle}
+        className={cx(
+          "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 font-sans text-caption font-medium max-md:border-transparent max-md:bg-transparent max-md:px-1.5",
+          pill
+        )}
+      >
+        <span className={cx("h-2 w-2 rounded-full", dot)} aria-hidden="true" />
+        <span className="max-md:sr-only">{label}</span>
+      </button>
+      {open && (
+        <Popover className="flex w-72 flex-col gap-3 p-3">
+          <div>
+            <p className="font-sans text-label text-text">{label}</p>
+            <p className="font-sans text-caption text-text-muted">{hint}</p>
+          </div>
+          {RETRYABLE.includes(state) && (
+            <Button size="sm" variant="secondary" onClick={() => dispatch(syncRetryRequested())} disabled={!online}>
+              Retry
+            </Button>
+          )}
+        </Popover>
       )}
-    >
-      <span className={cx("h-2 w-2 rounded-full", dot)} aria-hidden="true" />
-      <span className="max-md:sr-only">{label}</span>
-    </button>
+    </div>
   );
 }

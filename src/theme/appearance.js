@@ -11,6 +11,12 @@ export const DEFAULT_APPEARANCE = {
   density: "auto",
   motion: "follow",
   speed: 1,
+  splash: true,
+  focusMode: false,
+  productTiles: "text",
+  nameLines: "3",
+  sizeChip: true,
+  highlightMatches: true,
 };
 
 export const loadAppearance = () => {

@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 
 const FOCUSABLE = "input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
-const FIRST_FIELD = "[data-autofocus], input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled])";
+const AUTOFOCUS = "[data-autofocus]";
+const FIRST_FIELD = "input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled])";
 
 export default function useFocusTrap(ref) {
   useEffect(() => {
     const container = ref.current;
     const opener = document.activeElement;
-    (container.querySelector(FIRST_FIELD) ?? container.querySelector(FOCUSABLE) ?? container).focus();
+    (container.querySelector(AUTOFOCUS) ?? container.querySelector(FIRST_FIELD) ?? container.querySelector(FOCUSABLE) ?? container).focus();
 
     const keepInside = (event) => {
       if (event.key !== "Tab") return;

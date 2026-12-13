@@ -7,12 +7,13 @@ const toOption = (option) => (typeof option === "object" ? option : { value: opt
 
 const sizes = { sm: "h-control-sm", md: "h-control-md" };
 
-const Select = forwardRef(function Select({ options, placeholder, size = "md", className, ...props }, ref) {
+const Select = forwardRef(function Select({ options, placeholder, size = "md", invalid = false, className, ...props }, ref) {
   return (
     <span className={cx("relative flex", className)}>
       <select
         ref={ref}
-        className={cx(fieldSurface, sizes[size], "appearance-none truncate pl-3 pr-9 font-text focus-visible:outline-none")}
+        aria-invalid={invalid || undefined}
+        className={cx(fieldSurface(invalid), sizes[size], "appearance-none truncate pl-3 pr-9 font-text focus-visible:outline-none")}
         {...props}
       >
         {placeholder !== undefined && <option value="">{placeholder}</option>}

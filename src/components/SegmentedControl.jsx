@@ -1,12 +1,17 @@
 import cx from "../lib/cx";
 import KeyCombo from "./KeyCombo";
 
+const heights = {
+  sm: "h-7",
+  md: "h-[34px] [[data-density=large]_&]:h-12 [[data-density=large]_&]:px-4 [[data-density=large]_&]:text-label-lg [[data-density=large]_&]:font-medium",
+};
+
 const selectedTones = {
   accent: "bg-accent text-on-accent",
   wholesale: "bg-wholesale text-on-wholesale",
 };
 
-export default function SegmentedControl({ label, options, value, onChange, block = false, className }) {
+export default function SegmentedControl({ label, options, value, onChange, size = "md", block = false, className }) {
   const move = (event, step) => {
     const index = options.findIndex((option) => option.value === value);
     const next = options[(index + step + options.length) % options.length];
@@ -40,7 +45,8 @@ export default function SegmentedControl({ label, options, value, onChange, bloc
             onClick={() => onChange(optionValue)}
             onKeyDown={handleKeyDown}
             className={cx(
-              "inline-flex h-[calc(var(--size-control-md)-6px)] items-center justify-center gap-2 whitespace-nowrap rounded-sm font-sans text-label transition-colors duration-instant",
+              "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-sans text-label transition-colors duration-instant",
+              heights[size],
               block ? "min-w-0 flex-1 px-2" : "px-3",
               selected ? selectedTones[tone] : "text-text-secondary hover:bg-accent-ghost hover:text-text"
             )}

@@ -1,12 +1,26 @@
 import { appConfig } from "../app/config";
 import cx from "../lib/cx";
-import { formatAmount } from "../lib/format";
+import { formatAmount, MINUS } from "../lib/format";
 
-export default function Money({ value, symbolClassName = "mr-1 text-[0.58em] font-medium text-text-muted", className }) {
+const tones = {
+  plain: "",
+  auto: "text-danger-text",
+  discount: "text-success-text",
+};
+
+export default function Money({ value, tone = "auto", symbol = true, symbolClassName = "mr-1 text-[0.58em] font-medium text-text-muted", className }) {
+  const negative = value < 0;
   return (
-    <span className={cx("whitespace-nowrap font-sans tabular-nums", className)}>
-      <small className={symbolClassName}>{appConfig.currencySymbol}</small>
-      {formatAmount(value)}
+    <span className={cx("whitespace-nowrap font-sans tabular-nums", negative && tones[tone], className)}>
+      {symbol ? (
+        <small className={symbolClassName}>
+          {negative && MINUS}
+          {appConfig.currencySymbol}
+        </small>
+      ) : (
+        negative && MINUS
+      )}
+      {formatAmount(Math.abs(value || 0))}
     </span>
   );
 }

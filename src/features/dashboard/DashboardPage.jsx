@@ -1,58 +1,52 @@
-import { useMemo } from "react";
-import { useSelector } from "react-redux";
-import Money from "../../components/Money";
+import { useState } from "react";
 import Page from "../../components/Page";
-import StatTile from "../../components/StatTile";
-import { formatPercent } from "../../lib/format";
-import { sumBy } from "../../lib/math";
-import sortRecords from "../../lib/sort";
-import { selectProducts } from "../inventory/inventorySlice";
-import { needsRestock } from "../inventory/stock";
-import { selectTodaySales, selectTodayTotal } from "../sales/salesSlice";
-import { grossProfit } from "./dashboardStats";
-import LowStockCard from "./LowStockCard";
-import QuickActions from "./QuickActions";
+import useNow from "../../hooks/useNow";
+import { toDateInput } from "../../lib/format";
+import TopBarActions from "../../layout/TopBarActions";
+import DashboardHeader from "./DashboardHeader";
+import KpiStrip from "./KpiStrip";
+import NeedsYouCard from "./NeedsYouCard";
+import PaymentsCard from "./PaymentsCard";
+import PeriodControl from "./PeriodControl";
 import RecentSalesCard from "./RecentSalesCard";
-import SalesByHourCard from "./SalesByHourCard";
+import SalesChartCard from "./SalesChartCard";
+import TopCustomersCard from "./TopCustomersCard";
+import TopProductsCard from "./TopProductsCard";
+import useDashboard from "./useDashboard";
+
+const todayRange = () => ({ from: toDateInput(), to: toDateInput() });
 
 export default function DashboardPage() {
-  const products = useSelector(selectProducts);
-  const todaySales = useSelector(selectTodaySales);
-  const todayTotal = useSelector(selectTodayTotal);
-  const profit = useMemo(() => grossProfit(todaySales), [todaySales]);
-  const lowStock = useMemo(() => sortRecords(products.filter(needsRestock), { key: "quantity", direction: "asc" }), [products]);
-  const unitsInStock = sumBy(products, (product) => product.quantity);
+  const now = useNow();
+  const [{ period, range }, setPeriod] = useState({ period: "today", range: todayRange() });
+  const [metric, setMetric] = useState("sales");
+  const data = useDashboard(period, range, now);
+  const periodControl = (className) => (
+    <PeriodControl
+      period={period}
+      range={range}
+      compareLabel={data.window.compareLabel}
+      onChange={(nextPeriod, nextRange) => setPeriod({ period: nextPeriod, range: nextRange })}
+      className={className}
+    />
+  );
 
   return (
     <Page>
-      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-        <StatTile
-          to="/sales"
-          label="Sales today"
-          value={<Money value={todayTotal} />}
-          context={`${todaySales.length} ${todaySales.length === 1 ? "sale" : "sales"}`}
-        />
-        <StatTile
-          label="Gross profit today"
-          value={<Money value={profit} />}
-          context={todayTotal ? `${formatPercent((profit / todayTotal) * 100)} margin` : "No sales yet"}
-        />
-        <StatTile to="/inventory" label="Units in stock" value={unitsInStock.toLocaleString("en-US")} context={`${products.length} products`} />
-        <StatTile
-          to="/inventory"
-          label="Low stock"
-          value={lowStock.length}
-          valueTone={lowStock.length ? "warning" : "default"}
-          context={lowStock.length ? "Need restocking" : "All healthy"}
-          contextTone={lowStock.length ? "warning" : "success"}
-        />
+      <TopBarActions>{periodControl("hidden lg:flex")}</TopBarActions>
+      {periodControl("flex flex-wrap lg:hidden")}
+      <DashboardHeader now={now} lastSale={data.lastSale} />
+      <KpiStrip data={data} metric={metric} onMetricChange={setMetric} />
+      <div className="grid gap-4 xl:h-[330px] xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1.25fr)]">
+        <SalesChartCard data={data} metric={metric} onMetricChange={setMetric} now={now} />
+        <NeedsYouCard data={data} now={now} />
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <SalesByHourCard />
-        <LowStockCard products={lowStock} />
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.85fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(0,1fr)]">
+        <TopProductsCard products={data.topProducts} noun={data.window.noun} />
+        <RecentSalesCard sales={data.recentSales} />
+        <PaymentsCard payments={data.payments} cashSales={data.cashSales} paidOut={data.paidOut} />
+        <TopCustomersCard customers={data.topCustomers} noun={data.window.noun} className="hidden 2xl:block" />
       </div>
-      <QuickActions />
-      <RecentSalesCard />
     </Page>
   );
 }

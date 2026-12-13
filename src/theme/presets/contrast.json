@@ -1,6 +1,7 @@
 {
   "name": "High contrast",
   "scheme": "light",
+  "order": 7,
   "color": {
     "accent": "#5b00d6",
     "accent-hover": "#4a00b0",

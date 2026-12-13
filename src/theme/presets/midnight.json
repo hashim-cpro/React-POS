@@ -1,6 +1,7 @@
 {
   "name": "Midnight",
   "scheme": "dark",
+  "order": 6,
   "color": {
     "accent-text": "#b98cff",
     "accent-soft": "#252a4d",

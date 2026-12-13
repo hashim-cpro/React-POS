@@ -1,6 +1,7 @@
 {
   "name": "Light",
   "scheme": "light",
+  "order": 1,
   "color": {
     "accent": "#9747ff",
     "accent-hover": "#8636f0",

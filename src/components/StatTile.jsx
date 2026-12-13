@@ -2,16 +2,19 @@ import { Link } from "react-router-dom";
 import cx from "../lib/cx";
 import { textTones } from "./tones";
 
-export default function StatTile({ label, value, context, valueTone = "default", contextTone = "muted", to }) {
+export default function StatTile({ label, value, context, valueTone = "default", to }) {
   const Tag = to ? Link : "div";
   return (
     <Tag
       to={to}
-      className="block min-w-0 rounded-lg border bg-surface p-4 shadow-card transition-colors duration-fast hover:border-border-strong contrast:border-border lg:p-5"
+      className={cx(
+        "block min-w-0 rounded-lg border bg-surface p-4 shadow-card contrast:border-border lg:p-6",
+        to && "transition-colors duration-instant hover:border-border-strong"
+      )}
     >
-      <p className="font-sans text-caption text-text-muted">{label}</p>
-      <p className={cx("mb-1 mt-1.5 truncate font-sans text-figure-lg", textTones[valueTone])}>{value}</p>
-      {context && <p className={cx("truncate font-sans text-caption font-medium", textTones[contextTone])}>{context}</p>}
+      <p className="flex items-center gap-1.5 font-sans text-caption text-text-muted">{label}</p>
+      <p className={cx("mb-1 mt-1.5 truncate font-sans text-figure-lg tabular-nums", textTones[valueTone])}>{value}</p>
+      {typeof context === "string" ? <p className="truncate font-sans text-caption font-medium text-text-muted">{context}</p> : context}
     </Tag>
   );
 }

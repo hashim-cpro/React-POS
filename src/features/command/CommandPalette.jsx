@@ -3,49 +3,78 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { shortcuts } from "../../app/shortcuts";
-import HighlightedText from "../../components/HighlightedText";
 import KeyCombo from "../../components/KeyCombo";
 import Overlay from "../../components/Overlay";
+import useListCursor from "../../hooks/useListCursor";
+import { useShortcutMatcher } from "../../hooks/useShortcut";
+import { useShell } from "../../layout/ShellContext";
 import cx from "../../lib/cx";
 import searchRecords from "../../lib/search";
 import { selectProducts } from "../inventory/inventorySlice";
-import { buildCommands, productCommands } from "./commands";
+import { selectAppearance } from "../settings/appearanceSlice";
+import { selectLauncherEntries, selectRailEntries } from "../settings/navigationSlice";
+import { COMMAND_GROUPS, buildCommands, productCommands } from "./commands";
+import CommandRow from "./CommandRow";
+import { loadRecentCommands, rememberCommand } from "./recentCommands";
 
 const PRODUCT_LIMIT = 5;
 const EMPTY_QUERY_LIMIT = 8;
-const SEARCH_FIELDS = ["label", "keywords", "group"];
+const SEARCH_FIELDS = ["label", "keywords", "detail", "group"];
+const ALL = "All";
 
-const FOOTER_HINTS = [
-  { combo: "ArrowDown", label: "move" },
-  { combo: shortcuts.submit, label: "run" },
-  { combo: shortcuts.close, label: "close" },
-];
+const byGroup = (commands) => COMMAND_GROUPS.flatMap((group) => commands.filter((command) => command.group === group));
+
+const emptyQueryResults = (commands) => {
+  const recent = loadRecentCommands()
+    .map((id) => commands.find((command) => command.id === id))
+    .filter(Boolean)
+    .map((command) => ({ ...command, group: "Recent" }));
+  const rest = commands.filter((command) => command.group === "Actions" && !recent.some((entry) => entry.id === command.id));
+  return [...recent, ...rest].slice(0, EMPTY_QUERY_LIMIT);
+};
 
 export default function CommandPalette({ onClose }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const shell = useShell();
+  const matches = useShortcutMatcher();
   const products = useSelector(selectProducts);
+  const appearance = useSelector(selectAppearance);
+  const rail = useSelector(selectRailEntries);
+  const others = useSelector(selectLauncherEntries);
   const [query, setQuery] = useState("");
-  const [cursor, setCursor] = useState(0);
+  const [filter, setFilter] = useState(ALL);
 
-  const results = useMemo(() => {
-    const commands = buildCommands({ navigate, dispatch });
-    if (!query.trim()) return commands.slice(0, EMPTY_QUERY_LIMIT);
+  const commands = useMemo(
+    () => buildCommands({ navigate, dispatch, shell, appearance, entries: [...rail, ...others] }),
+    [navigate, dispatch, shell, appearance, rail, others]
+  );
+
+  const found = useMemo(() => {
+    if (!query.trim()) return emptyQueryResults(commands);
     const matchingProducts = searchRecords(products, query, ["name", "sku"]).slice(0, PRODUCT_LIMIT);
-    return [...searchRecords(commands, query, SEARCH_FIELDS), ...productCommands({ products: matchingProducts, navigate, dispatch })];
-  }, [query, products, navigate, dispatch]);
+    return byGroup([...searchRecords(commands, query, SEARCH_FIELDS), ...productCommands({ products: matchingProducts, navigate, dispatch })]);
+  }, [query, commands, products, navigate, dispatch]);
+
+  const filters = [ALL, ...COMMAND_GROUPS.filter((group) => found.some((command) => command.group === group))];
+  const activeFilter = filters.includes(filter) ? filter : ALL;
+  const results = activeFilter === ALL ? found : found.filter((command) => command.group === activeFilter);
+  const { cursor, setCursor, move } = useListCursor(results.length);
 
   const run = (command) => {
+    rememberCommand(command.id);
     onClose();
     command.run();
   };
 
   const handleKeyDown = (event) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    if (move(event)) return;
+    if (event.key === "Tab") {
       event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      setCursor((current) => (current + step + results.length) % Math.max(results.length, 1));
-    } else if (event.key === "Enter" && results[cursor]) {
+      const step = event.shiftKey ? -1 : 1;
+      setFilter(filters[(filters.indexOf(activeFilter) + step + filters.length) % filters.length]);
+      setCursor(0);
+    } else if (matches(event, shortcuts.submit) && results[cursor]) {
       event.preventDefault();
       run(results[cursor]);
     }
@@ -55,7 +84,7 @@ export default function CommandPalette({ onClose }) {
     <Overlay
       label="Command palette"
       onClose={onClose}
-      className="z-palette items-start justify-center md:p-6 md:pt-[8vh]"
+      className="z-palette items-start justify-center md:p-6 md:pt-8"
       panelClassName="flex h-full w-full flex-col overflow-hidden bg-surface-raised shadow-dialog contrast:border-2 contrast:border-border md:h-auto md:max-h-[70vh] md:max-w-[640px] md:rounded-xl"
     >
       <label className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
@@ -69,41 +98,44 @@ export default function CommandPalette({ onClose }) {
           onKeyDown={handleKeyDown}
           placeholder="Search actions, pages, products, settings"
           aria-label="Search commands"
-          className="h-full flex-1 bg-transparent font-text text-[calc(17px*var(--fs-ui))] text-text focus-visible:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent font-text text-[calc(17px*var(--fs-ui))] text-text focus-visible:outline-none"
         />
+        <KeyCombo combo={shortcuts.close} />
       </label>
       <ul role="listbox" aria-label="Results" className="min-h-0 flex-1 overflow-y-auto p-1.5">
-        {results.map((command, index) => {
-          const firstInGroup = index === 0 || results[index - 1].group !== command.group;
-          return (
-            <li key={command.id} role="presentation">
-              {firstInGroup && <p className="px-2.5 pb-1 pt-2.5 font-sans text-overline uppercase text-text-muted">{command.group}</p>}
-              <button
-                type="button"
-                role="option"
-                aria-selected={index === cursor}
-                onMouseMove={() => setCursor(index)}
-                onClick={() => run(command)}
-                className={cx("flex min-h-11 w-full items-center gap-3 rounded-sm px-2.5 py-1.5 text-left", index === cursor && "bg-accent-soft")}
-              >
-                <span className="min-w-0 flex-1 font-text text-table text-text">
-                  <HighlightedText text={command.label} query={query} />
-                </span>
-                {command.detail && <span className="font-sans text-caption text-text-muted">{command.detail}</span>}
-                {command.shortcut && <KeyCombo combo={command.shortcut} />}
-              </button>
-            </li>
-          );
-        })}
+        {results.map((command, index) => (
+          <CommandRow
+            key={`${command.group}-${command.id}`}
+            command={command}
+            query={query}
+            groupStart={index === 0 || results[index - 1].group !== command.group}
+            selected={index === cursor}
+            onHover={() => setCursor(index)}
+            onRun={() => run(command)}
+          />
+        ))}
         {results.length === 0 && <li className="px-3 py-8 text-center font-sans text-body-sm text-text-muted">Nothing matches “{query}”.</li>}
       </ul>
-      <footer className="hidden gap-4 border-t bg-surface-sunken px-4 py-2.5 font-sans text-caption text-text-muted md:flex">
-        {FOOTER_HINTS.map(({ combo, label }) => (
-          <span key={label} className="inline-flex items-center gap-1.5">
-            <KeyCombo combo={combo} />
-            {label}
-          </span>
-        ))}
+      <footer className="hidden flex-wrap gap-4 border-t bg-surface-sunken px-4 py-2.5 font-sans text-caption text-text-muted md:flex">
+        <span className="inline-flex items-center gap-1.5">
+          <KeyCombo combo="ArrowUp" />
+          <KeyCombo combo="ArrowDown" />
+          move
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <KeyCombo combo={shortcuts.submit} />
+          run
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <KeyCombo combo="Tab" />
+          filter:
+          {filters.slice(1).map((group, index) => (
+            <span key={group} className={cx(group === activeFilter && "font-semibold text-text")}>
+              {index > 0 && "· "}
+              {group}
+            </span>
+          ))}
+        </span>
       </footer>
     </Overlay>
   );

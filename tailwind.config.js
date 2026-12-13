@@ -66,11 +66,15 @@ export default {
         timer: { from: { transform: "scaleX(1)" }, to: { transform: "scaleX(0)" } },
         flash: { from: { backgroundColor: "var(--success-soft)" } },
         rise: { from: { opacity: "0", transform: "translateY(8px)" } },
+        skeleton: { from: { opacity: "1" }, to: { opacity: "0.45" } },
+        "fade-out": { from: { opacity: "1" }, to: { opacity: "0" } },
       },
       animation: {
         timer: "timer var(--timer) linear forwards",
         flash: "flash calc(900ms * var(--motion-scale)) ease-out",
         rise: "rise var(--dur-fast) ease-out",
+        skeleton: "skeleton calc(1200ms * var(--motion-scale)) ease-in-out infinite alternate",
+        "flash-out": "fade-out calc(900ms * var(--motion-scale)) ease-out forwards",
       },
       zIndex: tailwindTokens.zIndex,
       borderColor: { DEFAULT: "var(--border)" },
@@ -82,6 +86,8 @@ export default {
       addVariant("keys", ":root[data-keys] &");
       addVariant("contrast", ':root[data-theme="contrast"] &');
       addVariant("touch", "@media (pointer: coarse)");
+      addVariant("touchonly", "@media (hover: none) and (pointer: coarse) { :root:not([data-keyboard]) & }");
+      addVariant("focused", ":root[data-focus] &");
     }),
   ],
 };

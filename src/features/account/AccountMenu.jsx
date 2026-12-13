@@ -1,9 +1,8 @@
-import { useCallback, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { BellIcon } from "@heroicons/react/24/outline";
 import Avatar from "../../components/Avatar";
-import useClickOutside from "../../hooks/useClickOutside";
 import useToast from "../../hooks/useToast";
+import usePopover from "../../layout/usePopover";
 import { selectUser } from "../auth/authSlice";
 import SignInButton from "../auth/SignInButton";
 import AccountPopover from "./AccountPopover";
@@ -13,10 +12,7 @@ export default function AccountMenu() {
   const user = useSelector(selectUser);
   const pictureUrl = useSelector(selectProfilePictureUrl);
   const showToast = useToast();
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef(null);
-  const close = useCallback(() => setOpen(false), []);
-  useClickOutside(containerRef, close, open);
+  const { open, close, toggle, containerRef } = usePopover();
 
   if (!user) return <SignInButton />;
 
@@ -33,7 +29,7 @@ export default function AccountMenu() {
           <span className="absolute right-2 top-[5px] h-2.5 w-2.5 rounded-full bg-coral" aria-hidden="true" />
         </button>
         <span className="hidden h-[22px] w-px bg-rail-divider md:block" aria-hidden="true" />
-        <button type="button" aria-label="Account" aria-expanded={open} onClick={() => setOpen(!open)} className="rounded-full">
+        <button type="button" aria-label="Account" aria-expanded={open} onClick={toggle} className="rounded-full">
           <Avatar url={pictureUrl} name={user.name} />
         </button>
       </div>

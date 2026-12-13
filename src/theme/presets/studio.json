@@ -1,6 +1,7 @@
 {
   "name": "Studio",
   "scheme": "light",
+  "order": 3,
   "color": {
     "accent-soft": "#ececef",
     "accent-ghost": "#18181b0d",

@@ -14,3 +14,9 @@ export const stockStatus = (product) => {
 };
 
 export const needsRestock = (product) => stockStatus(product) !== "inStock";
+
+export const tileStock = (product) => {
+  const status = stockStatus(product);
+  if (status === "outOfStock") return { tone: "danger", text: "Out" };
+  return status === "lowStock" ? { tone: "warning", text: `${product.quantity} left` } : { tone: "success", text: String(product.quantity) };
+};

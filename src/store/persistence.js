@@ -26,7 +26,7 @@ const saveSessionState = (state) =>
 
 const flush = async (store) => {
   const { auth, ...state } = store.getState();
-  const keys = [...pendingKeys];
+  const keys = [...pendingKeys].filter((key) => persistedCollections[key]);
   pendingKeys.clear();
   store.dispatch(syncStarted());
   const results = await Promise.allSettled(

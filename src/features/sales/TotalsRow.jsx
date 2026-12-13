@@ -1,10 +1,12 @@
 import cx from "../../lib/cx";
 
-export default function TotalsRow({ label, value, tone }) {
+const tones = { default: "text-text-secondary", discount: "text-success-text", strong: "text-text-secondary" };
+
+export default function TotalsRow({ label, value, tone = "default", className }) {
   return (
-    <div className={cx("flex justify-between font-sans text-cart font-normal tabular-nums", tone === "success" ? "text-success-text" : "text-text-secondary")}>
+    <div className={cx("flex justify-between gap-3 font-sans text-cart font-normal tabular-nums", tones[tone], className)}>
       <span>{label}</span>
-      <span>{value}</span>
+      {tone === "strong" ? <b className="font-semibold text-text">{value}</b> : <span>{value}</span>}
     </div>
   );
 }

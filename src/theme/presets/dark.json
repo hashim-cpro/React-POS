@@ -1,6 +1,7 @@
 {
   "name": "Dark",
   "scheme": "dark",
+  "order": 2,
   "color": {
     "accent-text": "#b98cff",
     "accent-soft": "#2a2140",
