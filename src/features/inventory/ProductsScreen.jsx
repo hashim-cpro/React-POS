@@ -5,7 +5,7 @@ import { ArrowDownTrayIcon, ArrowUpTrayIcon, PlusIcon, PrinterIcon, TrashIcon, T
 import { appConfig } from "../../app/config";
 import { listShortcuts, shortcuts } from "../../app/shortcuts";
 import Button from "../../components/Button";
-import useMediaQuery from "../../hooks/useMediaQuery";
+import useShellBreakpoint from "../../layout/useShellBreakpoint";
 import useShortcut from "../../hooks/useShortcut";
 import useToast from "../../hooks/useToast";
 import cx from "../../lib/cx";
@@ -30,7 +30,6 @@ import ProductName from "./ProductName";
 import ProductTile from "./ProductTile";
 import { stockStatus } from "./stock";
 
-const WIDE = "(min-width: 1200px)";
 const NEW_PRODUCT = { product: null, focus: "name" };
 
 const FOOT_HINT = [
@@ -59,7 +58,7 @@ export default function ProductsScreen() {
   const sales = useSelector(selectSales);
   const bills = useSelector(selectBills);
   const syncing = useSelector(selectIsSyncing);
-  const wide = useMediaQuery(WIDE);
+  const wide = useShellBreakpoint("xl");
   const searchRef = useRef(null);
   const [editor, setEditor] = useState(() => (state?.intent === "new" ? NEW_PRODUCT : null));
   const [dialog, setDialog] = useState(null);
@@ -112,7 +111,7 @@ export default function ProductsScreen() {
   return (
     <>
       <InventorySummary listView={listView} />
-      <div className={cx("flex min-h-0 flex-1 flex-col gap-4", wide && editor && "xl:grid xl:grid-cols-[minmax(0,1fr)_340px]")}>
+      <div className={cx("flex min-h-0 flex-1 flex-col gap-4", wide && editor && "@xl:grid @xl:grid-cols-[minmax(0,1fr)_340px]")}>
         <ListView
           listView={listView}
           searchRef={searchRef}

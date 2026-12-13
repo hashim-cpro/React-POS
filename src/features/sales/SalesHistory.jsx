@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { listShortcuts, shortcuts } from "../../app/shortcuts";
 import Overlay from "../../components/Overlay";
-import useMediaQuery from "../../hooks/useMediaQuery";
+import useShellBreakpoint from "../../layout/useShellBreakpoint";
 import useShortcut from "../../hooks/useShortcut";
 import useToast from "../../hooks/useToast";
 import { countLabel, formatAmount, formatMoney } from "../../lib/format";
@@ -18,7 +18,6 @@ import { paymentUndone, recordPayment, selectSales } from "./salesSlice";
 import { salesHistoryList } from "./salesHistoryList";
 import useReceiptPrinter from "./useReceiptPrinter";
 
-const PEEK = "(min-width: 1200px)";
 const CONTEXT = {};
 
 const FOOT_HINT = [
@@ -36,7 +35,7 @@ export default function SalesHistory() {
   const showToast = useToast();
   const sales = useSelector(selectSales);
   const listView = useListView(salesHistoryList, sales, CONTEXT);
-  const peekBeside = useMediaQuery(PEEK);
+  const peekBeside = useShellBreakpoint("xl");
   const [openId, setOpenId] = useState(null);
   const { print, receipt } = useReceiptPrinter();
   const open = sales.find((sale) => sale.id === openId) ?? null;
@@ -63,9 +62,9 @@ export default function SalesHistory() {
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-4 lg:min-h-0">
+    <div className="flex flex-1 flex-col gap-4 @lg:min-h-0">
       <HistorySummary listView={listView} />
-      <div className="flex flex-1 gap-4 lg:min-h-0">
+      <div className="flex flex-1 gap-4 @lg:min-h-0">
         <ListView
           listView={listView}
           cells={historyCells}

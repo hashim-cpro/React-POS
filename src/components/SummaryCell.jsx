@@ -20,7 +20,7 @@ export default function SummaryCell({ label, value, prefix, tone = "default", co
       aria-pressed={onClick ? selected : undefined}
       onClick={onClick}
       className={cx(
-        "relative flex min-w-0 flex-col gap-0.5 border-l text-left transition-colors duration-instant first:border-l-0 max-md:[&:nth-child(n+3)]:hidden max-md:[&:nth-child(odd)]:border-l-0",
+        "relative flex min-w-0 flex-col gap-0.5 border-l text-left transition-colors duration-instant first:border-l-0 @max-md:[&:nth-child(n+3)]:hidden @max-md:[&:nth-child(odd)]:border-l-0",
         styles.cell,
         onClick && "hover:bg-accent-ghost focus-visible:-outline-offset-2",
         selected && "shadow-[inset_0_-3px_0_var(--accent)]"

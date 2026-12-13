@@ -40,7 +40,7 @@ export default function SettingsNav({ current, className }) {
   };
 
   return (
-    <Card as="nav" padding="none" className={cx("flex flex-col p-2 lg:w-[220px] lg:shrink-0 lg:self-start", className)}>
+    <Card as="nav" padding="none" className={cx("flex flex-col p-2 @lg:w-[220px] @lg:shrink-0 @lg:self-start", className)}>
       <div ref={listRef} className="flex flex-col" onKeyDown={handleKeyDown}>
         <MenuSearch
           ref={searchRef}

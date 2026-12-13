@@ -25,15 +25,15 @@ export default function PhoneList({ listView, selected, onRowClick, onLongPress,
         onClick={() => setSheetOpen(true)}
         className="sticky top-0 z-[2] flex h-[34px] items-center gap-2 border-y bg-surface-sunken px-4 text-left font-sans text-overline uppercase text-text-muted"
       >
-        <b className="font-semibold text-text">{fieldsById[list.keyField]?.name}</b>
+        <b className="shrink-0 font-semibold text-text">{fieldsById[list.keyField]?.name}</b>
         <span className="min-w-0 truncate">{metaNames.length > 0 && `· ${metaNames.join(" · ")}`}</span>
         {sort && fieldsById[sort.field] && (
-          <span className="shrink-0">
+          <span className="min-w-0 truncate">
             {fieldsById[sort.field].name}
             <span className="ml-0.5 font-bold text-accent-text">{sortArrow(sort.dir)}</span>
           </span>
         )}
-        <span className="ml-auto shrink-0">
+        <span className="ml-auto min-w-0 truncate">
           <b className="font-semibold text-text">{fieldsById[config.figure]?.name}</b> · Sort · Fields
         </span>
       </button>

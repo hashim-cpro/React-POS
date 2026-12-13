@@ -125,7 +125,7 @@ export default function ListView({
   const menuColumn = popup?.kind === "columnMenu" ? popup.column.field : undefined;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
       <ViewTabs listView={listView} optionsRef={optionsRef} optionsOpen={popup?.kind === "options"} onOptions={(anchor) => openPopup("options", anchor)}>
         {pageActions}
       </ViewTabs>
@@ -138,7 +138,7 @@ export default function ListView({
         onSearchKeyDown={onSearchKeyDown}
         extra={filterExtra}
       />
-      <div className={cx("relative flex min-h-0 flex-1 flex-col", layout === "table" && "max-lg:max-h-[calc(100dvh-var(--size-topbar)-96px)] max-lg:min-h-[360px]")}>
+      <div className={cx("relative flex min-h-0 flex-1 flex-col", layout === "table" && "@max-lg:max-h-[calc(100dvh-var(--size-topbar)-96px)] @max-lg:min-h-[360px]")}>
         {layout === "table" && (
           <TableLayout
             ref={scrollRef}

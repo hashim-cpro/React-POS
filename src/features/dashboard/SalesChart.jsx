@@ -26,8 +26,8 @@ export default function SalesChart({ rows, money, hourly, names, nowLabel, nowTe
   const format = (value) => (money ? formatAmount(value) : String(value));
   const minWidth = rows.length * (hourly ? MIN_WIDTH.hourly : MIN_WIDTH.daily);
   return (
-    <div className="h-full min-h-[200px] overflow-hidden max-md:overflow-x-auto">
-      <div className="h-full max-md:min-w-[var(--chart-min-width)]" style={{ "--chart-min-width": `${minWidth}px` }}>
+    <div className="h-full min-h-[200px] overflow-hidden @max-md:overflow-x-auto">
+      <div className="h-full @max-md:min-w-[var(--chart-min-width)]" style={{ "--chart-min-width": `${minWidth}px` }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} barGap={2} barCategoryGap="30%" margin={{ top: 14, right: 4, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={themeColor("border")} strokeDasharray="2 4" />

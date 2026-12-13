@@ -3,7 +3,7 @@ import { ChevronLeftIcon } from "@heroicons/react/24/outline";
 import { Navigate, useLocation, useParams } from "react-router-dom";
 import Page from "../../components/Page";
 import TextLink from "../../components/TextLink";
-import useMediaQuery from "../../hooks/useMediaQuery";
+import useShellBreakpoint from "../../layout/useShellBreakpoint";
 import { DEFAULT_SECTION_ID, findSettingsSection } from "./settingsSections";
 import SettingsNav from "./SettingsNav";
 
@@ -12,7 +12,7 @@ const FOCUSABLE = "input, select, button, [tabindex='0']";
 export default function SettingsPage() {
   const { "*": rest = "" } = useParams();
   const { hash } = useLocation();
-  const twoPane = useMediaQuery("(min-width: 840px)");
+  const twoPane = useShellBreakpoint("lg");
   const section = findSettingsSection(rest.split("/")[0]);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function SettingsPage() {
   const Section = section?.component;
 
   return (
-    <Page className="lg:flex-row lg:items-start">
+    <Page className="@lg:flex-row @lg:items-start">
       {(twoPane || !section) && <SettingsNav current={section?.id} />}
       {Section && (
         <div className="flex min-w-0 flex-1 flex-col gap-4">

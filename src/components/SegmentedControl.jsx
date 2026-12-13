@@ -29,7 +29,7 @@ export default function SegmentedControl({ label, options, value, onChange, size
     <div
       role="radiogroup"
       aria-label={label}
-      className={cx("gap-[3px] rounded-md border bg-surface-sunken p-[3px]", block ? "flex" : "inline-flex", className)}
+      className={cx("max-w-full flex-wrap gap-[3px] rounded-md border bg-surface-sunken p-[3px]", block ? "flex" : "inline-flex", className)}
     >
       {options.map(({ value: optionValue, label: optionLabel, icon: Icon, shortcut, tone = "accent" }) => {
         const selected = optionValue === value;
@@ -47,7 +47,7 @@ export default function SegmentedControl({ label, options, value, onChange, size
             className={cx(
               "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-sans text-label transition-colors duration-instant",
               heights[size],
-              block ? "min-w-0 flex-1 px-2" : "px-3",
+              block ? "flex-1 px-2" : "px-3",
               selected ? selectedTones[tone] : "text-text-secondary hover:bg-accent-ghost hover:text-text"
             )}
           >

@@ -6,6 +6,7 @@ import { shortcuts } from "../../app/shortcuts";
 import Button from "../../components/Button";
 import useAutoFocus from "../../hooks/useAutoFocus";
 import useMediaQuery from "../../hooks/useMediaQuery";
+import useShellBreakpoint from "../../layout/useShellBreakpoint";
 import useSearchFocus from "../../hooks/useSearchFocus";
 import useShortcut from "../../hooks/useShortcut";
 import useToast from "../../hooks/useToast";
@@ -35,7 +36,6 @@ import WholesaleHint from "./WholesaleHint";
 import WholesaleLines from "./WholesaleLines";
 import WholesaleTerms from "./WholesaleTerms";
 
-const WIDE = "(min-width: 840px)";
 const TOUCH = "(pointer: coarse)";
 
 export default function NewSaleTab() {
@@ -43,7 +43,7 @@ export default function NewSaleTab() {
   const store = useStore();
   const navigate = useNavigate();
   const showToast = useToast();
-  const wide = useMediaQuery(WIDE);
+  const wide = useShellBreakpoint("lg");
   const touch = useMediaQuery(TOUCH);
   const wholesale = useSelector(selectBillType) === "wholesale";
   const scannerSeen = useSelector(selectScannerSeen);
@@ -135,10 +135,10 @@ export default function NewSaleTab() {
 
   return (
     <>
-      <TopBarActions>
+      <TopBarActions from="sm">
         <BillTypeSwitch />
       </TopBarActions>
-      <div className="flex flex-1 gap-4 max-lg:pb-20 lg:min-h-0 focused:gap-3">
+      <div className="flex flex-1 gap-4 @max-lg:pb-20 @lg:min-h-0 focused:gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           {wholesale && <WholesaleTerms onPickParty={() => pickCustomer()} />}
           <div className="flex items-center gap-2 focused:gap-3">
@@ -174,7 +174,7 @@ export default function NewSaleTab() {
           )}
           {focusMode && <TillActions actions={tillActions} />}
         </div>
-        {wide && <div className="flex min-h-0 w-[360px] shrink-0 xl:w-cart 2xl:w-cart-wide focused:w-[440px]">{cart}</div>}
+        {wide && <div className="flex min-h-0 w-[360px] shrink-0 @xl:w-cart @2xl:w-cart-wide focused:w-[440px]">{cart}</div>}
       </div>
       {!wide && <CartBar label={wholesale ? "Review bill" : "Review & charge"} onOpen={() => setCartOpen(true)} />}
       {!wide && cartOpen && (

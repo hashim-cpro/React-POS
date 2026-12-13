@@ -18,7 +18,7 @@ export default function PurchasesPage() {
   ];
 
   return (
-    <Page className="lg:min-h-0">
+    <Page className="@lg:min-h-0">
       <PageTabs label="Purchases" tabs={tabs} className="-mt-2 focused:mt-0" />
       <Routes>
         <Route index element={<PurchaseBillScreen />} />

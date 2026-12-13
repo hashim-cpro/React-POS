@@ -102,12 +102,12 @@ export default function ExpensesPage() {
 
   return (
     <Page className="gap-4">
-      <TopBarActions>
+      <TopBarActions from="sm">
         <MonthSwitcher month={month} onChange={setMonth} />
       </TopBarActions>
       <QuickAddExpense ref={quickAddRef} />
       <ExpensesSummary figures={figures} monthName={monthName} />
-      <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
+      <div className="grid min-h-0 flex-1 gap-4 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
         <div className="flex min-h-0 flex-col gap-4">
           <CategoryBreakdown entries={breakdown} swatches={swatches} previousLabel={figures.previousLabel} activeCategory={activeCategory} onPick={pickCategory} />
           <DailySpend days={days} start={bounds.start} isCurrentMonth={isCurrentMonth} />

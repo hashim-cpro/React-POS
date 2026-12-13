@@ -1,7 +1,7 @@
 export default function Slider({ label, min, max, step, value, valueText, ticks, onChange }) {
   const percent = ((value - min) / (max - min)) * 100;
   return (
-    <div className="w-full min-w-[260px] md:w-auto">
+    <div className="w-full min-w-[min(calc(260px*var(--fs-ui)),100%)] md:w-auto">
       <div className="relative flex h-[18px] items-center">
         <span className="absolute inset-x-0 h-1 rounded-sm bg-border" aria-hidden="true" />
         <span className="absolute left-0 h-1 rounded-sm bg-accent" style={{ width: `${percent}%` }} aria-hidden="true" />

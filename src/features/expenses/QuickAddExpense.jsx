@@ -46,7 +46,7 @@ const QuickAddExpense = forwardRef(function QuickAddExpense({ onAdded }, ref) {
 
   return (
     <Form onSubmit={submit} className="shrink-0 rounded-lg border bg-surface p-4 shadow-card contrast:border-border">
-      <div className="grid grid-cols-2 items-end gap-2.5 lg:grid-cols-[140px_minmax(0,1fr)_minmax(0,2fr)_150px_auto]">
+      <div className="grid grid-cols-2 items-end gap-2.5 @lg:grid-cols-[140px_minmax(0,1fr)_minmax(0,2fr)_150px_auto]">
         <TextField
           ref={amountRef}
           label="Amount"
@@ -60,7 +60,7 @@ const QuickAddExpense = forwardRef(function QuickAddExpense({ onAdded }, ref) {
           {...field("amount")}
         />
         <SuggestField label="Category" suggestions={categories} placeholder={`${categories.slice(0, 3).join(", ")}…`} required {...field("category")} />
-        <TextField label="Note" placeholder="Optional" className="col-span-2 lg:col-span-1" {...field("description")} />
+        <TextField label="Note" placeholder="Optional" className="col-span-2 @lg:col-span-1" {...field("description")} />
         <TextField label="Paid from" as={Select} options={PAID_FROM} {...field("paidFrom")} />
         <Button type="submit" variant="primary" shortcut={shortcuts.submit}>
           Add

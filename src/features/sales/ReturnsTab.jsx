@@ -109,7 +109,7 @@ export default function ReturnsTab() {
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-4 lg:min-h-0 lg:flex-row">
+    <div className="flex flex-1 flex-col gap-4 @lg:min-h-0 @lg:flex-row">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <SearchField
           ref={inputRef}
@@ -141,7 +141,7 @@ export default function ReturnsTab() {
           </EmptyState>
         )}
       </div>
-      <div className="flex min-h-0 shrink-0 lg:w-[360px] xl:w-cart 2xl:w-cart-wide">
+      <div className="flex min-h-0 shrink-0 @lg:w-[360px] @xl:w-cart @2xl:w-cart-wide">
         <RefundPanel count={draft.count} total={draft.total} methods={methods} method={method} onMethodChange={setMethod} onRefund={refund} onSwap={swap} />
       </div>
       {receipt}

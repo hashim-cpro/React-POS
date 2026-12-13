@@ -19,7 +19,7 @@ export default function SalesPage() {
   ];
 
   return (
-    <Page className="lg:min-h-0">
+    <Page className="@lg:min-h-0">
       <PageTabs label="Sales" tabs={tabs} className="-mt-2 focused:hidden" />
       <Routes>
         <Route index element={<NewSaleTab />} />

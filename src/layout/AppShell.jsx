@@ -12,6 +12,7 @@ import useShortcut from "../hooks/useShortcut";
 import BottomBar from "./BottomBar";
 import ModuleLauncher from "./ModuleLauncher";
 import NavRail from "./NavRail";
+import ShellBreakpoints from "./ShellBreakpoints";
 import { ShellContext } from "./ShellContext";
 import TopBar from "./TopBar";
 import { TopBarSlotContext } from "./TopBarSlotContext";
@@ -59,10 +60,11 @@ export default function AppShell() {
             onCustomise={shell.openNavEditor}
             onMore={layer === "launcher" ? close : shell.openLauncher}
           />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col text-body [container:shell/inline-size]">
+            <ShellBreakpoints />
             <TopBar slotRef={setSlot} onOpenPalette={shell.openPalette} />
             <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-[calc(var(--size-bottombar)+20px+env(safe-area-inset-bottom))] sm:px-4 md:pb-6 lg:px-6 focused:pt-4">
-              <div className="mx-auto flex w-full max-w-content-max flex-1 flex-col lg:min-h-0">
+              <div className="mx-auto flex w-full max-w-content-max flex-1 flex-col @lg:min-h-0">
                 <Outlet />
               </div>
             </main>

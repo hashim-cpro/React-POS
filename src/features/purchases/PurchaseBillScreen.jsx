@@ -110,7 +110,7 @@ export default function PurchaseBillScreen() {
   useShortcut(shortcuts.removePurchaseLine, () => removeLine(focusedLineId() ?? draft.lines.at(-1)?.id));
 
   return (
-    <div className="grid flex-1 gap-4 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_var(--size-cart-wide)]">
+    <div className="grid flex-1 gap-4 @lg:min-h-0 @lg:grid-cols-[minmax(0,1fr)_360px] @2xl:grid-cols-[minmax(0,1fr)_var(--size-cart-wide)]">
       <TopBarActions>
         {hasContent(draft) && (
           <Badge tone="info" className="hidden md:inline-flex">
@@ -119,7 +119,7 @@ export default function PurchaseBillScreen() {
         )}
       </TopBarActions>
       <div className="flex min-w-0 flex-col gap-3">
-        <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
+        <div className="grid gap-3 @md:grid-cols-[2fr_1fr_1fr]">
           <SupplierField ref={supplierRef} value={draft.supplier} onChange={(supplier) => change({ supplier })} onDone={focusProduct} />
           <TextField label="Invoice no." autoComplete="off" value={draft.invoiceNo} onChange={(event) => change({ invoiceNo: event.target.value })} />
           <BillDateField value={draft.date} onChange={(date) => change({ date })} />

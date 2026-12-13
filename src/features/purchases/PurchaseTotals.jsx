@@ -20,7 +20,7 @@ export default function PurchaseTotals({ draft, onChange, onSave }) {
   const total = billTotal(draft);
   const lineCount = draft.lines.length;
   return (
-    <aside aria-label="Purchase total" className="flex min-h-0 flex-col self-start max-lg:w-full lg:self-stretch overflow-hidden rounded-lg border bg-surface shadow-card contrast:border-border">
+    <aside aria-label="Purchase total" className="flex min-h-0 flex-col self-start @max-lg:w-full @lg:self-stretch overflow-hidden rounded-lg border bg-surface shadow-card contrast:border-border">
       <div className="flex flex-1 flex-col gap-1.5 bg-surface-sunken p-4">
         <div className={ROW}>
           <span>
@@ -41,7 +41,7 @@ export default function PurchaseTotals({ draft, onChange, onSave }) {
           <TextField label="Paid now" numeric prefix={appConfig.currencySymbol} inputMode="decimal" value={draft.paid} onChange={(event) => onChange({ paid: event.target.value })} className="mt-1.5" />
         )}
         {draft.payment !== "paid" && <p className="font-sans text-caption text-text-muted">{balanceNote(draft, total)}</p>}
-        <div className="min-h-3 flex-1 max-lg:hidden" />
+        <div className="min-h-3 flex-1 @max-lg:hidden" />
         <Button variant="primary" size="xl" block shortcut={shortcuts.primaryAction} disabled={!lineCount} onClick={onSave}>
           Save purchase
         </Button>

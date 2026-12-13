@@ -1,6 +1,8 @@
 import plugin from "tailwindcss/plugin";
 import { tailwindTokens } from "./src/theme/tokens.js";
 
+const shellWidths = { sm: "25em", md: "36em", lg: "50em", xl: "75em", "2xl": "104em" };
+
 const scaled = (size, lineHeight, area, fontWeight, letterSpacing) => [
   `calc(${size}px * var(--fs-${area}))`,
   { lineHeight: `calc(${lineHeight}px * var(--fs-${area}))`, fontWeight, letterSpacing },
@@ -88,6 +90,10 @@ export default {
       addVariant("touch", "@media (pointer: coarse)");
       addVariant("touchonly", "@media (hover: none) and (pointer: coarse) { :root:not([data-keyboard]) & }");
       addVariant("focused", ":root[data-focus] &");
+      Object.entries(shellWidths).forEach(([name, width]) => {
+        addVariant(`@${name}`, `@container shell (min-width: ${width})`);
+        addVariant(`@max-${name}`, `@container shell not (min-width: ${width})`);
+      });
     }),
   ],
 };

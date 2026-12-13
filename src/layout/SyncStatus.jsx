@@ -43,12 +43,12 @@ export default function SyncStatus() {
         aria-expanded={open}
         onClick={toggle}
         className={cx(
-          "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 font-sans text-caption font-medium max-md:border-transparent max-md:bg-transparent max-md:px-1.5",
+          "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 font-sans text-caption font-medium @max-lg:border-transparent @max-lg:bg-transparent @max-lg:px-1.5",
           pill
         )}
       >
         <span className={cx("h-2 w-2 rounded-full", dot)} aria-hidden="true" />
-        <span className="max-md:sr-only">{label}</span>
+        <span className="@max-lg:sr-only">{label}</span>
       </button>
       {open && (
         <Popover className="flex w-72 flex-col gap-3 p-3">

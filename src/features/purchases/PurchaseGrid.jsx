@@ -6,11 +6,11 @@ import PurchaseLineRow from "./PurchaseLineRow";
 
 const COLUMNS = [
   { key: "product", label: "Product", className: headCell },
-  { key: "quantity", label: "Qty", className: `${numericHead} w-[72px]` },
-  { key: "cost", label: "Cost", className: `${numericHead} w-[88px]` },
-  { key: "lastCost", label: "Last cost", className: `${numericHead} w-[96px]` },
-  { key: "sellPrice", label: "Sell price", className: `${numericHead} w-[88px]` },
-  { key: "total", label: "Line total", className: `${numericHead} w-[96px]` },
+  { key: "quantity", label: "Qty", className: `${numericHead} w-[calc(72px*var(--fs-table))]` },
+  { key: "cost", label: "Cost", className: `${numericHead} w-[calc(88px*var(--fs-table))]` },
+  { key: "lastCost", label: "Last cost", className: `${numericHead} w-[calc(96px*var(--fs-table))]` },
+  { key: "sellPrice", label: "Sell price", className: `${numericHead} w-[calc(88px*var(--fs-table))]` },
+  { key: "total", label: "Line total", className: `${numericHead} w-[calc(96px*var(--fs-table))]` },
   { key: "remove", label: "", className: `${headCell} w-10` },
 ];
 
@@ -20,7 +20,7 @@ export default function PurchaseGrid({ lines, lineEntry, onChangeLine, onRemoveL
   return (
     <>
       <div className="overflow-x-auto rounded-lg border bg-surface shadow-card contrast:border-border">
-        <table className="w-full min-w-[680px] table-fixed border-collapse">
+        <table className="w-full min-w-[calc(680px*var(--fs-table))] table-fixed border-collapse">
           <thead>
             <tr>
               {COLUMNS.map((column) => (
