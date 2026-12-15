@@ -1,9 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { changeProblems, compose, type Manifest, type Variant } from "@orderup/sync";
 import { defaultSchema } from "../schema/index.ts";
 import { toAppwriteConfig } from "./appwriteConfig.ts";
-import { APPWRITE_CONFIG_FILE, MANIFEST_FILE } from "./paths.ts";
+import { APPWRITE_CONFIG_FILE, BACKEND_DIR, MANIFEST_FILE } from "./paths.ts";
 
 export interface Target {
   label: string;
@@ -20,7 +20,7 @@ export const buildTarget = (dir: string, variant?: Variant): Target => {
     label: variant ? `client ${variant.name}` : "default schema",
     dir,
     manifest,
-    files: { [MANIFEST_FILE]: serialize(manifest), [APPWRITE_CONFIG_FILE]: serialize(toAppwriteConfig(manifest)) },
+    files: { [MANIFEST_FILE]: serialize(manifest), [APPWRITE_CONFIG_FILE]: serialize(toAppwriteConfig(manifest, `${relative(dir, BACKEND_DIR)}/`)) },
   };
 };
 

@@ -65,7 +65,7 @@ Three parts with one contract between them, the **schema manifest**:
 
 ### 4.1 Hosting
 
-- Appwrite 2.x self-hosted with Docker Compose, PostgreSQL as its database, combined worker topology (16 containers).
+- Appwrite 2.x self-hosted with Docker Compose, PostgreSQL as its database, combined worker topology (18 services in `backend/server/docker-compose.yml`).
 - One Appwrite instance and one database per business. No extra databases or services.
 - Development runs the same stack locally in Docker.
 - Production runs on a shop mini PC or a VPS. Remote devices reach it through Cloudflare Tunnel or Tailscale.
@@ -117,7 +117,8 @@ Formula fields are computed and not stored. A user field that every client needs
 
 - **post-document**: receives a sale, purchase, payment, return, expense or other document with its lines. It recomputes the vouchers and stock movements with `packages/domain`, checks the invariants (§6.4), and writes everything in one TablesDB transaction. Sending the same document id twice is a no-op.
 - **audit**: an event trigger that writes `audit_log` rows for every create, reversal and deletion.
-- **numbering**: hands out and checks document number series for each device.
+- **register-device**: records the device in `devices` and gives it a short number prefix (`T2`). Each device then keeps its own `number_series` rows locally, so numbers like `S-T2-00042` never collide even offline. Before a device is registered it numbers with `L` plus the end of its id.
+- The functions are listed in `backend/functions/catalog.ts`. `npm run functions:build -w @orderup/backend` bundles each into `backend/dist/functions/<id>` with esbuild, and the generated `appwrite.config.json` deploys them from there.
 
 ### 4.6 Access
 
@@ -166,7 +167,8 @@ Each table declares what a device keeps locally:
 - `all`: items, parties, accounts, price lists, settings.
 - `recent(days)`: sales, purchases and their lines for the last N days.
 - `open`: documents with an outstanding balance, unpaid instalment dues, uncleared cheques.
-- `branch`: only rows of the device's branch.
+- `parent`: child rows follow their parent's scope.
+- `branch` is planned for multi-branch businesses and not built yet.
 
 Anything outside the scope (old history, reports across years) is queried from Appwrite directly when online.
 
@@ -190,17 +192,18 @@ Anything outside the scope (old history, reports across years) is queried from A
 | parties | `parties` (name, Urdu name, phone, WhatsApp, CNIC, address, area, isCustomer, isSupplier, creditLimit, termsDays), `party_notes` |
 | catalog | `items` (name, Urdu name, SKU, part number, brand, category, base unit, prices, tax rate, reorder level), `item_codes` (barcode, OEM and alternate numbers), `item_units` (unit, factor to base, price), `item_fitments` (make, model, years), `brands`, `categories`, `units`, `price_lists`, `price_list_items` |
 | stock | `locations`, `stock_movements`, `stock_counts`, `stock_count_lines`, `transfers`, `transfer_lines` |
-| sales | `sales`, `sale_lines`, `sale_returns`, `sale_return_lines`, `held_sales` |
-| purchasing | `purchases` (with the supplier's own bill number and bill date), `purchase_lines`, `purchase_returns`, `purchase_return_lines` |
+| sales | `sales`, `sale_lines`, `sale_tenders`, `sale_returns`, `sale_return_lines` |
+| purchasing | `purchases` (with the supplier's own bill number and bill date), `purchase_lines`, `purchase_tenders`, `purchase_returns`, `purchase_return_lines` |
 | statements | `statement_checks` (party, period, the balance the party claims, our balance, difference, checked by, checked at), `statement_check_lines` (each document in the period: matched, missing on their side, missing on ours, amount differs, note) |
 | money | `accounts`, `payment_methods`, `payments`, `payment_allocations`, `expenses`, `expense_categories` |
-| ledger | `vouchers`, `voucher_lines` |
+| ledger | `vouchers`, `voucher_lines`, `reversals` (a document that undoes another; the source becomes `reversed` on the server) |
 | cheques | `cheques`, `cheque_events` |
 | instalments | `instalment_plans`, `instalment_dues` |
 | recovery | `recovery_promises`, `reminders` |
 | cash | `cash_sessions`, `cash_counts` |
 | tax | `tax_rates`, with tax columns on documents and lines |
-| workspace | `views`, `view_columns`, `view_filters`, `user_preferences`, `custom_fields`, `custom_field_values` |
+| workspace | `views`, `view_columns`, `view_filters`, `view_filter_values`, `view_phone_fields`, `user_preferences`, `shortcut_overrides`, `navigation_items`, `custom_fields`, `custom_field_options`, `custom_field_values`, `field_names` |
+| drafts | `held_sales`, `held_sale_lines`, `purchase_drafts`, `purchase_draft_lines`: unfinished bills, synced so a bill held on one till can be recalled on another |
 
 Every table has `id`, `createdAt`, `updatedAt`, `createdBy`, `deviceId`, and `deletedAt` where deletion applies. Documents also have `branchId`, `number`, `date`, `status` (draft, held, posted, reversed) and, when posted, `voucherId`.
 
@@ -295,14 +298,15 @@ apps/
 packages/
   domain/               money, posting rules, allocation, instalments, ageing, statements; tests
   sync/                 engine, storage adapters, remote adapters, React hooks; tests
+  books/                the domain over the engine: post, reverse, numbering, khata, payments, stock levels, system rows; tests
 backend/
   schema/modules/       one file per module
-  schema/index.js       the default schema
+  schema/index.ts       the default schema
   clients/              client variants
-  generate.js           writes generated/
+  src/                  generator, push, seed and function build scripts
   generated/            appwrite.config.json and manifest.json, committed so every schema change is reviewed as a diff
-  functions/            post-document, audit, numbering
-  seed/                 development data
+  functions/            post-document, audit, register-device, and the catalog that deploys them
+  seed/                 system rows every device and the server share, and development data
   server/               Docker Compose and environment example for local Appwrite, backup and restore scripts
 ```
 
@@ -310,8 +314,9 @@ backend/
 
 - `packages/domain` depends on nothing in the repository.
 - `packages/sync` depends on nothing in the repository. It receives a manifest at runtime.
+- `packages/books` depends on `packages/domain` and `packages/sync`.
 - `backend/functions` depends on `packages/domain`.
-- The apps depend on `packages/domain`, `packages/sync` and `backend/generated/manifest.json`.
+- The apps depend on `packages/domain`, `packages/sync`, `packages/books`, `backend/generated/manifest.json` and the shared system seed.
 - Nothing depends on an app. ESLint import restrictions enforce these rules.
 
 ### 7.4 Tooling
@@ -414,3 +419,25 @@ What was agreed, so later work does not drift. Add a dated entry when something 
 - **Tax:** one tax rate per line, tax columns on documents and lines. FBR reporting comes later.
 - **Urdu:** Urdu name columns exist from the start; interface translation comes later.
 - **No Docker on the development machine yet:** the local Appwrite setup is written and scripted, and the engine is proven against the fake server until Docker is installed.
+
+### 2026-12-15, integration
+
+- **Quantities** are whole numbers of the base unit. Packs and boxes convert through `unitFactor`.
+- **Schema change checks** compare against `main`, so a branch may change the schema many times before it bumps the version once.
+- **System rows** (main branch, shop location, pieces unit, the chart of accounts, payment methods, expense categories) have fixed ids. Every device seeds them locally without queueing a write, and the server seed writes the same rows, so a new till works offline from its first minute.
+- **Undo** posts a `reversals` document. Until the server marks the source `reversed`, local queries hide any document with a pending reversal.
+- **Swap returns** use a "Return credit" payment method on the cash account: the return refunds into it and the new sale is paid from it, so the drawer nets to zero.
+- **Receipt numbers** are reserved from the device's series as the bill is charged, so the receipt prints at once and the posting claims the same number.
+- **Held bills and purchase drafts** are real tables in a `drafts` module, not local storage, so they survive a reload and follow the shop across tills.
+- **Khata screen:** one lean page lists every party with what you owe and what they owe. Opening a party shows its unpaid bills with the supplier's own bill numbers and how late each is, a check against the balance on their statement, the statement with running balances for 3, 6 or 12 months, and a payment form. A payment is allocated to the oldest bills first.
+- **Desktop receipts** print silently through the Electron bridge; the browser falls back to the print dialog.
+- Follow-ups: a `totalCost` column on `stock_movements` for exact cost of goods per movement, and a flag on payments that leave an advance.
+
+
+### 2026-12-15, mobile app
+
+- **Scope:** `apps/mobile` is the owner's khata and recovery app: every party's balance, a party's statement (since the balance was last zero, else six months) with unpaid bills, their supplier bill numbers and overdue days, recording payments received or made (oldest bills first), calling, WhatsApp and sharing a plain-text statement, a recovery list ordered by the most overdue bill with ageing buckets, and sync and sign-in. Selling and buying stay on the till.
+- **Stack:** Expo SDK 58 with React 19.3 and React Native 0.88, TypeScript, plain React Native styles with tokens copied from the web light theme, and a two-level navigator (tabs plus a party screen) instead of a router.
+- **React versions:** the web app keeps React 18 at the root. npm nests React 19, React Native and the Expo runtime under `apps/mobile/node_modules`; Metro pins `react` and `react-native` to that copy, and the tsconfig maps the `react` types the same way. Expo's build tools are hoisted to the root and must find `expo`, so the mobile scripts set `NODE_PATH` to the app's `node_modules`.
+- **Appwrite:** the app uses the `appwrite` web SDK, the same `Client` the engine's remote adapter is typed against. It runs on React Native with fetch and WebSocket; the session cookie lives in the native cookie store, which both send. `react-native-appwrite` has its own incompatible `Client`.
+- **Device:** the device id and server settings are kept in the secure store. System rows are seeded on every start (seeding skips rows that exist) and the engine is rebuilt when the server or the signed-in user changes, so realtime reconnects with the new session.

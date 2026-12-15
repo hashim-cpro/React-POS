@@ -4,6 +4,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ErrorBoundary from "../components/ErrorBoundary";
 import ToastProvider from "../components/ToastProvider";
 import { keepPurchaseDraft } from "../data/drafts/purchaseDraft";
+import { EngineProvider } from "@orderup/sync/react";
+import { engine } from "../data/engine";
 import { startData } from "../data/start";
 import { restoreSession } from "../features/auth/authSlice";
 import PasswordRecoveryPage from "../features/auth/PasswordRecoveryPage";
@@ -28,6 +30,7 @@ export default function App() {
 
   return (
     <Provider store={store}>
+      <EngineProvider engine={engine}>
       <AppearanceProvider>
         <ToastProvider>
           <BrowserRouter>
@@ -46,6 +49,7 @@ export default function App() {
           </BrowserRouter>
         </ToastProvider>
       </AppearanceProvider>
+      </EngineProvider>
     </Provider>
   );
 }

@@ -12,7 +12,8 @@
     "server:start": "bash server/start.sh",
     "server:stop": "bash server/stop.sh",
     "server:backup": "bash server/backup.sh",
-    "server:restore": "bash server/restore.sh"
+    "server:restore": "bash server/restore.sh",
+    "functions:build": "node src/buildFunctions.ts"
   },
   "dependencies": {
     "@orderup/domain": "*",

@@ -16,18 +16,19 @@
 ## Repository layout
 - npm workspaces. `ARCHITECTURE.md` §7 describes the layout and the dependency direction, which ESLint enforces.
 - `apps/web/`: the React app. `apps/desktop/`: the Electron shell. `apps/mobile/`: the Expo app.
-- `packages/domain/`: business rules in TypeScript, no React, no Appwrite. `packages/sync/`: the sync engine in TypeScript, no business knowledge.
+- `packages/domain/`: business rules in TypeScript, no React, no Appwrite. `packages/sync/`: the sync engine in TypeScript, no business knowledge. `packages/books/`: the domain running over the engine (posting, numbering, khata, payments).
 - `backend/`: the schema as code, the generator, Appwrite Functions, seed data and the local server setup.
 
 ## Web app folder structure (`apps/web/src/`)
 - `app/`: the app root, navigation metadata (`navigation.js`), route pages (`routes.js`), the keyboard shortcut registry (`shortcuts.js`) and app constants (`config.js`).
+- `data/`: the engine, read models that load Redux slices from tables, and the commands every feature writes through.
 - `components/`: generic, reusable UI with no business logic (Button, Card, Dialog, Overlay, DataTable, TextField, SearchField, SegmentedControl, Badge, KeyCombo, Toast, …). Build new UI from these before writing raw elements.
 - `features/<feature>/`: everything one feature or page owns: its page, components, Redux slice and helpers. If several features use something, it belongs to the feature that owns the domain (for example product UI lives in `inventory/`).
 - `features/views/`: the shared list engine (views, columns, fields, formulas, layouts). Every list page declares its fields and built-in views in a `<feature>List.js`, registers it in `listPages.js` and renders it with `useListView` + `ListView`. Never build a list table by hand.
 - `layout/`: the app shell (nav rail with its sliding indicator, phone bottom bar, top bar and its `TopBarActions` slot).
 - `hooks/`: generic React hooks (`useForm`, `useModal`, `useSort`, `useAsync`, …).
 - `lib/`: pure helpers with no React (formatting, pricing, sorting, search, spreadsheets).
-- `services/`: Appwrite client and data access.
+- `services/`: the Appwrite client and the connection to the shop hub.
 - `store/`: Redux store setup, persistence and `createRecordsSlice`.
 - `theme/`: theme tokens, presets, per-device appearance (theme, text size, density, motion) and the Vite plugin that writes theme CSS and the first-paint script.
 

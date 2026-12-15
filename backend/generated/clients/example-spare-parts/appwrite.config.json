@@ -10366,5 +10366,72 @@
       "$id": "business",
       "name": "Business"
     }
+  ],
+  "functions": [
+    {
+      "$id": "post-document",
+      "name": "Post document",
+      "enabled": true,
+      "logging": true,
+      "runtime": "node-22",
+      "scopes": [
+        "rows.read",
+        "rows.write",
+        "tables.read"
+      ],
+      "events": [],
+      "execute": [
+        "users"
+      ],
+      "schedule": "",
+      "timeout": 30,
+      "entrypoint": "index.js",
+      "commands": "",
+      "path": "../../../dist/functions/post-document"
+    },
+    {
+      "$id": "register-device",
+      "name": "Register device",
+      "enabled": true,
+      "logging": true,
+      "runtime": "node-22",
+      "scopes": [
+        "rows.read",
+        "rows.write",
+        "tables.read"
+      ],
+      "events": [],
+      "execute": [
+        "users"
+      ],
+      "schedule": "",
+      "timeout": 15,
+      "entrypoint": "index.js",
+      "commands": "",
+      "path": "../../../dist/functions/register-device"
+    },
+    {
+      "$id": "audit",
+      "name": "Audit",
+      "enabled": true,
+      "logging": true,
+      "runtime": "node-22",
+      "scopes": [
+        "rows.read",
+        "rows.write",
+        "tables.read"
+      ],
+      "events": [
+        "databases.orderup.tables.*.rows.*.create",
+        "databases.orderup.tables.*.rows.*.update",
+        "databases.orderup.tables.*.rows.*.delete"
+      ],
+      "execute": [],
+      "schedule": "",
+      "timeout": 15,
+      "entrypoint": "index.js",
+      "commands": "",
+      "path": "../../../dist/functions/audit"
+    }
   ]
 }

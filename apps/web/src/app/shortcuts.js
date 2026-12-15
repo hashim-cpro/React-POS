@@ -127,7 +127,7 @@ export const shortcutGroups = [
   },
   {
     title: "Lists",
-    pages: ["inventory", "purchases", "expenses"],
+    pages: ["inventory", "purchases", "khata", "expenses"],
     items: [
       { combo: listShortcuts.rowDown, label: "Move the row cursor (J and K work too)" },
       { combo: listShortcuts.selectRow, label: "Select the cursor row" },

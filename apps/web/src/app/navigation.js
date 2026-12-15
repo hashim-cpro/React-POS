@@ -3,6 +3,7 @@ export const navigation = [
   { id: "inventory", path: "/inventory", label: "Inventory", icon: "inventory" },
   { id: "sales", path: "/sales", label: "Sales", icon: "sales" },
   { id: "purchases", path: "/purchases", label: "Purchases", icon: "purchases" },
+  { id: "khata", path: "/khata", label: "Khata", icon: "khata" },
   { id: "expenses", path: "/expenses", label: "Expenses", icon: "expenses" },
   { id: "settings", path: "/settings", label: "Settings", icon: "settings" },
 ];

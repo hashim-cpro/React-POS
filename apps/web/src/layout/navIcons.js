@@ -55,6 +55,16 @@ export const navIcons = {
       ],
     },
   },
+  khata: {
+    outline: {
+      viewBox: "0 0 24 24",
+      paths: ["M5 2h13a2 2 0 0 1 2 2v14a1 1 0 0 1-1 1H6a1 1 0 0 0 0 2h13a1 1 0 0 1 0 2H6a3 3 0 0 1-3-3V4a2 2 0 0 1 2-2ZM5 4v13.17A3 3 0 0 1 6 17h12V4ZM8 7h7v2H8ZM8 11h5v2H8Z"],
+    },
+    filled: {
+      viewBox: "0 0 24 24",
+      paths: ["M5 2h13a2 2 0 0 1 2 2v14a1 1 0 0 1-1 1H6a1 1 0 0 0 0 2h13a1 1 0 0 1 0 2H6a3 3 0 0 1-3-3V4a2 2 0 0 1 2-2ZM8 7v2h7V7ZM8 11v2h5v-2Z"],
+    },
+  },
   expenses: {
     outline: {
       viewBox: "0 0 18 18",

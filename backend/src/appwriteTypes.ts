@@ -63,6 +63,22 @@ export interface AppwriteTeam {
   name: string;
 }
 
+export interface AppwriteFunction {
+  $id: string;
+  name: string;
+  enabled: boolean;
+  logging: boolean;
+  runtime: string;
+  scopes: string[];
+  events: string[];
+  execute: string[];
+  schedule: string;
+  timeout: number;
+  entrypoint: string;
+  commands: string;
+  path: string;
+}
+
 export interface AppwriteProjectConfig {
   projectId: string;
   projectName: string;
@@ -70,4 +86,5 @@ export interface AppwriteProjectConfig {
   tablesDB: AppwriteDatabase[];
   tables: AppwriteTable[];
   teams: AppwriteTeam[];
+  functions: AppwriteFunction[];
 }

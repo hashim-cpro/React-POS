@@ -45,6 +45,22 @@ export default tseslint.config(
     },
   },
   {
+    files: ["apps/mobile/**/*.{ts,tsx}"],
+    settings: { react: { version: "19.3" } },
+    plugins: { react, "react-hooks": reactHooks },
+    rules: {
+      ...react.configs.recommended.rules,
+      ...react.configs["jsx-runtime"].rules,
+      ...reactHooks.configs.recommended.rules,
+      "react/prop-types": "off",
+      "no-restricted-imports": forbid(["@orderup/web", "@orderup/desktop", "**/apps/web/**", "**/apps/desktop/**", "node-appwrite"]),
+    },
+  },
+  {
+    files: ["apps/web/src/features/**", "apps/web/src/layout/**", "apps/web/src/components/**", "apps/web/src/hooks/**", "apps/web/src/lib/**"],
+    rules: { "no-restricted-imports": forbid(["@orderup/desktop", "**/apps/desktop/**", "node-appwrite", "@orderup/sync", "@orderup/sync/*", "@orderup/books", "**/data/engine"]) },
+  },
+  {
     files: ["packages/domain/**"],
     rules: { "no-restricted-imports": forbid(["react", "react-*", "appwrite", "node-appwrite", "@orderup/*", "**/apps/**", "**/backend/**"]) },
   },

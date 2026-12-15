@@ -1,5 +1,6 @@
 import type { Index, Manifest, Table } from "@orderup/sync";
-import type { AppwriteIndex, AppwriteProjectConfig, AppwriteTable } from "./appwriteTypes.ts";
+import { FUNCTION_BUILD_DIR, FUNCTION_RUNTIME, FUNCTIONS, type FunctionDefinition } from "../functions/catalog.ts";
+import type { AppwriteFunction, AppwriteIndex, AppwriteProjectConfig, AppwriteTable } from "./appwriteTypes.ts";
 import { toAppwriteColumns } from "./columns.ts";
 import { tablePermissions } from "./permissions.ts";
 import { PROJECT } from "./project.ts";
@@ -22,11 +23,28 @@ const toAppwriteTable = (table: Table): AppwriteTable => ({
   indexes: table.indexes.map(toAppwriteIndex),
 });
 
-export const toAppwriteConfig = (manifest: Manifest): AppwriteProjectConfig => ({
+const toAppwriteFunction = (definition: FunctionDefinition, pathPrefix: string): AppwriteFunction => ({
+  $id: definition.id,
+  name: definition.name,
+  enabled: true,
+  logging: true,
+  runtime: FUNCTION_RUNTIME,
+  scopes: definition.scopes,
+  events: definition.events,
+  execute: definition.execute,
+  schedule: "",
+  timeout: definition.timeout,
+  entrypoint: "index.js",
+  commands: "",
+  path: `${pathPrefix}${FUNCTION_BUILD_DIR}/${definition.id}`,
+});
+
+export const toAppwriteConfig = (manifest: Manifest, pathPrefix = "../"): AppwriteProjectConfig => ({
   projectId: PROJECT.id,
   projectName: PROJECT.name,
   endpoint: PROJECT.endpoint,
   tablesDB: [{ $id: PROJECT.databaseId, name: PROJECT.databaseName, enabled: true }],
   tables: manifest.tables.map(toAppwriteTable),
   teams: [{ $id: PROJECT.teamId, name: PROJECT.teamName }],
+  functions: FUNCTIONS.map((definition) => toAppwriteFunction(definition, pathPrefix)),
 });
