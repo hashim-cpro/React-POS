@@ -1,23 +1,12 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import OtpInput from "react-otp-input";
+import Button from "../../components/Button";
 import Form from "../../components/Form";
-import { themeColor } from "../../theme/tokens";
+import Spinner from "../../components/Spinner";
 import { verifySignUp } from "./authSlice";
-import PillButton from "./PillButton";
 
-const OTP_STYLE = {
-  background: themeColor("input-bg"),
-  color: themeColor("text-primary"),
-  borderRadius: "10px",
-  height: "40px",
-  width: "40px",
-  margin: "0 5px",
-  fontSize: "20px",
-  textAlign: "center",
-  borderColor: themeColor("accent-primary"),
-  outlineColor: themeColor("accent-primary"),
-};
+const CODE_LENGTH = 6;
 
 export default function VerificationForm({ registration, submitting, run, onVerified }) {
   const dispatch = useDispatch();
@@ -30,23 +19,21 @@ export default function VerificationForm({ registration, submitting, run, onVeri
     });
 
   return (
-    <Form onSubmit={verify} className="space-y-4 w-full">
-      <div className="flex items-center justify-center flex-col">
-        <span>
-          <label className="block text-text-secondary text-xs font-bold font-poppins pl-4">Enter OTP</label>
-          <OtpInput
-            value={otp}
-            onChange={setOtp}
-            numInputs={6}
-            inputStyle={OTP_STYLE}
-            renderSeparator={<span>-</span>}
-            renderInput={(props) => <input {...props} />}
-          />
-        </span>
-      </div>
-      <div className="flex items-center justify-center w-full">
-        <PillButton loading={submitting}>Verify OTP</PillButton>
-      </div>
+    <Form onSubmit={verify} className="flex flex-col gap-4">
+      <p className="font-sans text-body-sm text-text-secondary">Type the {CODE_LENGTH}-digit code we sent to {registration.email}.</p>
+      <OtpInput
+        value={otp}
+        onChange={setOtp}
+        numInputs={CODE_LENGTH}
+        shouldAutoFocus
+        containerStyle="gap-2"
+        skipDefaultStyles
+        inputStyle="h-control-lg w-11 rounded-md border border-transparent bg-field text-center font-sans text-title-2 text-text focus:border-accent focus:bg-surface focus-visible:outline-none"
+        renderInput={(props) => <input {...props} />}
+      />
+      <Button type="submit" variant="primary" size="lg" block disabled={submitting || otp.length < CODE_LENGTH}>
+        {submitting ? <Spinner /> : "Verify email"}
+      </Button>
     </Form>
   );
 }

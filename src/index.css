@@ -2,133 +2,211 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  ::placeholder {
-    @apply text-text-tertiary;
-  }
-
-  body {
-    @apply bg-bg-primary text-text-primary transition-colors duration-200;
-  }
-
-  *,
-  *::before,
-  *::after {
-    @apply transition-colors duration-200;
-  }
-}
-
-@layer components {
-  .btn {
-    @apply px-4 py-2 rounded-lg font-medium transition-colors duration-200;
-  }
-  .btn-primary {
-    @apply bg-accent-primary text-on-accent hover:bg-accent-primary-hover;
-  }
-  .btn-secondary {
-    @apply bg-bg-secondary text-text-primary border border-border-color hover:bg-bg-tertiary;
-  }
-  .input {
-    @apply w-full px-3 py-2 border border-border-color rounded-lg bg-input-bg text-text-primary placeholder-text-tertiary focus:outline-none focus:ring-2 focus:ring-accent-primary;
-  }
-  .card {
-    @apply bg-bg-secondary border border-border-color rounded-lg shadow transition-all duration-200;
-  }
-  .table-header {
-    @apply bg-bg-tertiary text-text-secondary text-left text-xs font-medium uppercase tracking-wider;
-  }
-  .table-cell {
-    @apply text-text-primary whitespace-nowrap text-sm;
-  }
-  .table-row {
-    @apply hover:bg-bg-tertiary border-b border-border-color;
-  }
-}
-
-@font-face {
-  font-family: "Phantom Sans";
-  src: url("./assets/Regular.woff") format("woff"),
-    url("./assets/Regular.woff2") format("woff2");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Phantom Sans";
-  src: url("./assets/Italic.woff") format("woff"),
-    url("./assets/Italic.woff2") format("woff2");
-  font-weight: normal;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Phantom Sans";
-  src: url("./assets/Bold.woff") format("woff"),
-    url("./assets/Bold.woff2") format("woff2");
-  font-weight: bold;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/Poppins-Thin.ttf") format("truetype");
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/Poppins-ExtraLight.ttf") format("truetype");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/Poppins-Light.ttf") format("truetype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
 @font-face {
   font-family: "Poppins";
   src: url("./assets/Poppins-Regular.ttf") format("truetype");
   font-weight: 400;
-  font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
   src: url("./assets/Poppins-Medium.ttf") format("truetype");
   font-weight: 500;
-  font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
   src: url("./assets/Poppins-SemiBold.ttf") format("truetype");
   font-weight: 600;
-  font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
   src: url("./assets/Poppins-Bold.ttf") format("truetype");
   font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Phantom Sans";
+  src: url("./assets/Regular.woff2") format("woff2"), url("./assets/Regular.woff") format("woff");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Poppins";
-  src: url("./assets/Poppins-ExtraBold.ttf") format("truetype");
-  font-weight: 800;
-  font-style: normal;
+  font-family: "Phantom Sans";
+  src: url("./assets/Italic.woff2") format("woff2"), url("./assets/Italic.woff") format("woff");
+  font-weight: 400;
+  font-style: italic;
   font-display: swap;
 }
 @font-face {
-  font-family: "Poppins";
-  src: url("./assets/Poppins-Black.ttf") format("truetype");
-  font-weight: 900;
+  font-family: "Phantom Sans";
+  src: url("./assets/Bold.woff2") format("woff2"), url("./assets/Bold.woff") format("woff");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
+}
+
+@layer base {
+  :root {
+    --size-control-sm: 32px;
+    --size-control-md: 40px;
+    --size-control-lg: 48px;
+    --size-control-xl: 56px;
+    --size-touch-min: 44px;
+    --size-row-compact: 36px;
+    --size-row-comfortable: 48px;
+    --size-rail: 140px;
+    --size-rail-compact: 88px;
+    --size-rail-item: 95px;
+    --size-rail-item-height: 68px;
+    --size-rail-disc: 30px;
+    --size-rail-icon: 17px;
+    --size-topbar: 64px;
+    --size-bottombar: 75px;
+    --size-cart: 400px;
+    --size-cart-wide: 480px;
+    --size-tile-min: 132px;
+    --size-content-max: 2200px;
+
+    --text-scale-default: 1;
+    --text-scale-large: 1.125;
+    --text-scale-larger: 1.25;
+    --text-scale-largest: 1.5;
+    --fs-ui: var(--text-scale-default);
+    --fs-product: var(--fs-ui);
+    --fs-table: var(--fs-ui);
+    --fs-cart: var(--fs-ui);
+
+    --motion-speed: 1;
+    --motion-scale: calc(1 / var(--motion-speed));
+    --dur-instant: calc(80ms * var(--motion-scale));
+    --dur-fast: calc(120ms * var(--motion-scale));
+    --dur-base: calc(200ms * var(--motion-scale));
+    --dur-slow: calc(320ms * var(--motion-scale));
+    --dur-rail: calc(400ms * var(--motion-scale));
+
+    --z-rail: 20;
+    --z-sticky: 30;
+    --z-popover: 40;
+    --z-dialog: 50;
+    --z-toast: 60;
+    --z-palette: 70;
+  }
+
+  [data-text="large"] {
+    --fs-ui: var(--text-scale-large);
+  }
+  [data-text="larger"] {
+    --fs-ui: var(--text-scale-larger);
+  }
+  [data-text="largest"] {
+    --fs-ui: var(--text-scale-largest);
+  }
+
+  [data-density="compact"] {
+    --size-control-md: 36px;
+    --size-control-lg: 44px;
+    --size-control-xl: 48px;
+    --size-row-comfortable: 40px;
+    --size-row-compact: 32px;
+  }
+  [data-density="large"] {
+    --size-control-sm: 44px;
+    --size-control-md: 52px;
+    --size-control-lg: 60px;
+    --size-control-xl: 64px;
+    --size-row-compact: 52px;
+    --size-row-comfortable: 60px;
+    --size-tile-min: 168px;
+  }
+
+  [data-motion="off"] {
+    --motion-scale: 0;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-text text-body text-text antialiased;
+    font-feature-settings: "tnum" 1;
+  }
+
+  ::placeholder {
+    @apply text-text-placeholder;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-focus;
+  }
+
+  mark {
+    @apply rounded-xs bg-accent-soft px-px text-inherit;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-border-strong;
+  }
+
+  input[type="number"] {
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+  }
+}
+
+@layer components {
+  .tile-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--size-tile-min), calc(50% - 6px)), 1fr));
+  }
+
+  .wordmark {
+    mask: var(--wordmark) center / contain no-repeat;
+  }
+
+  .rail-indicator {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--on-accent) 16%, transparent), transparent 42%);
+    mask-image: radial-gradient(circle at 50% 21px, transparent 14.5px, black 15px);
+  }
+
+  @media (min-width: 840px) {
+    .rail-indicator {
+      mask-image: radial-gradient(circle at 50% 23px, transparent 14.5px, black 15px);
+    }
+  }
+
+  :root[data-focus] .rail-indicator {
+    mask-image: radial-gradient(circle at 50% 21px, transparent 14.5px, black 15px);
+  }
 }

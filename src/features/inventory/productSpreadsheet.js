@@ -1,5 +1,34 @@
 import { downloadSheet, readSheet } from "../../lib/spreadsheet";
 
+const HEADER_ALIASES = {
+  Product: "name",
+  SKU: "sku",
+  Category: "category",
+  Stock: "quantity",
+  Cost: "purchase",
+  Price: "retailPrice",
+  "Wholesale price": "wholesalePrice",
+  "Reorder level": "minStockLevel",
+  Location: "location",
+  Barcode: "barcode",
+};
+
+const CUSTOM_VALUE = {
+  number: Number,
+  money: Number,
+  checkbox: (value) => value === true || /^(yes|true|1)$/i.test(String(value)),
+  tags: (value) => String(value).split(",").map((tag) => tag.trim()).filter(Boolean),
+};
+
+const withAliases = (row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [HEADER_ALIASES[key] ?? key, value]));
+
+const customValues = (row, customFields) =>
+  Object.fromEntries(
+    customFields
+      .filter((field) => field.type !== "formula" && row[field.name] !== undefined && row[field.name] !== "")
+      .map((field) => [field.id, (CUSTOM_VALUE[field.type] ?? String)(row[field.name])])
+  );
+
 const REQUIRED_COLUMNS = ["name", "category", "quantity", "sku", "purchase", "retailPrice", "wholesalePrice"];
 
 const TEMPLATE_ROW = {
@@ -16,19 +45,6 @@ const TEMPLATE_ROW = {
   image: "https://example.com/image.jpg",
 };
 
-const toRow = (product) => ({
-  name: product.name,
-  description: product.description,
-  category: product.category,
-  quantity: product.quantity,
-  minStockLevel: product.minStockLevel,
-  location: product.location,
-  sku: product.sku,
-  purchase: product.purchaseRate,
-  retailPrice: product.retailPrice,
-  wholesalePrice: product.wholesalePrice,
-  image: product.image,
-});
 
 const toNumber = (value, field) => {
   const number = Number(value);
@@ -45,6 +61,7 @@ const fromRow = (row) => {
     category: String(row.category),
     location: String(row.location ?? ""),
     sku: String(row.sku),
+    barcode: String(row.barcode ?? ""),
     image: String(row.image ?? ""),
     quantity: Math.floor(toNumber(row.quantity, "quantity")),
     minStockLevel: Math.floor(Number(row.minStockLevel)) || 5,
@@ -54,18 +71,16 @@ const fromRow = (row) => {
   };
 };
 
-export const exportProducts = (products) =>
-  downloadSheet(products.map(toRow), { sheet: "Inventory", file: "inventory_export.xlsx" });
-
 export const downloadProductTemplate = () =>
   downloadSheet([TEMPLATE_ROW], { sheet: "Template", file: "inventory_template.xlsx" });
 
-export const parseProductFile = async (file) => {
+export const parseProductFile = async (file, customFields = []) => {
   const rows = await readSheet(file);
   return rows.reduce(
-    (result, row, index) => {
+    (result, sheetRow, index) => {
       try {
-        result.products.push(fromRow(row));
+        const row = withAliases(sheetRow);
+        result.products.push({ ...fromRow(row), custom: customValues(sheetRow, customFields) });
       } catch (error) {
         result.errors.push(`Row ${index + 2}: ${error.message}`);
       }

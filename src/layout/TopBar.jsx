@@ -1,32 +1,21 @@
-import { useSelector } from "react-redux";
-import bellIcon from "../assets/bell.svg";
-import profileIcon from "../assets/ProfilePlaceholder.svg";
-import dividerSvg from "../assets/line2.svg";
-import { selectProfilePictureUrl } from "../features/account/accountSlice";
+import { useLocation } from "react-router-dom";
+import { findNavigationItem } from "../app/navigation";
+import AccountMenu from "../features/account/AccountMenu";
+import PaletteTrigger from "./PaletteTrigger";
+import SyncStatus from "./SyncStatus";
 
-export default function TopBar({ onToggleAccount }) {
-  const profilePictureUrl = useSelector(selectProfilePictureUrl);
+export default function TopBar({ slotRef, onOpenPalette }) {
+  const { pathname } = useLocation();
+  const title = findNavigationItem(pathname)?.label;
 
   return (
-    <div className="fixed sm:top-[12px] top-[7px] right-[5px] sm:right-[24px] sm:w-[116px] w-[95px] h-[46px] sm:bg-bg-secondary rounded-[10px] flex items-center justify-between px-2 py-1 sm:shadow z-20">
-      <div
-        className="w-[35px] h-[35px] flex items-center justify-center rounded-full hover:bg-hover-bg cursor-pointer relative"
-        onClick={() => alert("Notifications go here, (working on it)")}
-      >
-        <span className="h-[10px] w-[10px] bg-accent-secondary absolute top-[5px] right-[8px] rounded-full" />
-        <img src={bellIcon} alt="notifications icon" className="filter-icon" />
-      </div>
-      <img src={dividerSvg} alt="|" className="sm:inline-block hidden" />
-      <span
-        className="cursor-pointer border-bg-secondary hover:border-hover-bg border-[3px] rounded-full"
-        onClick={onToggleAccount}
-      >
-        {profilePictureUrl === "" ? (
-          <img src={profileIcon} alt="Profile Icon" className="h-[31px] border-[2px] border-accent-primary rounded-full" />
-        ) : (
-          <img src={profilePictureUrl} alt="Profile Picture" className="h-[32px] rounded-full" />
-        )}
-      </span>
-    </div>
+    <header className="flex h-topbar shrink-0 items-center gap-2 px-3 sm:px-4 @md:gap-3 @lg:gap-4 lg:px-6 focused:hidden">
+      <h1 className="shrink-0 whitespace-nowrap font-sans text-title-2 text-text @max-md:min-w-0 @max-md:shrink @max-md:truncate @lg:text-title-1">{title}</h1>
+      <div ref={slotRef} className="flex min-w-0 shrink-0 items-center gap-2" />
+      <div className="flex-1" />
+      <SyncStatus />
+      <PaletteTrigger onOpen={onOpenPalette} />
+      <AccountMenu />
+    </header>
   );
 }

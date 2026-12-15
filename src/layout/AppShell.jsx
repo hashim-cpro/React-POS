@@ -1,27 +1,81 @@
-import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Outlet } from "react-router-dom";
-import AccountPopover from "../features/account/AccountPopover";
-import SignUpButton from "../features/auth/SignUpButton";
-import { selectUser } from "../features/auth/authSlice";
-import Sidebar from "./Sidebar";
+import { shortcuts } from "../app/shortcuts";
+import CommandPalette from "../features/command/CommandPalette";
+import { appearanceChanged, selectAppearance } from "../features/settings/appearanceSlice";
+import NavEditorPopover from "../features/settings/NavEditorPopover";
+import ShortcutSheet from "../features/settings/ShortcutSheet";
+import useKeymapSync from "../features/settings/useKeymapSync";
+import useModifierHints from "../hooks/useModifierHints";
+import useShortcut from "../hooks/useShortcut";
+import BottomBar from "./BottomBar";
+import ModuleLauncher from "./ModuleLauncher";
+import NavRail from "./NavRail";
+import ShellBreakpoints from "./ShellBreakpoints";
+import { ShellContext } from "./ShellContext";
 import TopBar from "./TopBar";
+import { TopBarSlotContext } from "./TopBarSlotContext";
+import useNavigationShortcuts from "./useNavigationShortcuts";
 
 export default function AppShell() {
-  const user = useSelector(selectUser);
-  const [accountOpen, setAccountOpen] = useState(false);
+  const dispatch = useDispatch();
+  const { focusMode } = useSelector(selectAppearance);
+  const [slot, setSlot] = useState(null);
+  const [layer, setLayer] = useState(null);
+  const [launcherAnchor, setLauncherAnchor] = useState(null);
+  const moreRef = useRef(null);
+  const close = useCallback(() => setLayer(null), []);
+
+  const shell = useMemo(
+    () => ({
+      openPalette: () => setLayer("palette"),
+      openShortcutSheet: () => setLayer("sheet"),
+      openNavEditor: () => setLayer("navigation"),
+      openLauncher: () => {
+        const more = moreRef.current?.getBoundingClientRect();
+        const rail = moreRef.current?.closest("[data-rail]")?.getBoundingClientRect();
+        setLauncherAnchor(more && rail ? { right: rail.right, bottom: more.bottom } : null);
+        setLayer("launcher");
+      },
+    }),
+    []
+  );
+
+  useModifierHints();
+  useKeymapSync();
+  useNavigationShortcuts(shell.openLauncher);
+  useShortcut(shortcuts.commandPalette, shell.openPalette);
+  useShortcut(shortcuts.shortcutSheet, shell.openShortcutSheet);
+  useShortcut(shortcuts.focusMode, () => dispatch(appearanceChanged({ focusMode: !focusMode })));
 
   return (
-    <div className="flex h-screen overflow-x-hidden bg-bg-primary relative">
-      <Sidebar />
-      {user ? <TopBar onToggleAccount={() => setAccountOpen(!accountOpen)} /> : <SignUpButton />}
-      {user && accountOpen && <AccountPopover user={user} />}
-      <main
-        className="flex-1 overflow-x-hidden overflow-y-auto bg-bg-primary p-[75px_24px_85px_24px] sm:p-[70px_24px] absolute top-0 left-0 sm:static w-screen sm:w-auto"
-        onClick={() => setAccountOpen(false)}
-      >
-        <Outlet />
-      </main>
-    </div>
+    <ShellContext.Provider value={shell}>
+      <TopBarSlotContext.Provider value={slot}>
+        <div className="flex h-full overflow-hidden bg-canvas">
+          <NavRail
+            editing={layer === "navigation"}
+            launcherOpen={layer === "launcher"}
+            moreRef={moreRef}
+            onCustomise={shell.openNavEditor}
+            onMore={layer === "launcher" ? close : shell.openLauncher}
+          />
+          <div className="flex min-w-0 flex-1 flex-col text-body [container:shell/inline-size]">
+            <ShellBreakpoints />
+            <TopBar slotRef={setSlot} onOpenPalette={shell.openPalette} />
+            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-[calc(var(--size-bottombar)+20px+env(safe-area-inset-bottom))] sm:px-4 md:pb-6 lg:px-6 focused:pt-4">
+              <div className="mx-auto flex w-full max-w-content-max flex-1 flex-col @lg:min-h-0">
+                <Outlet />
+              </div>
+            </main>
+          </div>
+          <BottomBar onMore={shell.openLauncher} />
+          {layer === "palette" && <CommandPalette onClose={close} />}
+          {layer === "sheet" && <ShortcutSheet onClose={close} />}
+          {layer === "navigation" && <NavEditorPopover onClose={close} />}
+          {layer === "launcher" && <ModuleLauncher anchor={launcherAnchor} onClose={close} />}
+        </div>
+      </TopBarSlotContext.Provider>
+    </ShellContext.Provider>
   );
 }

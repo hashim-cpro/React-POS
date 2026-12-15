@@ -1,4 +1,5 @@
 import { writeUserDocument } from "../services/userDocuments";
+import { syncFailed, syncRetryRequested, syncStarted, syncSucceeded } from "./syncSlice";
 import { loadUserData, persistedCollections } from "./userData";
 
 const SESSION_KEY = "orderup-state";
@@ -23,16 +24,30 @@ const saveSessionState = (state) =>
     JSON.stringify(Object.fromEntries(persistedKeys.map((key) => [key, state[key]])))
   );
 
-const flush = (store) => {
+const flush = async (store) => {
   const { auth, ...state } = store.getState();
-  const keys = [...pendingKeys];
+  const keys = [...pendingKeys].filter((key) => persistedCollections[key]);
   pendingKeys.clear();
-  return Promise.allSettled(
+  store.dispatch(syncStarted());
+  const results = await Promise.allSettled(
     keys.map((key) => writeUserDocument(persistedCollections[key], auth.user.id, state[key]))
   );
+  const failedKeys = keys.filter((_, index) => results[index].status === "rejected");
+  failedKeys.forEach((key) => pendingKeys.add(key));
+  store.dispatch(failedKeys.length ? syncFailed() : syncSucceeded());
+};
+
+const scheduleFlush = (store, delay) => {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => flush(store), delay);
 };
 
 export const persistence = (store) => (next) => (action) => {
+  if (syncRetryRequested.match(action)) {
+    scheduleFlush(store, 0);
+    return next(action);
+  }
+
   const previous = store.getState();
   const result = next(action);
   const state = store.getState();
@@ -47,7 +62,6 @@ export const persistence = (store) => (next) => (action) => {
   if (!canSync || action.type === loadUserData.fulfilled.type) return result;
 
   (becameReady ? persistedKeys : changedKeys).forEach((key) => pendingKeys.add(key));
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => flush(store), SYNC_DELAY);
+  scheduleFlush(store, SYNC_DELAY);
   return result;
 };

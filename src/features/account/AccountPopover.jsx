@@ -1,63 +1,53 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import { ArrowRightStartOnRectangleIcon, Cog6ToothIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { Link } from "react-router-dom";
-import editIcon from "../../assets/edit.svg";
-import triangle from "../../assets/triangle.svg";
-import FloatingPanel from "../../components/FloatingPanel";
+import Avatar from "../../components/Avatar";
+import Button from "../../components/Button";
+import Popover from "../../components/Popover";
 import Spinner from "../../components/Spinner";
 import useAsync from "../../hooks/useAsync";
+import { splashClose } from "../../app/splash";
 import { clearSessionState } from "../../store/persistence";
 import { signOut } from "../auth/authApi";
 import { selectIsSyncing } from "../auth/authSlice";
 import { selectProfilePictureUrl } from "./accountSlice";
-import ProfileModal from "./ProfileModal";
-import ProfilePicture from "./ProfilePicture";
+import ProfileDialog from "./ProfileDialog";
 
 const endSession = async () => {
   await signOut();
   clearSessionState();
+  sessionStorage.removeItem("ou-splash-seen");
+  await splashClose();
   window.location.reload();
 };
 
-export default function AccountPopover({ user }) {
-  const profilePictureUrl = useSelector(selectProfilePictureUrl);
+export default function AccountPopover({ user, onClose }) {
+  const pictureUrl = useSelector(selectProfilePictureUrl);
   const syncing = useSelector(selectIsSyncing);
   const [profileOpen, setProfileOpen] = useState(false);
   const logout = useAsync(endSession);
 
   return (
-    <FloatingPanel>
-      <div className="p-3 w-[332px] bg-bg-secondary sm:rounded-[10px] rounded-[6px] relative">
-        <img src={triangle} alt="▲" className="absolute top-[-8px] right-[21px]" />
-        <div className="flex items-center relative mb-3" onClick={() => setProfileOpen(true)} role="button" tabIndex={0}>
-          <ProfilePicture url={profilePictureUrl} />
-          <span className="h-[18px] w-[18px] rounded-full bg-accent-primary flex align-middle justify-center absolute top-[50px] left-[53px] z-10">
-            <img src={editIcon} alt="edit" className="w-[10px]" />
-          </span>
-          <div className="ml-3 overflow-hidden">
-            <p className="text-[20px] font-poppins font-[500] text-text-primary truncate m-0">{user.name || "User"}</p>
-            <p className="text-[13px] font-[400] text-accent-primary truncate m-[-7px_0_0_0]">{user.email}</p>
-            {syncing && <p className="text-xs text-info">Syncing data...</p>}
-          </div>
+    <Popover className="w-[min(320px,calc(100vw-24px))] p-3">
+      <div className="flex items-center gap-3">
+        <Avatar url={pictureUrl} name={user.name} size="md" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-sans text-title-3 text-text">{user.name || "Your account"}</p>
+          <p className="truncate font-sans text-caption text-text-muted">{user.email}</p>
+          {syncing && <p className="font-sans text-caption text-info-text">Loading your data…</p>}
         </div>
-        <div className="flex justify-evenly">
-          <Link
-            to="/settings"
-            className="sm:hidden w-2/5 px-4 py-2 flex items-center justify-center bg-bg-secondary text-text-primary border border-text-primary focus:bg-text-primary focus:text-on-accent rounded-lg transition-colors"
-          >
-            Settings
-          </Link>
-          <button
-            type="button"
-            onClick={() => logout.run()}
-            disabled={logout.loading}
-            className="w-2/5 sm:w-full flex items-center justify-center bg-accent-secondary text-on-accent rounded-lg hover:bg-accent-secondary-hover transition-colors px-4 py-2"
-          >
-            {logout.loading ? <Spinner /> : "Logout"}
-          </button>
-        </div>
+        <Button variant="ghost" size="sm" icon={PencilSquareIcon} aria-label="Edit profile" onClick={() => setProfileOpen(true)} />
       </div>
-      {profileOpen && <ProfileModal user={user} onClose={() => setProfileOpen(false)} />}
-    </FloatingPanel>
+      <div className="mt-3 flex gap-2 border-t pt-3">
+        <Button as={Link} to="/settings" onClick={onClose} icon={Cog6ToothIcon} size="sm" className="flex-1 md:hidden">
+          Settings
+        </Button>
+        <Button icon={ArrowRightStartOnRectangleIcon} size="sm" block className="flex-1" onClick={() => logout.run()} disabled={logout.loading}>
+          {logout.loading ? <Spinner /> : "Log out"}
+        </Button>
+      </div>
+      {profileOpen && <ProfileDialog user={user} onClose={() => setProfileOpen(false)} />}
+    </Popover>
   );
 }

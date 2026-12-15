@@ -2,66 +2,76 @@ import { forwardRef } from "react";
 import { appConfig } from "../../app/config";
 import Barcode from "../../components/Barcode";
 import { formatMoney, formatTimestamp } from "../../lib/format";
-import { unique } from "../../lib/math";
 import { paymentMethodLabel } from "./paymentMethods";
 import ReceiptRow from "./ReceiptRow";
+import { billNumber } from "./salesSlice";
 
 const Receipt = forwardRef(function Receipt({ sale }, ref) {
   const { store } = appConfig;
-  const paymentMethods = unique(sale.payments.map((payment) => paymentMethodLabel(payment.method))).join(", ");
+  const isReturn = sale.type === "return";
+  const subtotal = sale.subtotal ?? sale.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 
   return (
-    <div ref={ref} className="p-4 max-w-[80mm] mx-auto bg-paper text-ink text-sm">
-      <div className="text-center mb-4">
-        <h1 className="text-xl font-bold">{appConfig.name}</h1>
+    <div ref={ref} className="mx-auto max-w-[80mm] bg-paper p-4 font-sans text-[12px] leading-[16px] text-ink">
+      <div className="mb-4 text-center">
+        <h1 className="text-[18px] font-bold leading-[24px]">{appConfig.name}</h1>
         <p>{store.address}</p>
         <p>Tel: {store.phone}</p>
         <p>{store.email}</p>
       </div>
 
       <div className="mb-4">
-        <p>Date: {formatTimestamp(sale.date)}</p>
-        <p>Receipt #: {sale.id}</p>
+        <p>{formatTimestamp(sale.date)}</p>
+        <p>
+          {isReturn ? "Return" : "Receipt"} {billNumber(sale)}
+          {sale.returnOfNumber && ` · for #${sale.returnOfNumber}`}
+        </p>
+        {sale.partyName && <p>Customer: {sale.partyName}</p>}
         <div className="my-2">
-          <Barcode value={sale.id} width={1} height={30} fontSize={8} />
+          <Barcode value={String(sale.number ?? sale.id)} width={1} height={30} fontSize={8} />
         </div>
       </div>
 
-      <table className="w-full mb-4">
+      <table className="mb-4 w-full">
         <thead>
-          <tr className="border-t border-b border-ink">
-            <th className="text-left py-1">Item</th>
-            <th className="text-right py-1">Qty</th>
-            <th className="text-right py-1">Price</th>
-            <th className="text-right py-1">Total</th>
+          <tr className="border-b border-t border-ink">
+            <th className="py-1 text-left">Item</th>
+            <th className="py-1 text-right">Qty</th>
+            <th className="py-1 text-right">Price</th>
+            <th className="py-1 text-right">Total</th>
           </tr>
         </thead>
         <tbody>
           {sale.items.map((item) => (
-            <tr key={item.id}>
-              <td className="text-left py-1">{item.name}</td>
-              <td className="text-right py-1">{item.quantity}</td>
-              <td className="text-right py-1">{formatMoney(item.unitPrice)}</td>
-              <td className="text-right py-1">{formatMoney(item.quantity * item.unitPrice)}</td>
+            <tr key={item.id} className="align-top">
+              <td className="py-1 text-left">{item.name}</td>
+              <td className="py-1 text-right">{item.quantity}</td>
+              <td className="py-1 text-right">{formatMoney(item.unitPrice)}</td>
+              <td className="py-1 text-right">{formatMoney(item.lineTotal ?? item.quantity * item.unitPrice)}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      <div className="border-t border-ink pt-2 mb-4">
-        <ReceiptRow label="Subtotal:" value={formatMoney(sale.total)} />
-        <ReceiptRow label="Total:" value={formatMoney(sale.total)} className="font-bold" />
-        <ReceiptRow label="Payment Method:" value={paymentMethods} className="mt-2" />
+      <div className="mb-4 border-t border-ink pt-2">
+        {!isReturn && <ReceiptRow label="Subtotal" value={formatMoney(subtotal)} />}
+        {sale.discount > 0 && <ReceiptRow label="Discount" value={formatMoney(-sale.discount)} />}
+        {sale.credit && <ReceiptRow label={`Return credit #${sale.credit.number}`} value={formatMoney(-sale.credit.amount)} />}
+        <ReceiptRow label={isReturn ? "Refund" : "Total"} value={formatMoney(sale.total)} className="font-bold" />
+        {sale.payments.map((payment, index) => (
+          <ReceiptRow key={index} label={paymentMethodLabel(payment.method)} value={formatMoney(payment.amount)} />
+        ))}
+        {sale.due > 0 && <ReceiptRow label="On account" value={formatMoney(sale.due)} className="font-bold" />}
       </div>
 
-      <div className="text-center text-xs mb-4">
-        <p className="font-bold mb-1">Return Policy</p>
+      <div className="mb-4 text-center">
+        <p className="mb-1 font-bold">Return policy</p>
         <p>{store.returnPolicy}</p>
       </div>
 
-      <div className="text-center border-t border-ink pt-2">
-        <p className="font-bold">Thank you for your purchase!</p>
-        <p className="text-xs">{store.website}</p>
+      <div className="border-t border-ink pt-2 text-center">
+        <p className="font-bold">Thank you for shopping with us</p>
+        <p>{store.website}</p>
       </div>
     </div>
   );

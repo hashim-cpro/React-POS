@@ -1,33 +1,30 @@
-import { useSelector } from "react-redux";
-import Card from "../../components/Card";
-import CardBody from "../../components/CardBody";
-import CardHeader from "../../components/CardHeader";
-import CardTitle from "../../components/CardTitle";
+import Badge from "../../components/Badge";
 import DataTable from "../../components/DataTable";
-import { formatDateTime, formatMoney } from "../../lib/format";
-import { sumBy } from "../../lib/math";
-import { selectRecentSales } from "../sales/salesSlice";
-
-const SECONDARY = "whitespace-nowrap text-sm text-text-secondary";
-const PRIMARY = "whitespace-nowrap text-sm text-text-primary";
+import Money from "../../components/Money";
+import { billNumber } from "../sales/salesSlice";
+import { saleStatus, saleTime } from "./dashboardStats";
+import TableCard from "./TableCard";
 
 const columns = [
-  { key: "date", header: "Date", className: SECONDARY, render: (sale) => formatDateTime(sale.date) },
-  { key: "id", header: "Receipt #", className: PRIMARY, render: (sale) => `#${sale.id}` },
-  { key: "items", header: "Items", className: SECONDARY, render: (sale) => sumBy(sale.items ?? [], (item) => item?.quantity) },
-  { key: "total", header: "Total", className: PRIMARY, render: (sale) => formatMoney(sale.total || 0) },
+  { key: "bill", header: "Bill", primary: true, phone: "title", className: "min-w-0", render: billNumber },
+  { key: "time", header: "Time", phone: "meta", render: saleTime },
+  { key: "customer", header: "Customer", phone: "meta", className: "max-w-[110px] truncate", render: (sale) => sale.customerName },
+  {
+    key: "status",
+    header: "Status",
+    phone: "meta",
+    render: (sale) => {
+      const { label, tone } = saleStatus(sale);
+      return <Badge tone={tone}>{label}</Badge>;
+    },
+  },
+  { key: "total", header: "Total", numeric: true, phone: "figure", render: (sale) => <Money value={sale.total} symbol={false} /> },
 ];
 
-export default function RecentSalesCard() {
-  const sales = useSelector(selectRecentSales);
+export default function RecentSalesCard({ sales }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Recent Sales</CardTitle>
-      </CardHeader>
-      <CardBody>
-        <DataTable columns={columns} rows={sales} emptyMessage="No sales recorded yet" emptyClassName="text-sm" />
-      </CardBody>
-    </Card>
+    <TableCard title="Recent sales" link={{ to: "/sales/history", label: "Sales history" }}>
+      <DataTable columns={columns} rows={sales} density="compact" emptyMessage="Completed sales show up here." className="rounded-none border-0 shadow-none" />
+    </TableCard>
   );
 }

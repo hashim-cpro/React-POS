@@ -1,4 +1,6 @@
 import { Component } from "react";
+import Alert from "./Alert";
+import Button from "./Button";
 
 export default class ErrorBoundary extends Component {
   constructor(props) {
@@ -17,16 +19,14 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div className="p-4 bg-error/10 border border-error/30 rounded-lg">
-        <h2 className="text-error font-semibold mb-2">Something went wrong</h2>
-        <p className="text-error">{this.state.error.message}</p>
-        <button
-          type="button"
-          className="mt-4 px-4 py-2 bg-error text-on-accent rounded hover:bg-error/90"
-          onClick={() => window.location.reload()}
-        >
-          Reload Page
-        </button>
+      <div className="m-6 flex max-w-xl flex-col items-start gap-3">
+        <Alert>
+          <p className="font-semibold">This page stopped working.</p>
+          <p>Your data is kept on this device. {this.state.error.message}</p>
+        </Alert>
+        <Button variant="primary" onClick={() => window.location.reload()}>
+          Reload page
+        </Button>
       </div>
     );
   }

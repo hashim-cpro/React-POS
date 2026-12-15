@@ -13,6 +13,9 @@ export const appwriteConfig = {
     purchases: env.VITE_PURCHASES_COLLECTION,
     expenses: env.VITE_EXPENSES_COLLECTION,
     account: env.VITE_USERS_COLLECTION,
+    views: env.VITE_VIEWS_COLLECTION,
+    fields: env.VITE_FIELDS_COLLECTION,
+    preferences: env.VITE_PREFERENCES_COLLECTION,
   },
 };
 
