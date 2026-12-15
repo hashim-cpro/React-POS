@@ -57,8 +57,43 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/web/src/features/**", "apps/web/src/layout/**", "apps/web/src/components/**", "apps/web/src/hooks/**", "apps/web/src/lib/**"],
-    rules: { "no-restricted-imports": forbid(["@orderup/desktop", "**/apps/desktop/**", "node-appwrite", "@orderup/sync", "@orderup/sync/*", "@orderup/books", "**/data/engine"]) },
+    files: ["apps/web/src/**/*.{js,jsx}"],
+    rules: { "max-lines": ["error", { max: 200, skipBlankLines: true }] },
+  },
+  {
+    files: ["apps/web/src/ui/**/*.{js,jsx}", "apps/web/src/main.jsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["**/engine/*", "!**/engine/index"], message: "Import the engine only through src/engine/index.js." },
+            { group: ["appwrite", "node-appwrite"], message: "Only the engine talks to Appwrite." },
+            { group: ["@orderup/sync", "@orderup/sync/*", "@orderup/books", "@orderup/backend", "@orderup/backend/*"], message: "Only the engine talks to the local database and the books." },
+            { group: ["@orderup/desktop", "**/apps/desktop/**"], message: "The web app never depends on the desktop shell." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["apps/web/src/engine/**/*.js", "apps/web/src/lib/**/*.js"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["**/ui/**", "**/ui"], message: "The engine and lib never import UI code." },
+            { group: ["react", "react-dom", "react-redux", "react-router-dom", "@orderup/sync/react"], message: "The engine and lib are plain JavaScript without React." },
+            { group: ["node-appwrite", "@orderup/desktop", "**/apps/desktop/**"], message: "The web engine never depends on server or desktop code." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["apps/web/src/engine/**/*.jsx", "apps/web/src/lib/**/*.jsx"],
+    rules: { "no-restricted-syntax": ["error", { selector: "Program", message: "No JSX in the engine or lib." }] },
   },
   {
     files: ["packages/domain/**"],

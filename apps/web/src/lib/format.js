@@ -1,5 +1,5 @@
 import { format, isSameYear, isToday, isYesterday } from "date-fns";
-import { appConfig } from "../app/config";
+import { appConfig } from "./appConfig";
 
 export const MINUS = "−";
 

@@ -128,10 +128,10 @@ Backups: `npm run server:backup -w @orderup/backend` writes the database dump, t
 
 The UI follows the OrderUp design system (rail, text-first product tiles, keyboard-first selling, crisp 1px boxes). Its tokens live in code:
 
-- **Colours and shadows** come from theme presets in `src/theme/presets/*.json` (Light, Dark, Studio, Graphite, Ink, Midnight, High contrast). Drop in a new JSON file (optionally with `"extends": "<theme id>"`) and it appears in Settings with no code changes.
-- **Use tokens in classes:** `bg-canvas`, `bg-surface`, `text-text`, `text-text-muted`, `border-border`, `bg-accent text-on-accent`, `bg-success-soft text-success-text`, `rounded-lg`, `shadow-card`, `h-control-md`, `text-title-2`, `text-figure-lg`. Outside class names (charts, inline styles) use `themeColor("chart-1")` from `src/theme/tokens.js`.
-- **Appearance is per device:** theme, Match device, text size (overall and per area), density and motion are saved in localStorage and applied before first paint by a script that `src/theme/themePlugin.js` injects into `index.html`.
-- **Keyboard:** every shortcut is declared once in `src/app/shortcuts.js` and shown on its control with `KeyCombo`. `Ctrl/⌘ K` opens the command palette, `Alt 1–6` jumps between pages, `Ctrl/⌘ ↵` charges a sale or saves a purchase.
+- **Colours and shadows** come from theme presets in `apps/web/src/ui/theme/presets/*.json` (Light, Dark, Studio, Graphite, Ink, Midnight, High contrast). Drop in a new JSON file (optionally with `"extends": "<theme id>"`) and it appears in Settings with no code changes.
+- **Use tokens in classes:** `bg-canvas`, `bg-surface`, `text-text`, `text-text-muted`, `border-border`, `bg-accent text-on-accent`, `bg-success-soft text-success-text`, `rounded-lg`, `shadow-card`, `h-control-md`, `text-title-2`, `text-figure-lg`. Outside class names (charts, inline styles) use `themeColor("chart-1")` from `apps/web/src/ui/theme/tokens.js`.
+- **Appearance is per device:** theme, Match device, text size (overall and per area), density and motion are saved in localStorage and applied before first paint by a script that `apps/web/src/ui/theme/themePlugin.js` injects into `index.html`.
+- **Keyboard:** every shortcut is declared once in `apps/web/src/ui/app/shortcuts.js` and shown on its control with `KeyCombo`. `Ctrl/⌘ K` opens the command palette, `Alt 1–6` jumps between pages, `Ctrl/⌘ ↵` charges a sale or saves a purchase.
 
 ## 🎨 Figma File
 

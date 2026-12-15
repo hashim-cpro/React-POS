@@ -17,7 +17,8 @@
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test:engine": "vitest run --project @orderup/web"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

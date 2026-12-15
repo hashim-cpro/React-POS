@@ -1,5 +1,5 @@
 import plugin from "tailwindcss/plugin";
-import { tailwindTokens } from "./src/theme/tokens.js";
+import { tailwindTokens } from "./src/ui/theme/tokens.js";
 
 const shellWidths = { sm: "25em", md: "36em", lg: "50em", xl: "75em", "2xl": "104em" };
 

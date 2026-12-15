@@ -8,7 +8,7 @@ import { createAppwriteRemote } from "@orderup/sync/adapters/appwriteRemote";
 import { expoSqlite } from "@orderup/sync/adapters/expoSqlite";
 import type { SignedInUser } from "../session/user.ts";
 import { DATABASE_ID, POST_DOCUMENT_FUNCTION_ID } from "./appwrite.ts";
-import { offlineRemote } from "./offlineRemote.ts";
+import { createOfflineRemote } from "@orderup/sync/adapters/gatedRemote";
 import { startSession } from "./startSession.ts";
 
 export interface EngineSetup {
@@ -22,7 +22,7 @@ export const createAppEngine = ({ db, deviceId, client, user }: EngineSetup): En
   createEngine({
     manifest: manifest as Manifest,
     storage: expoSqlite(db),
-    remote: client ? createAppwriteRemote({ client, databaseId: DATABASE_ID, postDocumentFunctionId: POST_DOCUMENT_FUNCTION_ID }) : offlineRemote,
+    remote: client ? createAppwriteRemote({ client, databaseId: DATABASE_ID, postDocumentFunctionId: POST_DOCUMENT_FUNCTION_ID }) : createOfflineRemote("Set the server address and project in Sync to start syncing"),
     device: { id: deviceId, ...(user ? { staffId: user.id } : {}) },
   });
 

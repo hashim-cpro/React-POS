@@ -777,6 +777,153 @@
       ]
     },
     {
+      "name": "problem_reports",
+      "module": "core",
+      "label": "Problem reports",
+      "policy": "append",
+      "origin": "device",
+      "scope": {
+        "kind": "recent",
+        "days": 30,
+        "column": "createdAt"
+      },
+      "locked": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "label": "Id",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Created at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Updated at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "createdBy",
+          "type": "text",
+          "required": false,
+          "label": "Created by",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deviceId",
+          "type": "text",
+          "required": false,
+          "label": "Device",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "area",
+          "type": "text",
+          "required": true,
+          "label": "Area",
+          "filterable": true,
+          "system": false,
+          "size": 16
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "label": "Kind",
+          "filterable": true,
+          "system": false,
+          "size": 32
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "required": true,
+          "label": "Message",
+          "filterable": true,
+          "system": false,
+          "size": 1000
+        },
+        {
+          "name": "detail",
+          "type": "text",
+          "required": false,
+          "label": "Detail",
+          "filterable": true,
+          "system": false,
+          "size": 2000
+        },
+        {
+          "name": "context",
+          "type": "text",
+          "required": false,
+          "label": "Context",
+          "filterable": true,
+          "system": false,
+          "size": 2000
+        },
+        {
+          "name": "page",
+          "type": "text",
+          "required": false,
+          "label": "Page",
+          "filterable": true,
+          "system": false,
+          "size": 200
+        },
+        {
+          "name": "userAgent",
+          "type": "text",
+          "required": false,
+          "label": "User agent",
+          "filterable": true,
+          "system": false,
+          "size": 512
+        },
+        {
+          "name": "occurrences",
+          "type": "integer",
+          "required": true,
+          "label": "Occurrences",
+          "filterable": true,
+          "system": false,
+          "defaultValue": 1
+        },
+        {
+          "name": "occurredAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Occurred at",
+          "filterable": true,
+          "system": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "by_area",
+          "columns": [
+            "area"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
       "name": "parties",
       "module": "parties",
       "label": "Parties",

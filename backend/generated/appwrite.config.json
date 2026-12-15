@@ -669,6 +669,130 @@
       ]
     },
     {
+      "$id": "problem_reports",
+      "$permissions": [
+        "read(\"team:business\")"
+      ],
+      "databaseId": "orderup",
+      "name": "Problem reports",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "createdBy",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deviceId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "area",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 16,
+          "default": null
+        },
+        {
+          "key": "kind",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 32,
+          "default": null
+        },
+        {
+          "key": "message",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 1000,
+          "default": null
+        },
+        {
+          "key": "detail",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 2000,
+          "default": null
+        },
+        {
+          "key": "context",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 2000,
+          "default": null
+        },
+        {
+          "key": "page",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 200,
+          "default": null
+        },
+        {
+          "key": "userAgent",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 512,
+          "default": null
+        },
+        {
+          "key": "occurrences",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": 1
+        },
+        {
+          "key": "occurredAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        }
+      ],
+      "indexes": [
+        {
+          "key": "by_area",
+          "type": "key",
+          "columns": [
+            "area"
+          ],
+          "orders": [
+            "asc"
+          ]
+        }
+      ]
+    },
+    {
       "$id": "parties",
       "$permissions": [
         "read(\"team:business\")",

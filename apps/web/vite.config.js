@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import themePlugin from "./src/theme/themePlugin.js";
+import themePlugin from "./src/ui/theme/themePlugin.js";
 
 export default defineConfig({
   base: "/",

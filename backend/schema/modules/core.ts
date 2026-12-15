@@ -98,4 +98,22 @@ export default [
     ],
     indexes: [index("by_row", ["tableName", "rowId"])],
   }),
+  table({
+    name: "problem_reports",
+    module: "core",
+    policy: "append",
+    scope: recent(30, "createdAt"),
+    columns: [
+      column.text("area", { required: true, size: 16 }),
+      column.text("kind", { required: true, size: 32 }),
+      column.text("message", { required: true, size: 1000 }),
+      column.text("detail", { size: 2000 }),
+      column.text("context", { size: 2000 }),
+      column.text("page", { size: 200 }),
+      column.text("userAgent", { size: 512 }),
+      column.integer("occurrences", { required: true, defaultValue: 1 }),
+      column.datetime("occurredAt", { required: true }),
+    ],
+    indexes: [index("by_area", ["area"])],
+  }),
 ];

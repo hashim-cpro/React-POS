@@ -441,3 +441,11 @@ What was agreed, so later work does not drift. Add a dated entry when something 
 - **React versions:** the web app keeps React 18 at the root. npm nests React 19, React Native and the Expo runtime under `apps/mobile/node_modules`; Metro pins `react` and `react-native` to that copy, and the tsconfig maps the `react` types the same way. Expo's build tools are hoisted to the root and must find `expo`, so the mobile scripts set `NODE_PATH` to the app's `node_modules`.
 - **Appwrite:** the app uses the `appwrite` web SDK, the same `Client` the engine's remote adapter is typed against. It runs on React Native with fetch and WebSocket; the session cookie lives in the native cookie store, which both send. `react-native-appwrite` has its own incompatible `Client`.
 - **Device:** the device id and server settings are kept in the secure store. System rows are seeded on every start (seeding skips rows that exist) and the engine is rebuilt when the server or the signed-in user changes, so realtime reconnects with the new session.
+
+### 2026-12-15, merging main's engine and UI split
+
+- Main gained an engine/UI split (#73) while this branch was open. The web app takes its shape: `apps/web/src/engine` (plain JavaScript, one public `index.js`) and `apps/web/src/ui` (React), with ESLint enforcing the boundary and a 200-line file limit.
+- Main's blob sync (a JSON outbox in localStorage, per-user documents, `createRecordsSlice`) is not kept: it contradicts the no-blob rule. `engine/` holds this branch's read models and commands over `@orderup/sync` instead.
+- Main's error reporting is kept: error kinds, `classifyError`, privacy scrub, the on-device report log, global handlers, per-page error boundaries and Settings › Reports. Reports are written to a `problem_reports` table that syncs like everything else, instead of a separate collection.
+- Saving workspace settings (views, fields, keyboard, navigation, account) lives in `ui/features/workspace`, because it depends on UI state shapes; it reaches the database only through the engine's `runCommand` and `defineReadModel`.
+
