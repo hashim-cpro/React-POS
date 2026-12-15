@@ -36,4 +36,42 @@ export default [
       ],
     },
   },
+  {
+    files: ['src/**/*.{js,jsx}'],
+    rules: {
+      'max-lines': ['error', { max: 200, skipBlankLines: true }],
+    },
+  },
+  {
+    files: ['src/ui/**/*.{js,jsx}', 'src/main.jsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/engine/*', '!**/engine/index'], message: 'Import the engine only through src/engine/index.js.' },
+            { group: ['appwrite'], message: 'Only the engine talks to Appwrite.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/engine/**/*.js', 'src/lib/**/*.js'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/ui/**', '**/ui'], message: 'The engine and lib never import UI code.' },
+            { group: ['react', 'react-dom', 'react-redux', 'react-router-dom'], message: 'The engine and lib are plain JavaScript without React.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/engine/**/*.jsx', 'src/lib/**/*.jsx'],
+    rules: { 'no-restricted-syntax': ['error', { selector: 'Program', message: 'No JSX in the engine or lib.' }] },
+  },
 ]
