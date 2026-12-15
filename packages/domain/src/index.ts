@@ -71,3 +71,5 @@ export { instalmentStatus, type DueState, type DueStatus, type InstalmentStatus 
 
 export { creditCheck, type CreditCheck } from "./credit.ts";
 export { DOCUMENT_NUMBER_DIGITS, DOCUMENT_PREFIXES, formatDocumentNumber, parseDocumentNumber, type DocumentNumber } from "./numbering.ts";
+export { postingContextFrom, type ContextRows } from "./posting/contextFrom.ts";
+export { DOCUMENT_CHILD_TABLES, isDocumentType, toPostableDocument, toStoredDocument, type StoredDocument, type StoredRow } from "./documentTables.ts";

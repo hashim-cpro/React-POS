@@ -1,7 +1,7 @@
-import { postDocument, validateDocument, type PostableDocument, type PostingResult } from "@orderup/domain";
+import { postDocument, toPostableDocument, validateDocument, type PostableDocument, type PostingResult } from "@orderup/domain";
 import type { DocumentStore, Row, Write } from "../shared/store.ts";
 import { loadOpenTargets, loadPostingContext } from "./context.ts";
-import { parseSubmission, toDocument, type Submission } from "./shape.ts";
+import { parseSubmission, type Submission } from "./shape.ts";
 
 export type Outcome = { accepted: true } | { accepted: false; problems: string[] };
 
@@ -63,7 +63,7 @@ export const handlePostDocument = async (body: unknown, store: DocumentStore, op
   const extras = await extrasFor(submission, store);
   if (typeof extras === "string") return rejected(extras);
 
-  const document: PostableDocument = toDocument(submission, extras);
+  const document: PostableDocument = toPostableDocument(submission, extras);
   const context = await loadPostingContext(store, options.staffId);
   const openTargets = await loadOpenTargets(store, submission.children["payment_allocations"] ?? []);
   const validation = validateDocument(document, { ...context, openTargets });

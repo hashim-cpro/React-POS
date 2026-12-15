@@ -1,17 +1,12 @@
-import type { OpenTarget, PostingContext } from "@orderup/domain";
+import { postingContextFrom, type OpenTarget, type PostingContext } from "@orderup/domain";
 import type { DocumentStore, Row } from "../shared/store.ts";
 
 const text = (value: Row[string] | undefined): string => (typeof value === "string" ? value : "");
 const amount = (value: Row[string] | undefined): number => (typeof value === "number" ? value : 0);
 
 export const loadPostingContext = async (store: DocumentStore, postedBy: string | undefined): Promise<PostingContext> => {
-  const [accounts, methods, categories] = await Promise.all([store.all("accounts"), store.all("payment_methods"), store.all("expense_categories")]);
-  return {
-    accounts: Object.fromEntries(accounts.filter((row) => row["systemKey"]).map((row) => [text(row["systemKey"]), text(row["id"])])),
-    paymentMethodAccounts: Object.fromEntries(methods.map((row) => [text(row["id"]), text(row["accountId"])])),
-    expenseCategoryAccounts: Object.fromEntries(categories.map((row) => [text(row["id"]), text(row["accountId"])])),
-    ...(postedBy ? { postedBy } : {}),
-  };
+  const [accounts, paymentMethods, expenseCategories] = await Promise.all([store.all("accounts"), store.all("payment_methods"), store.all("expense_categories")]);
+  return postingContextFrom({ accounts, paymentMethods, expenseCategories, ...(postedBy ? { postedBy } : {}) });
 };
 
 type TargetTable = OpenTarget["targetTable"];
