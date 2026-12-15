@@ -11,8 +11,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest",
-    "serve": "vite preview"
+    "test": "vitest run",
+    "serve": "vite preview",
+    "test:engine": "vitest run src/engine"
   },
   "dependencies": {
     "@heroicons/react": "^2.1.5",
