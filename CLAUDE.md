@@ -1,5 +1,9 @@
 # Project rules
 
+## Guard mistakes with checks, not rules
+- When something goes wrong, do not add a rule to this file. Add the check that would have caught it: a lint rule, a test, a type, a schema validation or a build check. A mistake fixed this way cannot come back silently.
+- Rules in this file are only for what no check can express.
+
 ## Code style
 - No comments in code. Names and structure must explain the code.
 - No new markdown files, except this one, the existing README and `ARCHITECTURE.md`.

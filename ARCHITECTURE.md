@@ -18,6 +18,7 @@ A point of sale and business ledger for retailers, wholesalers and spare-parts s
 - **Posted records are never edited.** A mistake is corrected with a reversing record.
 - **Balances and stock are derived** from ledger lines and stock movements. They are never stored as editable numbers.
 - **The sync engine knows nothing about the business.** It only reads the schema manifest.
+- **Complete backend, lean frontend.** The schema records everything a business could need. The apps only get screens for what owners use every day: selling, buying, khata and statements, paying and receiving, stock, and recovery. A module gets screens when a real client needs it, not before.
 
 ## 2. Glossary
 
@@ -190,7 +191,8 @@ Anything outside the scope (old history, reports across years) is queried from A
 | catalog | `items` (name, Urdu name, SKU, part number, brand, category, base unit, prices, tax rate, reorder level), `item_codes` (barcode, OEM and alternate numbers), `item_units` (unit, factor to base, price), `item_fitments` (make, model, years), `brands`, `categories`, `units`, `price_lists`, `price_list_items` |
 | stock | `locations`, `stock_movements`, `stock_counts`, `stock_count_lines`, `transfers`, `transfer_lines` |
 | sales | `sales`, `sale_lines`, `sale_returns`, `sale_return_lines`, `held_sales` |
-| purchasing | `purchases`, `purchase_lines`, `purchase_returns`, `purchase_return_lines` |
+| purchasing | `purchases` (with the supplier's own bill number and bill date), `purchase_lines`, `purchase_returns`, `purchase_return_lines` |
+| statements | `statement_checks` (party, period, the balance the party claims, our balance, difference, checked by, checked at), `statement_check_lines` (each document in the period: matched, missing on their side, missing on ours, amount differs, note) |
 | money | `accounts`, `payment_methods`, `payments`, `payment_allocations`, `expenses`, `expense_categories` |
 | ledger | `vouchers`, `voucher_lines` |
 | cheques | `cheques`, `cheque_events` |
@@ -260,49 +262,155 @@ Payments are applied with `payment_allocations`: to chosen invoices, oldest firs
 - Promises to pay, with date and amount, and whether each was kept.
 - Statements and reminders shared over WhatsApp.
 
-## 7. Repository layout
+### 6.6 Party statements and verification
 
-### Now
+Many suppliers are paid only every few months, often after six months of purchases. The owner must be able to see exactly what is owed and check it against the supplier's own invoices before paying.
 
-A single Vite React app in `src/`, with Redux slices per feature and a blob persistence layer (`store/persistence.js`, `services/userDocuments.js`) that the new design removes.
+- **Statement for any party and any period:** opening balance, then every bill, return, payment, cheque and adjustment in date order with a running balance, then the closing balance. Built from voucher lines, so it always matches the khata.
+- **Unpaid bills:** every bill still open, with its date, the supplier's bill number, amount, what has been paid against it, what remains and its age.
+- **Supplier bill numbers:** every purchase stores the supplier's own bill number and date, so each line on their statement can be found in ours.
+- **Verification:** a `statement_checks` row records the balance the supplier claims for a period. Each document in that period is marked matched, missing on their side, missing on ours, or amount differs. The difference is shown until it is resolved, and the check stays on record.
+- **Long terms:** a supplier's `termsDays` can be 180 or more. Nothing is flagged overdue before the agreed terms.
+- **Paying after verification:** a payment can be applied to exactly the verified bills, oldest first, or held on account.
+- **Printing and sharing:** the statement can be printed or shared as a PDF and on WhatsApp.
 
-### Target
+Customers get the same statement, so recovery visits can show a customer every bill and payment.
+
+## 7. Monorepo
+
+### 7.1 Why one repository
+
+The domain rules must be identical in the web, desktop and mobile apps and in the Appwrite Functions. Separate repositories would mean publishing and bumping packages for every rule change, and balances would drift. One repository with npm workspaces keeps them in step. Each package still has its own `package.json`, tests and public entry point, so `packages/sync` can be published to npm later without extraction work.
+
+### 7.2 Layout
 
 ```
-apps/web          the current app, moved from src/
-apps/desktop      Electron shell around apps/web
-apps/mobile       Expo app
-packages/domain   business rules, no React, no Appwrite
-packages/sync     the engine, no business knowledge
-backend/          schema, client variants, generator, Functions, seed, backup scripts
-ARCHITECTURE.md   this file
+package.json            workspaces and root scripts: lint, build, test across every workspace
+eslint.config.js        shared lint rules, including import boundaries
+CLAUDE.md, ARCHITECTURE.md, README.md, LICENSE
+apps/
+  web/                  the current app: src/, index.html, Vite, Tailwind and PostCSS config, vercel.json, sample.env
+  desktop/              Electron main and preload, loads the apps/web build
+  mobile/               Expo app
+packages/
+  domain/               money, posting rules, allocation, instalments, ageing, statements; tests
+  sync/                 engine, storage adapters, remote adapters, React hooks; tests
+backend/
+  schema/modules/       one file per module
+  schema/index.js       the default schema
+  clients/              client variants
+  generate.js           writes generated/
+  generated/            appwrite.config.json and manifest.json, committed so every schema change is reviewed as a diff
+  functions/            post-document, audit, numbering
+  seed/                 development data
+  server/               Docker Compose and environment example for local Appwrite, backup and restore scripts
 ```
 
-npm workspaces in this repository. One repository keeps the domain rules identical everywhere. Each package has its own `package.json` and tests, so splitting one out later is a release, not a rewrite. `CLAUDE.md`'s folder rules are updated when the move happens.
+### 7.3 Dependency direction
+
+- `packages/domain` depends on nothing in the repository.
+- `packages/sync` depends on nothing in the repository. It receives a manifest at runtime.
+- `backend/functions` depends on `packages/domain`.
+- The apps depend on `packages/domain`, `packages/sync` and `backend/generated/manifest.json`.
+- Nothing depends on an app. ESLint import restrictions enforce these rules.
+
+### 7.4 Tooling
+
+- npm workspaces, keeping the current npm and `package-lock.json`.
+- Vitest in every package. Root `npm test` runs all of them.
+- No build orchestrator (Turborepo, Nx) until builds are slow enough to need one.
+- Node `^20.19.0 || >=22.12.0`, as today.
+
+### 7.5 Setting it up (phase 0 in detail)
+
+1. **Workspaces.** Add the root `package.json` with workspaces. Move the app with `git mv` into `apps/web` (`src/`, `index.html`, `vite.config.js`, `tailwind.config.js`, `postcss.config.js`, `vercel.json`, `sample.env`) so history is kept. Point Vercel's root directory and Dependabot at `apps/web`. Check that `dev`, `lint` and `build` behave exactly as before.
+2. **Empty packages.** Create `packages/domain`, `packages/sync` and `backend`, each with a `package.json`, Vitest and one passing test.
+3. **Local Appwrite.** Put the Appwrite 2.x Compose setup (PostgreSQL, combined workers) and an environment example in `backend/server/`, with start, stop, backup and restore scripts. Keep secrets and the CLI API key out of git.
+4. **Rules.** Update `CLAUDE.md`'s folder structure for the monorepo. `apps/web/src/` keeps today's structure.
 
 ## 8. Phases
 
-Each phase ends with `npm run lint`, `npm run build` and its tests passing.
+Each phase ends with lint, build and every test passing. The first slice built from schema to screen is the **supplier khata** (§6.6), because a real owner asked for it, and it tests the whole design early: parties, items, purchases, payments, vouchers, statements and sync.
 
 | # | Phase | Done when |
 | --- | --- | --- |
-| 0 | Foundations | This file is agreed. Appwrite 2.x with PostgreSQL runs locally in Docker. The repository uses workspaces with the app in `apps/web`, unchanged in behaviour. |
-| 1 | Schema | Every module in §6.1 is in `backend/schema/`. The generator produces `appwrite.config.json` and `manifest.json`, the schema pushes to the local server, and seed data loads. |
-| 2 | Domain | `packages/domain` implements every posting rule, allocation, instalment schedules and ageing, with tests for each rule and invariant. |
-| 3 | Engine | `packages/sync` passes scenario tests against the fake server: two devices, offline writes, retries, rejection, reconnects, scope, migrations. Then the same suite passes against the local Appwrite. |
-| 4 | Functions | `post-document`, `audit` and `numbering` are deployed locally and covered by tests. |
-| 5 | Frontend migration | Each feature reads and writes through the engine: inventory, then parties, sales, purchases, expenses, views and preferences. The blob layer and its environment variables are deleted. |
-| 6 | Ledger screens | Khata, payments and allocation, recovery, cheques, instalments and day close, built from the existing components and list engine. |
+| 0 | Foundations | §7.5 is complete. The app runs from `apps/web` with no change in behaviour, and Appwrite 2.x with PostgreSQL runs locally. |
+| 1 | Schema | Every module in §6.1 is in `backend/schema/`, starting with core, parties, catalog, stock, purchasing, money, ledger and statements, then sales, cheques, instalments, recovery, cash, tax and workspace. The generator writes `generated/`, the schema pushes to the local server, and seed data loads. |
+| 2 | Domain | `packages/domain` implements every posting rule, allocation, instalment schedules, ageing and statements, with a test for each rule and invariant. Purchases, payments, allocation and statements come first. |
+| 3 | Engine | `packages/sync` passes scenario tests against the fake server: two devices, offline writes, retries, rejection, reconnects, scope and migrations. Then the same suite passes against the local Appwrite. |
+| 4 | Functions | `post-document`, `audit` and `numbering` run on the local server and are covered by tests. |
+| 5 | Supplier khata slice | Items, parties, purchases with supplier bill numbers, supplier payments, the supplier statement and verification all work through the engine in `apps/web`, offline and across two devices. Shown to the business owner for feedback. |
+| 6 | Rest of the frontend | Sales, returns, customer khata and recovery, stock, expenses, views and preferences move onto the engine. The blob layer and its environment variables are deleted. Only the screens in §1's lean-frontend rule are built. |
 | 7 | Deployment | A hub server is set up with a tunnel and nightly off-site backups, and a restore has been rehearsed. |
-| 8 | Desktop | The Electron app wraps `apps/web`, finds the hub on the LAN, and prints thermal receipts. |
+| 8 | Desktop | The Electron app wraps `apps/web`, finds the hub on the LAN and prints thermal receipts. |
 | 9 | Mobile | The Expo app uses `packages/sync` and `packages/domain` with SQLite. |
+| 10 | More modules on demand | Cheques, instalments, cash sessions, tax and multi-branch screens are added as clients need them. |
 
 ## 9. Open questions
 
-- **Instalment markup:** recognise it all as income at the sale, or as each instalment is paid.
-- **Local database on the web:** SQLite in WASM (same SQL everywhere) or IndexedDB. SQLite is the current lean.
-- **Existing data:** whether anything stored in the current blobs must be imported into the new tables.
-- **Credit limits offline:** whether a device may sell on credit past a party's limit while offline, and flag it later.
-- **Instance per business or shared server:** this design assumes one Appwrite per business. A shared server for many businesses would rule out client-specific tables.
-- **Tax:** which sales tax rules and FBR POS invoice reporting are needed in the first release.
-- **Language:** when Urdu labels and receipts arrive.
+- Whether any production data stored in the old blobs must be imported. The redesign assumes it is development data only.
+- When FBR POS invoice reporting is needed, and for which clients.
+- When Urdu labels and receipts arrive in the interface.
+
+## 10. Decision log
+
+What was agreed, so later work does not drift. Add a dated entry when something new is decided; never rewrite an old one, supersede it.
+
+### 2026-12-15
+
+**Where we started**
+- The current app saves each feature as one JSON string per user in Appwrite (`store/persistence.js`, `services/userDocuments.js`), rewritten whole two seconds after any change, cached in `sessionStorage`. It has no conflict handling, no realtime, no offline durability, no server-side queries and no tests. That design was chosen to stay on Appwrite Cloud's free plan.
+
+**Backend**
+- Self-host Appwrite. Appwrite Cloud's free plan is rejected: two projects, one database per project, projects pause after about a week without console activity and are deleted after 90 days paused, and Realtime traffic counts against 5 GB of bandwidth.
+- Appwrite 2.x with PostgreSQL and the combined worker topology. One instance and one database per business, sized for a small server (2 vCPU, 4 GB RAM, 2 GB swap). Develop locally in Docker first, move to a shop mini PC or VPS later.
+- Keep relying on Appwrite. No Next.js and no API layer of our own: Appwrite is the backend, Appwrite Functions hold the rules a device must not be trusted with.
+- **No blobs, anywhere.** Real tables, typed columns, rows. This was stated repeatedly and is final.
+- Backups are our job on self-hosted: nightly database dump plus volumes, copied off-site, restores rehearsed.
+
+**Offline and devices**
+- Every device keeps its own local database and works with no network. Appwrite is the hub everyone syncs with.
+- Shop devices reach the hub on the LAN; phones and the web app reach it from anywhere through a tunnel. A LAN server alone is not enough, because phones leave the shop and the shop's internet or server can go down.
+- Appwrite is not bundled inside Electron: it needs Docker, 16 containers and 4 GB of RAM.
+- Devices keep a working set, not the whole database. History outside it is queried from the server.
+- Targets: web app, Electron desktop app, React Native mobile app, all on the same data.
+
+**Sync engine**
+- Build our own engine, not RxDB: RxDB's Appwrite plugin is beta and browser-only, and its production SQLite storage for Electron and React Native is paid. With append-only money and stock, the remaining conflicts are simple enough to own.
+- The engine knows nothing about the business. It is driven by the schema manifest, uses pluggable storage and remote adapters, is tested against a fake server first, and can become an npm package later.
+- The earlier idea of a temporary adapter over the current blobs is dropped. The engine is built straight onto real tables.
+
+**Schema**
+- One extensive default schema, split into modules, covering what retailers, wholesalers and spare-parts shops need, in Pakistan and elsewhere.
+- Changes and client variants are code (modules and client files) that generate real columns and tables. Not runtime plug-and-play, because that would need blobs.
+- Changes are additive, versioned, and the accounting core is locked.
+- Fields users create in the app live in typed rows, not inside records.
+
+**Ledger**
+- One party table for customers and suppliers. Double-entry vouchers underneath, a simple khata on screen.
+- Integer paisa, append-only postings, reversals instead of edits, balances and stock derived from entries, device-generated ids and per-device number series.
+- Must cover credit sales, part payments, instalments, recovery, supplier credit with long terms, post-dated cheques and mobile wallets.
+- A business owner reported supplier khatas running about six months between payments. The system must give the full amount owed, list every bill from that supplier with the supplier's own bill numbers, and help verify the supplier's invoices and statement (§6.6). This is the first slice to build.
+
+**Frontend**
+- Keep the current React app, design system, components and list engine. Do not restart the frontend.
+- Backend first; the frontend is rewired onto the engine afterwards.
+- The frontend stays lean: only the screens owners use every day. Modules get screens when a client needs them.
+
+**Repository and process**
+- One monorepo with npm workspaces (`apps/*`, `packages/*`, `backend`), not separate repositories, so domain rules stay identical everywhere.
+- Open-source POS projects are not forked. Frappe Books is a reference for ledger modelling only; ERPNext-based ones depend on a different stack, and the rest are young.
+- `ARCHITECTURE.md` is the plan and is allowed by `CLAUDE.md`, which also carries the no-blobs rule.
+
+### 2026-12-15, execution start
+
+- Everything in the phases is built now, in one branch and one pull request. Subagents take independent pieces; the main session owns the structure, the contracts and the integration.
+- Mistakes are guarded with checks (lint rules, tests, types, schema validation), not new rules in `CLAUDE.md`.
+- **TypeScript** for `packages/*` and `backend/`, with strict type checks in CI. `apps/web` stays JavaScript for now.
+- **Local database:** SQLite everywhere. The web app uses the official SQLite WASM build with OPFS storage in a worker; tests use the same WASM build in memory; Electron and React Native get their own SQLite adapters.
+- **Instalment markup** is recognised as income at the sale: receivables for the full amount, sales for the cash price, markup income for the rest.
+- **Credit limits offline:** a device may sell past a party's limit while offline. The sale is flagged for the owner, not blocked.
+- **Statement verification** supports both styles: record the balance the supplier claims, and optionally mark each document.
+- **Tax:** one tax rate per line, tax columns on documents and lines. FBR reporting comes later.
+- **Urdu:** Urdu name columns exist from the start; interface translation comes later.
+- **No Docker on the development machine yet:** the local Appwrite setup is written and scripted, and the engine is proven against the fake server until Docker is installed.
