@@ -57,6 +57,18 @@ export const createWrites = (context: EngineContext) => {
 
     update: patchRecord,
 
+    async seed(name: string, list: readonly Row[]): Promise<number> {
+      const table = catalog.table(name);
+      const missing: Row[] = [];
+      for (const row of list) if (!(await rows.read(storage, table, String(row.id)))) missing.push(stamp(context, table, row));
+      if (!missing.length) return 0;
+      await storage.transaction(async (tx) => {
+        for (const row of missing) await rows.write(tx, table, row);
+      });
+      context.changed([table.name]);
+      return missing.length;
+    },
+
     async remove(name: string, id: string): Promise<void> {
       await patchRecord(name, id, { deletedAt: context.now() });
     },

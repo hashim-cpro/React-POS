@@ -27,6 +27,7 @@ export interface Engine {
   rows(table: string, options?: RowsOptions): Promise<Row[]>;
   get(table: string, id: string): Promise<Row | undefined>;
   insert(table: string, row: Row): Promise<Row>;
+  seed(table: string, rows: readonly Row[]): Promise<number>;
   update(table: string, id: string, patch: Row): Promise<Row>;
   remove(table: string, id: string): Promise<void>;
   restore(table: string, id: string): Promise<void>;

@@ -183,6 +183,7 @@ export const createEngine = (options: EngineOptions): Engine => {
     rows: withReady((table: string, rowOptions?: RowsOptions) => context.rows.select(storage, catalog.table(table), rowOptions)),
     get: withReady((table: string, id: string) => context.rows.read(storage, catalog.table(table), id)),
     insert: withReady(writes.insert),
+    seed: withReady(writes.seed),
     update: withReady(writes.update),
     remove: withReady(writes.remove),
     restore: withReady(writes.restore),

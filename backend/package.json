@@ -25,6 +25,7 @@
   },
   "exports": {
     "./manifest": "./generated/manifest.json",
-    "./schema": "./schema/index.ts"
+    "./schema": "./schema/index.ts",
+    "./seed/system": "./seed/foundation.ts"
   }
 }

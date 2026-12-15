@@ -1,4 +1,4 @@
-import { defaultChartOfAccounts, defaultPaymentMethods } from "@orderup/domain";
+import { defaultChartOfAccounts, defaultExpenseCategories, defaultPaymentMethods } from "@orderup/domain";
 import { seedTable, type SeedRow } from "./rows.ts";
 
 export const BRANCH_ID = "branch-main";
@@ -11,6 +11,8 @@ export const GST_TAX_ID = "tax-gst-18";
 
 export const accountId = (code: string): string => `account-${code}`;
 
+export const expenseCategoryId = (code: string): string => `expense-${code}`;
+
 const methodId = (name: string): string => `method-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
 const settings = seedTable("business_settings");
@@ -21,6 +23,7 @@ const units = seedTable("units");
 const taxRates = seedTable("tax_rates");
 const accounts = seedTable("accounts");
 const paymentMethods = seedTable("payment_methods");
+const expenseCategories = seedTable("expense_categories");
 
 const chartOfAccounts = defaultChartOfAccounts();
 
@@ -30,7 +33,41 @@ const accountForSystemKey = (systemKey: string): string => {
   return accountId(account.code);
 };
 
-export const foundationRows = (): SeedRow[] => [
+export const systemRows = (): SeedRow[] => [
+  branches(BRANCH_ID, { name: "Main shop", nameUrdu: "مین دکان" }),
+  locations(SHOP_LOCATION_ID, { name: "Shop floor", branchId: BRANCH_ID, kind: "shop" }),
+  units(PIECE_UNIT_ID, { name: "Piece", nameUrdu: "عدد", symbol: "pcs" }),
+  taxRates("tax-exempt", { name: "Exempt", basisPoints: 0, kind: "sales", inclusive: false }),
+  ...chartOfAccounts.map((account) =>
+    accounts(accountId(account.code), {
+      code: account.code,
+      name: account.name,
+      nameUrdu: account.nameUrdu,
+      kind: account.kind,
+      systemKey: account.systemKey,
+    }),
+  ),
+  ...defaultPaymentMethods().map((method, position) =>
+    paymentMethods(methodId(method.name), {
+      name: method.name,
+      kind: method.kind,
+      accountId: accountForSystemKey(method.systemKey),
+      position,
+    }),
+  ),
+  ...defaultExpenseCategories().map((category) =>
+    expenseCategories(expenseCategoryId(category.accountCode), { name: category.name, nameUrdu: category.nameUrdu, accountId: accountId(category.accountCode) }),
+  ),
+];
+
+const withoutSystemDuplicates = (rows: SeedRow[]): SeedRow[] => {
+  const system = new Set(systemRows().map((row) => `${row.table}:${row.id}`));
+  return rows.filter((row) => !system.has(`${row.table}:${row.id}`));
+};
+
+export const foundationRows = (): SeedRow[] => [...withoutSystemDuplicates(identityRows()), ...systemRows()];
+
+const identityRows = (): SeedRow[] => [
   settings("settings", {
     name: "Bismillah Auto Parts",
     nameUrdu: "بسم اللہ آٹو پارٹس",
