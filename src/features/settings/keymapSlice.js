@@ -1,6 +1,6 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
 import { kioskShortcuts } from "../../app/shortcuts";
-import { loadUserData } from "../../store/userData";
+import { userPrefsLoaded } from "../../store/remoteActions";
 
 export const KEYMAP_PRESETS = [
   { value: "browser", label: "Browser" },
@@ -35,7 +35,7 @@ const keymapSlice = createSlice({
     },
   },
   extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (_, { payload }) => {
+    builder.addCase(userPrefsLoaded, (_, { payload }) => {
       const saved = payload.preferences?.keymap;
       return { ...initialState, ...saved, focus: { ...DEFAULT_FOCUS, ...saved?.focus } };
     }),

@@ -1,10 +1,12 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import Button from "../components/Button";
 import Popover from "../components/Popover";
-import { selectIsSyncing, selectUser } from "../features/auth/authSlice";
+import { selectUser } from "../features/auth/authSlice";
+import { selectStoreLoading } from "../features/stores/storesSlice";
 import useOnline from "../hooks/useOnline";
 import cx from "../lib/cx";
-import { selectSyncStatus, syncRetryRequested } from "../store/syncSlice";
+import { retryNow } from "../store/outbox";
+import { selectSyncStatus } from "../store/syncSlice";
 import usePopover from "./usePopover";
 
 const STATES = {
@@ -26,9 +28,8 @@ const currentState = ({ user, online, syncing, status }) => {
 };
 
 export default function SyncStatus() {
-  const dispatch = useDispatch();
   const user = useSelector(selectUser);
-  const syncing = useSelector(selectIsSyncing);
+  const syncing = useSelector(selectStoreLoading);
   const status = useSelector(selectSyncStatus);
   const online = useOnline();
   const { open, toggle, containerRef } = usePopover();
@@ -57,7 +58,7 @@ export default function SyncStatus() {
             <p className="font-sans text-caption text-text-muted">{hint}</p>
           </div>
           {RETRYABLE.includes(state) && (
-            <Button size="sm" variant="secondary" onClick={() => dispatch(syncRetryRequested())} disabled={!online}>
+            <Button size="sm" variant="secondary" onClick={retryNow} disabled={!online}>
               Retry
             </Button>
           )}

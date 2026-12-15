@@ -6,15 +6,20 @@ import Alert from "../../components/Alert";
 import Button from "../../components/Button";
 import Overlay from "../../components/Overlay";
 import useAsync from "../../hooks/useAsync";
+import TextLink from "../../components/TextLink";
 import CredentialsForm from "./CredentialsForm";
+import DeviceRequestForm from "./DeviceRequestForm";
+import { forgetDevice, loadDevice } from "./deviceStorage";
+import StaffPinForm from "./StaffPinForm";
 import VerificationForm from "./VerificationForm";
 
-const TITLES = { signin: "Sign in", signup: "Create your account", verify: "Check your email" };
+const TITLES = { signin: "Sign in", signup: "Create your account", verify: "Check your email", staff: "Staff sign in" };
 
 const runTask = (task) => task();
 
 export default function AuthDialog({ onClose }) {
-  const [step, setStep] = useState("signin");
+  const [device, setDevice] = useState(loadDevice);
+  const [step, setStep] = useState(device ? "staff" : "signin");
   const [registration, setRegistration] = useState(null);
   const { run, loading, error, setError } = useAsync(runTask);
 
@@ -22,6 +27,17 @@ export default function AuthDialog({ onClose }) {
     setStep(mode);
     setError("");
   };
+
+  const resetDevice = () => {
+    forgetDevice();
+    setDevice(null);
+  };
+
+  const ownerLink = (
+    <TextLink className="self-start" onClick={() => changeMode("signin")}>
+      Owner or manager? Sign in with email
+    </TextLink>
+  );
 
   const handleRegistered = (pending) => {
     setRegistration(pending);
@@ -39,9 +55,14 @@ export default function AuthDialog({ onClose }) {
       <div className="flex w-full flex-col justify-center gap-5 overflow-y-auto px-6 py-10 md:px-12 lg:w-3/5">
         <h2 className="font-sans text-display text-text">{TITLES[step]}</h2>
         {error && <Alert>{error}</Alert>}
-        {step === "verify" ? (
-          <VerificationForm registration={registration} submitting={loading} run={run} onVerified={onClose} />
-        ) : (
+        {step === "verify" && <VerificationForm registration={registration} submitting={loading} run={run} onVerified={onClose} />}
+        {step === "staff" &&
+          (device ? (
+            <StaffPinForm device={device} submitting={loading} run={run} onSignedIn={onClose} onReset={resetDevice} footer={ownerLink} />
+          ) : (
+            <DeviceRequestForm submitting={loading} run={run} onRequested={setDevice} footer={ownerLink} />
+          ))}
+        {(step === "signin" || step === "signup") && (
           <CredentialsForm
             mode={step}
             submitting={loading}

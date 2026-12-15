@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { loadUserData } from "../../store/userData";
+import { userPrefsLoaded } from "../../store/remoteActions";
 
 const initialState = {
   profilePictureUrl: "",
@@ -16,7 +16,7 @@ const accountSlice = createSlice({
     },
   },
   extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (_, { payload }) => ({
+    builder.addCase(userPrefsLoaded, (_, { payload }) => ({
       profilePictureUrl: payload.account?.profilePictureUrl ?? "",
       profilePictureId: payload.account?.profilePictureId ?? "",
     })),
