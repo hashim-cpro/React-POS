@@ -1,0 +1,32 @@
+{
+  "name": "@orderup/backend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "generate": "node src/generate.ts --base main",
+    "generate:check": "node src/generate.ts --check --base main",
+    "push": "node --env-file-if-exists=server/.env src/push.ts",
+    "seed": "node --env-file-if-exists=server/.env src/seed.ts",
+    "server:start": "bash server/start.sh",
+    "server:stop": "bash server/stop.sh",
+    "server:backup": "bash server/backup.sh",
+    "server:restore": "bash server/restore.sh",
+    "functions:build": "node src/buildFunctions.ts"
+  },
+  "dependencies": {
+    "@orderup/domain": "*",
+    "@orderup/sync": "*",
+    "node-appwrite": "^33.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2"
+  },
+  "exports": {
+    "./manifest": "./generated/manifest.json",
+    "./schema": "./schema/index.ts",
+    "./seed/system": "./seed/foundation.ts"
+  }
+}

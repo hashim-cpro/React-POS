@@ -1,0 +1,66 @@
+import { column, index, table } from "@orderup/sync";
+import { documentHeader, documentIndexes, itemLine, recent, tender, tradeTotals } from "../shared.ts";
+
+export default [
+  table({
+    name: "purchases",
+    module: "purchasing",
+    policy: "document",
+    scope: recent(400),
+    columns: [
+      ...documentHeader(),
+      column.ref("partyId", "parties", { required: true }),
+      column.text("supplierBillNumber", { size: 60 }),
+      column.date("supplierBillDate"),
+      column.ref("locationId", "locations", { required: true }),
+      ...tradeTotals(),
+      column.money("freightAmount", { required: true, defaultValue: 0 }),
+      column.money("paidAmount", { required: true, defaultValue: 0 }),
+      column.integer("termsDays"),
+      column.date("dueDate"),
+    ],
+    indexes: [...documentIndexes(), index("by_party", ["partyId"]), index("by_supplier_bill", ["partyId", "supplierBillNumber"])],
+  }),
+  table({
+    name: "purchase_lines",
+    module: "purchasing",
+    policy: "document",
+    parent: { table: "purchases", column: "purchaseId" },
+    columns: [column.ref("purchaseId", "purchases", { required: true }), ...itemLine("unitCost")],
+    indexes: [index("by_purchase", ["purchaseId"]), index("by_item", ["itemId"])],
+  }),
+  table({
+    name: "purchase_tenders",
+    module: "purchasing",
+    policy: "document",
+    parent: { table: "purchases", column: "purchaseId" },
+    columns: tender("purchaseId", "purchases"),
+    indexes: [index("by_purchase", ["purchaseId"])],
+  }),
+  table({
+    name: "purchase_returns",
+    module: "purchasing",
+    policy: "document",
+    scope: recent(400),
+    columns: [
+      ...documentHeader(),
+      column.ref("purchaseId", "purchases"),
+      column.ref("partyId", "parties", { required: true }),
+      column.text("supplierNoteNumber", { size: 60 }),
+      column.ref("locationId", "locations", { required: true }),
+      ...tradeTotals(),
+      column.money("refundAmount", { required: true, defaultValue: 0 }),
+      column.ref("refundMethodId", "payment_methods"),
+      column.text("reason", { size: 255 }),
+    ],
+    indexes: [...documentIndexes(), index("by_party", ["partyId"])],
+  }),
+  table({
+    name: "purchase_return_lines",
+    module: "purchasing",
+    policy: "document",
+    parent: { table: "purchase_returns", column: "returnId" },
+    columns: [column.ref("returnId", "purchase_returns", { required: true }), column.ref("purchaseLineId", "purchase_lines"), ...itemLine("unitCost")],
+    indexes: [index("by_return", ["returnId"])],
+  }),
+];

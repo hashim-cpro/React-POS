@@ -111,14 +111,27 @@ Because we all love spending hours setting up projects, here's how to get this b
 
 Now you're ready to run `npm run dev` and watch your creation come to life! 🎉
 
+### Running the backend locally
+
+The new backend is a self-hosted Appwrite 2.x (PostgreSQL, combined workers) whose tables are generated from `backend/schema/`. It needs Docker Engine with the Compose plugin. Run these from the repository root:
+
+1. `npm run server:start -w @orderup/backend` creates `backend/server/.env` with fresh secrets on the first run and starts Appwrite at `http://localhost`.
+2. Open `http://localhost`, create the console account, then a project with the id `orderup` and an API key with the Databases and Teams scopes. Put the key in `APPWRITE_API_KEY` in `backend/server/.env`.
+3. `npm run push -w @orderup/backend` creates the database, tables, columns and indexes from `backend/generated/appwrite.config.json`. It is safe to run again and never deletes anything. Add `-- --dry-run` to see what it would do, or `-- --client <name>` for a client variant. `appwrite push tables` with the Appwrite CLI works from the same file.
+4. `npm run seed -w @orderup/backend` loads settings, a branch, a device, locations, units, tax rates, the chart of accounts, payment methods and development data. Add `-- --foundation-only` to skip the development data.
+
+After changing `backend/schema/` or `backend/clients/`, run `npm run generate -w @orderup/backend` and commit the files in `backend/generated/`. `npm run generate:check -w @orderup/backend` fails when they are out of date or when a change is not additive; in CI pass `-- --base origin/main` to compare against the main branch.
+
+Backups: `npm run server:backup -w @orderup/backend` writes the database dump, the file volumes and the server secrets into a timestamped folder under `backend/server/backups/` (or `ORDERUP_BACKUP_DIR`). Run it nightly from cron and copy the folder off-site, encrypted. Restore with `npm run server:restore -w @orderup/backend -- <folder> --confirm-overwrite`. `npm run server:stop -w @orderup/backend` stops Appwrite and keeps the data.
+
 ## 🎨 Design system & theming
 
 The UI follows the OrderUp design system (rail, text-first product tiles, keyboard-first selling, crisp 1px boxes). Its tokens live in code:
 
-- **Colours and shadows** come from theme presets in `src/ui/theme/presets/*.json` (Light, Dark, Studio, Graphite, Ink, Midnight, High contrast). Drop in a new JSON file (optionally with `"extends": "<theme id>"`) and it appears in Settings with no code changes.
-- **Use tokens in classes:** `bg-canvas`, `bg-surface`, `text-text`, `text-text-muted`, `border-border`, `bg-accent text-on-accent`, `bg-success-soft text-success-text`, `rounded-lg`, `shadow-card`, `h-control-md`, `text-title-2`, `text-figure-lg`. Outside class names (charts, inline styles) use `themeColor("chart-1")` from `src/ui/theme/tokens.js`.
-- **Appearance is per device:** theme, Match device, text size (overall and per area), density and motion are saved in localStorage and applied before first paint by a script that `src/ui/theme/themePlugin.js` injects into `index.html`.
-- **Keyboard:** every shortcut is declared once in `src/ui/app/shortcuts.js` and shown on its control with `KeyCombo`. `Ctrl/⌘ K` opens the command palette, `Alt 1–6` jumps between pages, `Ctrl/⌘ ↵` charges a sale or saves a purchase.
+- **Colours and shadows** come from theme presets in `apps/web/src/ui/theme/presets/*.json` (Light, Dark, Studio, Graphite, Ink, Midnight, High contrast). Drop in a new JSON file (optionally with `"extends": "<theme id>"`) and it appears in Settings with no code changes.
+- **Use tokens in classes:** `bg-canvas`, `bg-surface`, `text-text`, `text-text-muted`, `border-border`, `bg-accent text-on-accent`, `bg-success-soft text-success-text`, `rounded-lg`, `shadow-card`, `h-control-md`, `text-title-2`, `text-figure-lg`. Outside class names (charts, inline styles) use `themeColor("chart-1")` from `apps/web/src/ui/theme/tokens.js`.
+- **Appearance is per device:** theme, Match device, text size (overall and per area), density and motion are saved in localStorage and applied before first paint by a script that `apps/web/src/ui/theme/themePlugin.js` injects into `index.html`.
+- **Keyboard:** every shortcut is declared once in `apps/web/src/ui/app/shortcuts.js` and shown on its control with `KeyCombo`. `Ctrl/⌘ K` opens the command palette, `Alt 1–6` jumps between pages, `Ctrl/⌘ ↵` charges a sale or saves a purchase.
 
 ## 🎨 Figma File
 

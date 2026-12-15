@@ -1,0 +1,71 @@
+import { column, index, table } from "@orderup/sync";
+import { documentHeader, documentIndexes, itemLine, recent, tender, tradeTotals } from "../shared.ts";
+
+export default [
+  table({
+    name: "sales",
+    module: "sales",
+    policy: "document",
+    scope: recent(180),
+    columns: [
+      ...documentHeader(),
+      column.enum("kind", ["retail", "wholesale"], { required: true, defaultValue: "retail" }),
+      column.ref("partyId", "parties"),
+      column.ref("locationId", "locations", { required: true }),
+      column.ref("priceListId", "price_lists"),
+      column.ref("salespersonId", "staff"),
+      ...tradeTotals(),
+      column.money("paidAmount", { required: true, defaultValue: 0 }),
+      column.integer("termsDays"),
+      column.date("dueDate"),
+      column.boolean("overCreditLimit", { required: true, defaultValue: false }),
+    ],
+    indexes: [...documentIndexes(), index("by_party", ["partyId"])],
+  }),
+  table({
+    name: "sale_lines",
+    module: "sales",
+    policy: "document",
+    parent: { table: "sales", column: "saleId" },
+    columns: [column.ref("saleId", "sales", { required: true }), ...itemLine("unitPrice"), column.money("unitCost", { required: true, defaultValue: 0 })],
+    indexes: [index("by_sale", ["saleId"]), index("by_item", ["itemId"])],
+  }),
+  table({
+    name: "sale_tenders",
+    module: "sales",
+    policy: "document",
+    parent: { table: "sales", column: "saleId" },
+    columns: tender("saleId", "sales"),
+    indexes: [index("by_sale", ["saleId"])],
+  }),
+  table({
+    name: "sale_returns",
+    module: "sales",
+    policy: "document",
+    scope: recent(180),
+    columns: [
+      ...documentHeader(),
+      column.ref("saleId", "sales"),
+      column.ref("partyId", "parties"),
+      column.ref("locationId", "locations", { required: true }),
+      ...tradeTotals(),
+      column.money("refundAmount", { required: true, defaultValue: 0 }),
+      column.ref("refundMethodId", "payment_methods"),
+      column.text("reason", { size: 255 }),
+    ],
+    indexes: [...documentIndexes(), index("by_party", ["partyId"])],
+  }),
+  table({
+    name: "sale_return_lines",
+    module: "sales",
+    policy: "document",
+    parent: { table: "sale_returns", column: "returnId" },
+    columns: [
+      column.ref("returnId", "sale_returns", { required: true }),
+      column.ref("saleLineId", "sale_lines"),
+      ...itemLine("unitPrice"),
+      column.money("unitCost", { required: true, defaultValue: 0 }),
+    ],
+    indexes: [index("by_return", ["returnId"])],
+  }),
+];
