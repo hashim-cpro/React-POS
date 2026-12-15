@@ -1,0 +1,42 @@
+{
+  "name": "@orderup/desktop",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build:main": "esbuild src/main.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist/main.cjs && esbuild src/preload.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist/preload.cjs",
+    "start": "npm run build:main && npm run build -w @orderup/web && electron .",
+    "dev": "npm run build:main && ORDERUP_DEV_URL=http://localhost:5173 electron .",
+    "package": "npm run build:main && npm run build -w @orderup/web && electron-builder",
+    "typecheck": "tsc -p ."
+  },
+  "build": {
+    "appId": "app.orderup.desktop",
+    "productName": "OrderUp",
+    "files": [
+      "dist/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
+    "mac": {
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  }
+}
