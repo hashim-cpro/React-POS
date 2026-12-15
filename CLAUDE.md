@@ -11,9 +11,15 @@
 - No blobs: business data lives in real tables with typed columns, on the server and on the device. Never store records as JSON strings or in catch-all columns.
 - Keep code minimal and modular. Never repeat markup or logic: if something appears twice, make it a shared component, hook or helper.
 - Use one component per file, with a clear, descriptive name.
-- ESLint must pass (`npm run lint`) and the build must succeed (`npm run build`) before work is considered done.
+- `npm run check` (lint, type checks, tests, build) must pass before work is considered done.
 
-## Folder structure (`src/`)
+## Repository layout
+- npm workspaces. `ARCHITECTURE.md` §7 describes the layout and the dependency direction, which ESLint enforces.
+- `apps/web/`: the React app. `apps/desktop/`: the Electron shell. `apps/mobile/`: the Expo app.
+- `packages/domain/`: business rules in TypeScript, no React, no Appwrite. `packages/sync/`: the sync engine in TypeScript, no business knowledge.
+- `backend/`: the schema as code, the generator, Appwrite Functions, seed data and the local server setup.
+
+## Web app folder structure (`apps/web/src/`)
 - `app/`: the app root, navigation metadata (`navigation.js`), route pages (`routes.js`), the keyboard shortcut registry (`shortcuts.js`) and app constants (`config.js`).
 - `components/`: generic, reusable UI with no business logic (Button, Card, Dialog, Overlay, DataTable, TextField, SearchField, SegmentedControl, Badge, KeyCombo, Toast, …). Build new UI from these before writing raw elements.
 - `features/<feature>/`: everything one feature or page owns: its page, components, Redux slice and helpers. If several features use something, it belongs to the feature that owns the domain (for example product UI lives in `inventory/`).

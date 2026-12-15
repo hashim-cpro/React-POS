@@ -1,39 +1,56 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import react from 'eslint-plugin-react'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import js from "@eslint/js";
+import globals from "globals";
+import react from "eslint-plugin-react";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import tseslint from "typescript-eslint";
+import noComments from "./eslint-rules/noComments.js";
 
-export default [
-  { ignores: ['dist'] },
+const project = { rules: { "no-comments": noComments } };
+
+const forbid = (patterns) => ["error", { patterns: patterns.map((group) => ({ group: [group], message: `This layer must not depend on ${group}.` })) }];
+
+export default tseslint.config(
+  { ignores: ["**/dist", "**/node_modules", "**/generated", "apps/mobile/.expo", "**/build"] },
   {
-    files: ['**/*.{js,jsx}'],
+    plugins: { project },
+    rules: { "project/no-comments": "error" },
+  },
+  {
+    files: ["**/*.{js,jsx}"],
     languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
-      },
+      ecmaVersion: "latest",
+      globals: { ...globals.browser, ...globals.node },
+      parserOptions: { ecmaFeatures: { jsx: true }, sourceType: "module" },
     },
-    settings: { react: { version: '18.3' } },
-    plugins: {
-      react,
-      'react-hooks': reactHooks,
-      'react-refresh': reactRefresh,
-    },
+    settings: { react: { version: "18.3" } },
+    plugins: { react, "react-hooks": reactHooks, "react-refresh": reactRefresh },
     rules: {
       ...js.configs.recommended.rules,
       ...react.configs.recommended.rules,
-      ...react.configs['jsx-runtime'].rules,
+      ...react.configs["jsx-runtime"].rules,
       ...reactHooks.configs.recommended.rules,
-      'react/jsx-no-target-blank': 'off',
-      'react/prop-types': 'off',
-      'react-refresh/only-export-components': [
-        'warn',
-        { allowConstantExport: true },
-      ],
+      "react/jsx-no-target-blank": "off",
+      "react/prop-types": "off",
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },
   },
-]
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [...tseslint.configs.strict],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
+  {
+    files: ["packages/domain/**"],
+    rules: { "no-restricted-imports": forbid(["react", "react-*", "appwrite", "node-appwrite", "@orderup/*", "**/apps/**", "**/backend/**"]) },
+  },
+  {
+    files: ["packages/sync/src/**"],
+    ignores: ["packages/sync/src/react/**", "packages/sync/src/adapters/**"],
+    rules: { "no-restricted-imports": forbid(["react", "react-*", "appwrite", "node-appwrite", "@orderup/*", "**/apps/**", "**/backend/**"]) },
+  },
+  {
+    files: ["backend/**"],
+    rules: { "no-restricted-imports": forbid(["react", "react-*", "**/apps/**", "@orderup/web"]) },
+  },
+);

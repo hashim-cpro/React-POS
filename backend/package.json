@@ -1,0 +1,20 @@
+{
+  "name": "@orderup/backend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "generate": "node src/generate.ts",
+    "generate:check": "node src/generate.ts --check"
+  },
+  "dependencies": {
+    "@orderup/domain": "*",
+    "@orderup/sync": "*",
+    "node-appwrite": "^33.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2"
+  }
+}
