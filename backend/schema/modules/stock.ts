@@ -13,6 +13,8 @@ export const MOVEMENT_REASONS = [
   "opening",
 ] as const;
 
+export const ADJUSTMENT_REASONS = ["opening", "received", "correction", "damaged", "expired", "customer_return", "supplier_return", "loss", "found", "other"] as const;
+
 export default [
   table({
     name: "locations",
@@ -48,7 +50,7 @@ export default [
     module: "stock",
     policy: "document",
     scope: recent(90),
-    columns: [...documentHeader(), column.ref("locationId", "locations", { required: true }), column.enum("reason", ["opening", "damage", "loss", "found", "correction"], { required: true })],
+    columns: [...documentHeader(), column.ref("locationId", "locations", { required: true }), column.enum("reason", ADJUSTMENT_REASONS, { required: true })],
     indexes: documentIndexes(),
   }),
   table({

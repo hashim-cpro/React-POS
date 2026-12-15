@@ -17,6 +17,7 @@ export const DOCUMENT_TYPES = [
   "instalment_plans",
   "cash_counts",
   "cash_movements",
+  "reversals",
 ] as const;
 
 export const STAFF_ROLES = ["owner", "manager", "munshi", "cashier"] as const;

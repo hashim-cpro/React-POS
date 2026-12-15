@@ -20,6 +20,7 @@ export default [
       column.money("creditLimit"),
       column.integer("termsDays"),
       column.ref("priceListId", "price_lists"),
+      column.integer("discountBasisPoints", { label: "Default discount (basis points)" }),
       active(),
       column.text("note", { size: 1000 }),
     ],

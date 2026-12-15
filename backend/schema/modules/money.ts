@@ -77,6 +77,7 @@ export default [
       column.ref("partyId", "parties"),
       column.text("reference", { size: 80 }),
       column.date("dueDate"),
+      column.enum("repeats", ["none", "weekly", "monthly", "yearly"], { required: true, defaultValue: "none" }),
     ],
     indexes: [...documentIndexes(), index("by_category", ["categoryId"])],
   }),

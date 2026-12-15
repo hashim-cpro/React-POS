@@ -1,4 +1,5 @@
 import { column, index, table } from "@orderup/sync";
+import { documentHeader, documentIndexes, recent } from "../shared.ts";
 
 export const VOUCHER_KINDS = [
   "sale",
@@ -56,5 +57,18 @@ export default [
       column.integer("position", { required: true, defaultValue: 0 }),
     ],
     indexes: [index("by_voucher", ["voucherId"]), index("by_party_date", ["partyId", "date"]), index("by_account_date", ["accountId", "date"])],
+  }),
+  table({
+    name: "reversals",
+    module: "ledger",
+    policy: "document",
+    scope: recent(180),
+    columns: [
+      ...documentHeader(),
+      column.text("sourceTable", { required: true, size: 40 }),
+      column.text("sourceId", { required: true, size: 36 }),
+      column.text("reason", { size: 255 }),
+    ],
+    indexes: [...documentIndexes(), index("by_source", ["sourceTable", "sourceId"], true)],
   }),
 ];

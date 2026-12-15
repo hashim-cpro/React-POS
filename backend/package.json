@@ -6,7 +6,13 @@
   "scripts": {
     "typecheck": "tsc -p .",
     "generate": "node src/generate.ts",
-    "generate:check": "node src/generate.ts --check"
+    "generate:check": "node src/generate.ts --check",
+    "push": "node --env-file-if-exists=server/.env src/push.ts",
+    "seed": "node --env-file-if-exists=server/.env src/seed.ts",
+    "server:start": "bash server/start.sh",
+    "server:stop": "bash server/stop.sh",
+    "server:backup": "bash server/backup.sh",
+    "server:restore": "bash server/restore.sh"
   },
   "dependencies": {
     "@orderup/domain": "*",
@@ -16,5 +22,9 @@
   "devDependencies": {
     "@types/node": "^24.19.5",
     "esbuild": "^0.28.2"
+  },
+  "exports": {
+    "./manifest": "./generated/manifest.json",
+    "./schema": "./schema/index.ts"
   }
 }
