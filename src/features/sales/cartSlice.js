@@ -1,9 +1,9 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
 import { addDays } from "date-fns";
-import { selectProducts, stockAdjusted } from "../inventory/inventorySlice";
+import { selectProducts } from "../inventory/inventorySlice";
 import { priceLine, summarise, toCents } from "./lineMath";
-import { storeDataLoaded } from "../../store/remoteActions";
-import { partyBalanceChanged, recordedBill, restock, saleHeld, heldRemoved, selectParties } from "./salesSlice";
+import { storeSwitched } from "../../store/remoteActions";
+import { recordedBill, saleHeld, heldRemoved, selectParties } from "./salesSlice";
 
 const EMPTY_BILL = { items: [], selectedId: null, customerId: null, billDiscount: null, credit: null, priceList: "wholesale", termsDays: 0 };
 
@@ -67,7 +67,7 @@ const cartSlice = createSlice({
     billLoaded: (state, { payload }) => ({ ...state, ...EMPTY_BILL, ...payload }),
     cleared: emptied,
   },
-  extraReducers: (builder) => builder.addCase(storeDataLoaded, emptied),
+  extraReducers: (builder) => builder.addCase(storeSwitched, emptied),
 });
 
 const { itemAdded, itemRestored, itemRemoved, billLoaded, cleared } = cartSlice.actions;
@@ -113,7 +113,6 @@ export const availableStock = (state, id) => selectProducts(state).find((product
 export const addToCart = (product, quantity = 1) => (dispatch, getState) => {
   const enough = quantity <= availableStock(getState(), product.id);
   dispatch(itemAdded({ product, quantity }));
-  dispatch(stockAdjusted({ id: product.id, delta: -quantity }));
   return enough;
 };
 
@@ -122,7 +121,6 @@ export const changeQuantity = ({ id }, quantity) => (dispatch, getState) => {
   if (!item) return true;
   const enough = quantity - item.quantity <= availableStock(getState(), item.id);
   dispatch(lineChanged({ id: item.id, quantity }));
-  dispatch(stockAdjusted({ id: item.id, delta: item.quantity - quantity }));
   return enough;
 };
 
@@ -130,18 +128,13 @@ export const removeFromCart = (id) => (dispatch, getState) => {
   const item = findItem(getState().cart, id);
   if (!item) return null;
   dispatch(itemRemoved(id));
-  dispatch(stockAdjusted({ id, delta: item.quantity }));
   return item;
 };
 
-export const restoreLine = (item) => (dispatch) => {
-  dispatch(itemRestored(item));
-  dispatch(stockAdjusted({ id: item.id, delta: -item.quantity }));
-};
+export const restoreLine = (item) => itemRestored(item);
 
 export const clearCart = () => (dispatch, getState) => {
   const { items } = getState().cart;
-  restock(dispatch, items, 1);
   dispatch(cleared());
   return items;
 };
@@ -168,11 +161,9 @@ const billSnapshot = ({ items, selectedId, customerId, billDiscount, credit, pri
 export const holdCart = () => (dispatch, getState) => {
   const state = getState();
   if (!state.cart.items.length) return null;
-  const { payload } = dispatch(
-    saleHeld({ ...billSnapshot(state.cart), total: selectCartSummary(state).total, partyName: selectCustomer(state)?.name ?? null })
-  );
-  dispatch(cleared());
-  return payload;
+  const entry = dispatch(saleHeld({ ...billSnapshot(state.cart), total: selectCartSummary(state).total, partyName: selectCustomer(state)?.name ?? null }));
+  if (entry) dispatch(cleared());
+  return entry;
 };
 
 export const recallHeld = (entry) => (dispatch) => {
@@ -188,7 +179,7 @@ export const checkout = ({ payments, paid }) => (dispatch, getState) => {
   const { billType, credit, termsDays } = state.cart;
   const due = toCents(summary.total - paid);
   const balanceDelta = customer && due > 0 ? due : 0;
-  const sale = recordedBill(dispatch, getState, {
+  const sale = recordedBill(dispatch, {
     type: "sale",
     items: selectCartLines(state),
     subtotal: summary.subtotal,
@@ -204,8 +195,7 @@ export const checkout = ({ payments, paid }) => (dispatch, getState) => {
     previousBalance: customer?.balance ?? 0,
     billType,
   });
-  if (balanceDelta) dispatch(partyBalanceChanged({ id: customer.id, delta: balanceDelta }));
-  dispatch(cleared());
+  if (sale) dispatch(cleared());
   return sale;
 };
 

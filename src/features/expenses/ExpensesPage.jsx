@@ -69,15 +69,16 @@ export default function ExpensesPage() {
 
   const record = useCallback((due) => {
     const { category, description, paidFrom, repeats, amount } = due.dueFrom;
-    const { payload } = dispatch(expenseAdded({ category, description, paidFrom, repeats, amount, date: new Date().toISOString() }));
+    const added = dispatch(expenseAdded({ category, description, paidFrom, repeats, amount, date: new Date().toISOString() }));
+    if (!added) return;
     showToast({
       message: `Recorded ${due.category} · ${formatAmount(due.amount)}`,
-      actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(expenseRemoved(payload.id)) }],
+      actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(expenseRemoved(added.id)) }],
     });
   }, [dispatch, showToast]);
 
   const remove = (targets, clearSelection) => {
-    targets.forEach((expense) => dispatch(expenseRemoved(expense.id)));
+    targets.forEach((expense) => dispatch(expenseRemoved(expense.id, { bulk: targets.length > 1 })));
     clearSelection?.();
     showToast({
       message: targets.length === 1 ? `Deleted ${targets[0].category} · ${formatAmount(targets[0].amount)}` : `Deleted ${targets.length} expenses`,

@@ -32,6 +32,7 @@ export default function useCheckout({ print, pickCustomer, refocus }) {
   const complete = (payments, change = 0) => {
     const paid = toCents(sumBy(payments.filter((payment) => payment.method !== "credit"), (payment) => payment.amount));
     const sale = dispatch(checkout({ payments, paid }));
+    if (!sale) return;
     setPaying(false);
     setMethod("cash");
     print(sale);

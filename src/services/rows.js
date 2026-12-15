@@ -18,12 +18,6 @@ export const listStoreRows = async (tableId, storeId) => {
 
 export const getRow = (tableId, rowId) => tablesDB.getRow(at(tableId, rowId));
 
-export const createRow = (tableId, rowId, data, permissions) => tablesDB.createRow({ ...at(tableId, rowId), data, permissions });
-
-export const updateRow = (tableId, rowId, data) => tablesDB.updateRow({ ...at(tableId, rowId), data });
-
-export const deleteRow = (tableId, rowId) => tablesDB.deleteRow(at(tableId, rowId));
-
 export const subscribeToTables = (tableIds, onChange) => {
   const channels = tableIds.map((tableId) => Channel.tablesdb(appwriteConfig.databaseId).table(tableId).row());
   const subscription = realtime.subscribe(channels, (event) => {

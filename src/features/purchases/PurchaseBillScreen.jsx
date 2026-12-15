@@ -84,6 +84,7 @@ export default function PurchaseBillScreen() {
     }
     const saved = draft;
     const bill = dispatch(saveBill({ ...draft, supplier: draft.supplier.trim() }));
+    if (!bill) return;
     replace(emptyDraft(bill.supplier));
     focusProduct();
     showToast({

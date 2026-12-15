@@ -2,14 +2,13 @@ import { createSelector } from "@reduxjs/toolkit";
 import createRecordsSlice from "../../store/createRecordsSlice";
 import { sumBy, unique } from "../../lib/math";
 import sortRecords from "../../lib/sort";
-import { selectProducts, stockAdjusted } from "../inventory/inventorySlice";
+import { createRecord, removeRecord } from "../../store/recordActions";
+import { selectProducts } from "../inventory/inventorySlice";
 import { loadDraft } from "./draftStorage";
 import { billBalance, billTotal, emptyDraft, normalizeLines } from "./purchaseBill";
 
 const purchasesSlice = createRecordsSlice({
   name: "purchases",
-  field: "bills",
-  idPrefix: "bill",
   initialState: { draft: loadDraft() },
   reducers: {
     draftChanged: (state, { payload }) => {
@@ -21,17 +20,13 @@ const purchasesSlice = createRecordsSlice({
   },
 });
 
-const { added: billAdded, removed: billRemoved } = purchasesSlice.actions;
 export const { draftChanged, draftReplaced } = purchasesSlice.actions;
 
-const receiveLine = (line) => (dispatch, getState) => {
-  const product = selectProducts(getState()).find((entry) => entry.id === line.productId);
-  if (product) dispatch(stockAdjusted({ id: product.id, delta: line.quantity }));
-  return { ...line, productId: product?.id ?? null };
-};
+const knownProduct = (products, line) => (products.some((product) => product.id === line.productId) ? line.productId : null);
 
-export const saveBill = ({ updatedAt, ...draft }) => (dispatch) => {
-  const lines = normalizeLines(draft.lines).map((line) => dispatch(receiveLine(line)));
+export const saveBill = ({ updatedAt, ...draft }) => (dispatch, getState) => {
+  const products = selectProducts(getState());
+  const lines = normalizeLines(draft.lines).map((line) => ({ ...line, productId: knownProduct(products, line) }));
   const bill = {
     ...draft,
     lines,
@@ -40,13 +35,10 @@ export const saveBill = ({ updatedAt, ...draft }) => (dispatch) => {
     paid: Number(draft.paid) || 0,
     draftedAt: updatedAt,
   };
-  return dispatch(billAdded({ ...bill, total: billTotal(bill) })).payload;
+  return dispatch(createRecord("purchases", { ...bill, total: billTotal(bill) }));
 };
 
-export const undoBill = (bill) => (dispatch) => {
-  dispatch(billRemoved(bill.id));
-  bill.lines.filter((line) => line.productId).forEach((line) => dispatch(stockAdjusted({ id: line.productId, delta: -line.quantity })));
-};
+export const undoBill = (bill) => removeRecord("purchases", bill.id);
 
 export const selectDraft = (state) => state.purchases.draft;
 

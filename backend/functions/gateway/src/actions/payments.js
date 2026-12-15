@@ -18,19 +18,24 @@ const savePayments = async (server, actorId, sale, payments, due, balanceChange,
   return { saleId: sale.$id, due };
 };
 
-export const recordPayment = async (context, { storeId, saleId, amount, method = "cash" }) => {
+const alreadyDone = (sale) => ({ saleId: sale.$id, due: sale.due ?? 0, repeated: true });
+
+export const recordPayment = async (context, { storeId, saleId, amount, method = "cash", requestId }) => {
   await requireCapability(context, storeId, "sales_create");
   const sale = await storeSale(context.server, storeId, saleId);
   const value = roundMoney(Number(amount));
   if (!(value > 0)) fail("invalid_amount");
-  const payments = [...parseList(sale.payments), { method, amount: value, date: new Date().toISOString() }];
+  const recorded = parseList(sale.payments);
+  if (requestId && recorded.some((payment) => payment.requestId === requestId)) return alreadyDone(sale);
+  const payments = [...recorded, { method, amount: value, date: new Date().toISOString(), ...(requestId ? { requestId } : {}) }];
   return savePayments(context.server, context.actorId, sale, payments, roundMoney(Math.max(0, (sale.due ?? 0) - value)), -value, "recordPayment");
 };
 
-export const reversePayment = async (context, { storeId, saleId }) => {
+export const reversePayment = async (context, { storeId, saleId, expectedPayments }) => {
   await requireCapability(context, storeId, "sales_void");
   const sale = await storeSale(context.server, storeId, saleId);
   const payments = parseList(sale.payments);
+  if (expectedPayments != null && payments.length !== expectedPayments) return alreadyDone(sale);
   const last = payments.pop() ?? fail("no_payment_to_reverse");
   return savePayments(context.server, context.actorId, sale, payments, roundMoney((sale.due ?? 0) + last.amount), last.amount, "reversePayment");
 };
