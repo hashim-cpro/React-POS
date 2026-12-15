@@ -2,7 +2,9 @@
 
 ## Code style
 - No comments in code. Names and structure must explain the code.
-- No new markdown files, except this one and the existing README.
+- No new markdown files, except this one, the existing README and `ARCHITECTURE.md`.
+- `ARCHITECTURE.md` is the system design and plan. Follow it, and update it in the same branch whenever a decision changes.
+- No blobs: business data lives in real tables with typed columns, on the server and on the device. Never store records as JSON strings or in catch-all columns.
 - Keep code minimal and modular. Never repeat markup or logic: if something appears twice, make it a shared component, hook or helper.
 - Use one component per file, with a clear, descriptive name.
 - ESLint must pass (`npm run lint`) and the build must succeed (`npm run build`) before work is considered done.
