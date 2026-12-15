@@ -1,1 +1,15 @@
 export * from "./manifest/index.ts";
+export { createEngine } from "./engine/createEngine.ts";
+export type { Engine, EngineOptions } from "./engine/types.ts";
+export type { Device } from "./engine/context.ts";
+export { REJECTIONS_TABLE } from "./engine/context.ts";
+export type { RowsOptions, Where } from "./engine/rowStore.ts";
+export type { DocumentInput } from "./engine/writes.ts";
+export type { Rejection } from "./engine/rejections.ts";
+export type { SyncStatus } from "./engine/status.ts";
+export type { RetryOptions } from "./engine/backoff.ts";
+export { createId } from "./engine/createId.ts";
+export type { ChildrenRequest, DocumentPost, DocumentResult, PullFilter, PullPage, PullRequest, Remote } from "./remote/types.ts";
+export { RemoteRejection } from "./remote/RemoteRejection.ts";
+export type { SqlDriver, SqlExecutor, SqlRow, SqlStorage, SqlValue } from "./storage/types.ts";
+export { createSqlStorage } from "./storage/createSqlStorage.ts";

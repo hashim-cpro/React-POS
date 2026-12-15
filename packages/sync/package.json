@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts",
+    "./adapters/*": "./src/adapters/*.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
