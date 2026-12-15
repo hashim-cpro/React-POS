@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p .",
-    "generate": "node src/generate.ts",
-    "generate:check": "node src/generate.ts --check",
+    "generate": "node src/generate.ts --base main",
+    "generate:check": "node src/generate.ts --check --base main",
     "push": "node --env-file-if-exists=server/.env src/push.ts",
     "seed": "node --env-file-if-exists=server/.env src/seed.ts",
     "server:start": "bash server/start.sh",

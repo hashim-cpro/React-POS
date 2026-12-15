@@ -1,6 +1,6 @@
 import { Query } from "node-appwrite";
 import { type FunctionContext, databaseId, isConflict, tablesFor, userIdOf } from "../shared/runtime.ts";
-import { nextDevicePrefix, parseDeviceRequest, seriesFor } from "./registration.ts";
+import { nextDevicePrefix, parseDeviceRequest } from "./registration.ts";
 
 const MAX_ATTEMPTS = 5;
 
@@ -23,11 +23,6 @@ export default async ({ req, res, error }: FunctionContext) => {
           rowId: request.deviceId,
           data: { name: request.name, branchId: request.branchId, numberPrefix, createdAt: now, updatedAt: now, createdBy: userIdOf(req) ?? null },
         });
-        await Promise.all(
-          seriesFor(request.deviceId, numberPrefix).map(({ id, ...series }) =>
-            tables.createRow({ databaseId: database, tableId: "number_series", rowId: id, data: { ...series, createdAt: now, updatedAt: now } }),
-          ),
-        );
         return res.json({ device });
       } catch (problem) {
         if (!isConflict(problem)) throw problem;

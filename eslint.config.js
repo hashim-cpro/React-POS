@@ -39,6 +39,9 @@ export default tseslint.config(
     files: ["**/*.{ts,tsx}"],
     extends: [...tseslint.configs.strict],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
+    },
   },
   {
     files: ["packages/domain/**"],
@@ -48,6 +51,10 @@ export default tseslint.config(
     files: ["packages/sync/src/**"],
     ignores: ["packages/sync/src/react/**", "packages/sync/src/adapters/**"],
     rules: { "no-restricted-imports": forbid(["react", "react-*", "appwrite", "node-appwrite", "@orderup/*", "**/apps/**", "**/backend/**"]) },
+  },
+  {
+    files: ["packages/books/src/**"],
+    rules: { "no-restricted-imports": forbid(["react", "react-*", "appwrite", "node-appwrite", "@orderup/web", "@orderup/backend", "**/apps/**", "**/backend/**"]) },
   },
   {
     files: ["backend/**"],

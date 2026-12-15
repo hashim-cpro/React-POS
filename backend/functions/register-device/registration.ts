@@ -4,33 +4,6 @@ export interface DeviceRequest {
   branchId: string | null;
 }
 
-export interface SeriesRow {
-  id: string;
-  seriesDeviceId: string;
-  documentType: string;
-  prefix: string;
-  nextNumber: number;
-}
-
-export const DOCUMENT_PREFIXES: Readonly<Record<string, string>> = {
-  sales: "S",
-  sale_returns: "SR",
-  purchases: "P",
-  purchase_returns: "PR",
-  payments: "PAY",
-  expenses: "E",
-  journal_entries: "J",
-  opening_balances: "OB",
-  stock_adjustments: "ADJ",
-  stock_counts: "CNT",
-  transfers: "TR",
-  cheque_events: "CHQ",
-  instalment_plans: "IP",
-  cash_counts: "CC",
-  cash_movements: "CM",
-  reversals: "REV",
-};
-
 const DEVICE_ID = /^[a-zA-Z0-9]{1,26}$/;
 
 export const parseDeviceRequest = (body: unknown): DeviceRequest | null => {
@@ -49,12 +22,3 @@ export const nextDevicePrefix = (taken: readonly string[]): string => {
   while (numbers.has(candidate)) candidate += 1;
   return `T${candidate}`;
 };
-
-export const seriesFor = (deviceId: string, devicePrefix: string): SeriesRow[] =>
-  Object.entries(DOCUMENT_PREFIXES).map(([documentType, prefix], position) => ({
-    id: `${deviceId}_n${position}`,
-    seriesDeviceId: deviceId,
-    documentType,
-    prefix: `${prefix}-${devicePrefix}`,
-    nextNumber: 1,
-  }));

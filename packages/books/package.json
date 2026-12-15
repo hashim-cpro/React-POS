@@ -1,0 +1,19 @@
+{
+  "name": "@orderup/books",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@orderup/domain": "*",
+    "@orderup/sync": "*"
+  },
+  "devDependencies": {
+    "@orderup/backend": "*"
+  }
+}
