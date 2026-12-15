@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "OrderUp Khata",
+    "slug": "orderup-khata",
+    "scheme": "orderup",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f6f8fc",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.orderup.khata"
+    },
+    "android": {
+      "package": "app.orderup.khata",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": ["expo-sqlite", "expo-secure-store"]
+  }
+}
