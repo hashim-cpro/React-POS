@@ -5,6 +5,7 @@ import Menu from "../../components/Menu";
 import MenuItem from "../../components/MenuItem";
 import MenuNameField from "../../components/MenuNameField";
 import MenuSeparator from "../../components/MenuSeparator";
+import { changeNavigation } from "../../data/workspace/navigationCommands";
 import useToast from "../../hooks/useToast";
 import { navigationPinAdded } from "../settings/navigationSlice";
 
@@ -40,7 +41,7 @@ export default function ViewTabMenu({ view, actions, onClose }) {
       <MenuItem
         icon={MapPinIcon}
         onClick={run(() => {
-          dispatch(navigationPinAdded({ kind: "view", id: view.id }));
+          dispatch(changeNavigation(navigationPinAdded({ kind: "view", id: view.id })));
           showToast({ message: `Pinned “${view.name}” to the navigation` });
         })}
       >

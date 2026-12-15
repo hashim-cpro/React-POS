@@ -1,5 +1,6 @@
 import { useDispatch, useStore } from "react-redux";
 import { shortcuts } from "../../app/shortcuts";
+import { changeNavigation } from "../../data/workspace/navigationCommands";
 import useToast from "../../hooks/useToast";
 import {
   navigationItemMoved,
@@ -19,8 +20,8 @@ export default function useNavigationChanges() {
 
   const change = (action, message) => {
     const previous = selectNavigationState(store.getState());
-    dispatch(action);
-    showToast({ message, actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(navigationRestored(previous)) }] });
+    dispatch(changeNavigation(action));
+    showToast({ message, actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(changeNavigation(navigationRestored(previous))) }] });
   };
 
   return {

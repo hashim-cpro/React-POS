@@ -33,6 +33,8 @@ export const validateImage = async (file) => {
   }
 };
 
+export const profilePictureUrl = (id) => String(storage.getFilePreview(appwriteConfig.profilePicturesBucketId, id, PREVIEW_DIMENSION, PREVIEW_DIMENSION));
+
 export const uploadProfilePicture = async (file, previousId) => {
   const bucketId = appwriteConfig.profilePicturesBucketId;
   const compressed = await imageCompression(file, {
@@ -44,5 +46,5 @@ export const uploadProfilePicture = async (file, previousId) => {
   const id = ID.unique();
   await storage.createFile(bucketId, id, new File([compressed], file.name, { type: compressed.type }));
   if (previousId) await storage.deleteFile(bucketId, previousId).catch(() => undefined);
-  return { id, url: String(storage.getFilePreview(bucketId, id, PREVIEW_DIMENSION, PREVIEW_DIMENSION)) };
+  return { id, url: profilePictureUrl(id) };
 };

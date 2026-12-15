@@ -6,7 +6,8 @@ import useForm from "../../hooks/useForm";
 import searchRecords from "../../lib/search";
 import NewPartyForm from "./NewPartyForm";
 import PartyRow from "./PartyRow";
-import { partyAdded, selectParties } from "./salesSlice";
+import { partyAdded } from "../../data/sales/commands";
+import { selectParties } from "./salesSlice";
 
 const toParty = (values, wholesale) => ({
   name: values.name.trim(),
@@ -49,8 +50,7 @@ export default function CustomerPicker({ wholesale, onPick, onClose }) {
 
   const save = () => {
     if (!form.values.name.trim()) return;
-    const { payload } = dispatch(partyAdded(toParty(form.values, wholesale)));
-    onPick(payload);
+    onPick(dispatch(partyAdded(toParty(form.values, wholesale))));
   };
 
   const handleKeyDown = (event) => {

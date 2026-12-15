@@ -16,7 +16,7 @@ import BillDateField from "./BillDateField";
 import { billTotal, emptyDraft, hasContent, lineFromProduct, restockQuantity } from "./purchaseBill";
 import PurchaseGrid from "./PurchaseGrid";
 import PurchaseTotals from "./PurchaseTotals";
-import { saveBill, undoBill } from "./purchasesSlice";
+import { saveBill, undoBill } from "../../data/purchases/commands";
 import SupplierField from "./SupplierField";
 import useLineEntry from "./useLineEntry";
 import usePurchaseDraft from "./usePurchaseDraft";

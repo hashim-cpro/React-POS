@@ -17,4 +17,5 @@ export const defaultPaymentMethods = (): DefaultPaymentMethod[] => [
   { name: "Easypaisa", kind: "wallet", systemKey: "easypaisa" },
   { name: "Cheque", kind: "cheque", systemKey: "cheques_in_hand" },
   { name: "Card", kind: "card", systemKey: "bank" },
+  { name: "Return credit", kind: "cash", systemKey: "cash" },
 ];

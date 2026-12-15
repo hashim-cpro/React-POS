@@ -5,7 +5,7 @@ import Alert from "../../components/Alert";
 import Button from "../../components/Button";
 import Dialog from "../../components/Dialog";
 import { selectCustomFields } from "../views/fieldsSlice";
-import { productAdded } from "./inventorySlice";
+import { productAdded } from "../../data/inventory/commands";
 import { downloadProductTemplate, parseProductFile } from "./productSpreadsheet";
 
 export default function ImportProductsDialog({ onClose }) {

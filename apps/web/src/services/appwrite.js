@@ -1,32 +1,35 @@
-import { Account, Client, Databases, Storage } from "appwrite";
+import { Account, Client, Functions, Storage } from "appwrite";
 
 const env = import.meta.env;
 
 export const appwriteConfig = {
   endpoint: env.VITE_APPWRITE_ENDPOINT,
   projectId: env.VITE_APPWRITE_PROJECT_ID,
-  databaseId: env.VITE_APPWRITE_DATABASE_ID,
+  databaseId: env.VITE_APPWRITE_DATABASE_ID || "orderup",
+  postDocumentFunctionId: env.VITE_POST_DOCUMENT_FUNCTION_ID || "post-document",
+  registerDeviceFunctionId: env.VITE_REGISTER_DEVICE_FUNCTION_ID || "register-device",
   profilePicturesBucketId: env.VITE_PROFILE_PICTURES_BUCKET_ID,
-  collections: {
-    inventory: env.VITE_INVENTORY_COLLECTION,
-    sales: env.VITE_SALES_COLLECTION,
-    purchases: env.VITE_PURCHASES_COLLECTION,
-    expenses: env.VITE_EXPENSES_COLLECTION,
-    account: env.VITE_USERS_COLLECTION,
-    views: env.VITE_VIEWS_COLLECTION,
-    fields: env.VITE_FIELDS_COLLECTION,
-    preferences: env.VITE_PREFERENCES_COLLECTION,
-  },
 };
 
-if (!appwriteConfig.endpoint || !appwriteConfig.projectId) {
-  console.error("Appwrite is not configured: set VITE_APPWRITE_ENDPOINT and VITE_APPWRITE_PROJECT_ID.");
-}
+export const client = new Client();
 
-const client = new Client();
-if (appwriteConfig.endpoint) client.setEndpoint(appwriteConfig.endpoint);
-if (appwriteConfig.projectId) client.setProject(appwriteConfig.projectId);
+export const connectTo = ({ endpoint, projectId }) => {
+  if (endpoint) client.setEndpoint(endpoint);
+  if (projectId) client.setProject(projectId);
+};
+
+connectTo(appwriteConfig);
+
+export const desktopBridge = () => globalThis.orderupDesktop ?? null;
+
+export const connectToHub = async () => {
+  const bridge = desktopBridge();
+  if (!bridge) return appwriteConfig.endpoint ? "remote" : "none";
+  const hub = await bridge.hub();
+  if (hub.via !== "none") connectTo(hub);
+  return hub.via;
+};
 
 export const account = new Account(client);
-export const databases = new Databases(client);
 export const storage = new Storage(client);
+export const functions = new Functions(client);

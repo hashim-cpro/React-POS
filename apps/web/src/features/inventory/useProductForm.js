@@ -4,7 +4,8 @@ import useForm from "../../hooks/useForm";
 import useToast from "../../hooks/useToast";
 import { unique } from "../../lib/math";
 import { priceErrors, suggestedPrices } from "../../lib/pricing";
-import { productAdded, productUpdated, selectProducts } from "./inventorySlice";
+import { productAdded, productUpdated } from "../../data/inventory/commands";
+import { selectProducts } from "./inventorySlice";
 import generateSku from "./sku";
 
 const EMPTY_PRODUCT = {

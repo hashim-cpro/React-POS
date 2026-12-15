@@ -1,10 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { loadUserData } from "../../store/userData";
+import { sessionStarted } from "../../data/session";
+import { selectSyncLoading } from "../../store/syncSlice";
 import { fetchCurrentUser, signInWithPassword, verifyEmailCode } from "./authApi";
 
 const startSession = (authenticate) => async (input, { dispatch }) => {
   const user = await authenticate(input);
-  if (user) dispatch(loadUserData(user.id));
+  if (user) dispatch(sessionStarted(user));
   return user;
 };
 
@@ -18,7 +19,7 @@ const setUser = (state, { payload }) => {
 
 const authSlice = createSlice({
   name: "auth",
-  initialState: { user: null, syncing: false, dataLoaded: false },
+  initialState: { user: null },
   reducers: {},
   extraReducers: (builder) =>
     builder
@@ -26,23 +27,10 @@ const authSlice = createSlice({
         if (action.payload) setUser(state, action);
       })
       .addCase(signIn.fulfilled, setUser)
-      .addCase(verifySignUp.fulfilled, (state, action) => {
-        setUser(state, action);
-        state.dataLoaded = true;
-      })
-      .addCase(loadUserData.pending, (state) => {
-        state.syncing = true;
-      })
-      .addCase(loadUserData.fulfilled, (state) => {
-        state.syncing = false;
-        state.dataLoaded = true;
-      })
-      .addCase(loadUserData.rejected, (state) => {
-        state.syncing = false;
-      }),
+      .addCase(verifySignUp.fulfilled, setUser),
 });
 
 export const selectUser = (state) => state.auth.user;
-export const selectIsSyncing = (state) => state.auth.syncing;
+export const selectIsSyncing = selectSyncLoading;
 
 export default authSlice.reducer;

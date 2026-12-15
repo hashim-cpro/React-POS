@@ -7,7 +7,8 @@ import SegmentedControl from "../../components/SegmentedControl";
 import Select from "../../components/Select";
 import TextField from "../../components/TextField";
 import useToast from "../../hooks/useToast";
-import { stockMoved, stockMoveUndone } from "./inventorySlice";
+import { stockMoved, stockMoveUndone } from "../../data/inventory/commands";
+import { toPaisa } from "../../data/money";
 import { ADJUST_MODES, STOCK_REASONS, stockDelta } from "./stockReasons";
 
 export default function AdjustStockDialog({ products, onClose }) {
@@ -24,7 +25,7 @@ export default function AdjustStockDialog({ products, onClose }) {
     const moves = products
       .map((product) => ({ product, delta: stockDelta(mode, amount, product.quantity) }))
       .filter(({ delta }) => delta !== 0)
-      .map(({ product, delta }) => dispatch(stockMoved({ productId: product.id, name: product.name, delta, reason, before: product.quantity })).payload);
+      .map(({ product, delta }) => dispatch(stockMoved({ productId: product.id, delta, reason, unitCost: toPaisa(product.purchaseRate) })));
     onClose();
     if (!moves.length) return;
     showToast({

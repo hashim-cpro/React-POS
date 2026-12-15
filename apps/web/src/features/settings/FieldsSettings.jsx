@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { shortcuts } from "../../app/shortcuts";
 import { findPage } from "../../app/navigation";
 import Button from "../../components/Button";
+import { changeFields } from "../../data/workspace/fieldCommands";
 import useNow from "../../hooks/useNow";
 import useToast from "../../hooks/useToast";
 import { formatDay } from "../../lib/format";
@@ -19,8 +20,8 @@ export default function FieldsSettings() {
   const deleted = useSelector(selectDeletedFields).filter((field) => differenceInCalendarDays(now, new Date(field.deletedAt)) < KEEP_DAYS);
 
   const restore = (field) => {
-    dispatch(fieldRestored(field.id));
-    showToast({ message: `Restored ${field.name}`, actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(fieldDeleted(field.id)) }] });
+    dispatch(changeFields(fieldRestored(field.id)));
+    showToast({ message: `Restored ${field.name}`, actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(changeFields(fieldDeleted(field.id))) }] });
   };
 
   return (

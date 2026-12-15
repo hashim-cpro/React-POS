@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import Select from "../../components/Select";
+import { changeKeymap } from "../../data/workspace/keymapCommands";
 import CheckboxField from "./CheckboxField";
 import DensityControl from "./DensityControl";
 import { UNDO_WINDOWS } from "./appearanceOptions";
@@ -16,7 +17,7 @@ const TOGGLES = [
 export default function FocusSettings() {
   const dispatch = useDispatch();
   const focus = useSelector(selectFocusPreferences);
-  const change = (patch) => dispatch(focusPreferenceChanged(patch));
+  const change = (patch) => dispatch(changeKeymap(focusPreferenceChanged(patch)));
 
   return (
     <SettingsSection

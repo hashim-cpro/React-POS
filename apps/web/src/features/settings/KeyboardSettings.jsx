@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Button from "../../components/Button";
 import Card from "../../components/Card";
 import SegmentedControl from "../../components/SegmentedControl";
+import { changeKeymap } from "../../data/workspace/keymapCommands";
 import { isShortcutId, resolveCombos } from "../../lib/keys";
 import FocusSettings from "./FocusSettings";
 import {
@@ -60,8 +61,8 @@ export default function KeyboardSettings() {
     [scopes, keymap]
   );
 
-  const commit = useCallback((id, combo, replaces) => dispatch(shortcutRemapped({ id, combo, replaces })), [dispatch]);
-  const reset = useCallback((id) => dispatch(shortcutReset(id)), [dispatch]);
+  const commit = useCallback((id, combo, replaces) => dispatch(changeKeymap(shortcutRemapped({ id, combo, replaces }))), [dispatch]);
+  const reset = useCallback((id) => dispatch(changeKeymap(shortcutReset(id))), [dispatch]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -71,8 +72,8 @@ export default function KeyboardSettings() {
             <h2 className="font-sans text-title-3 text-text">Preset</h2>
             <p className="font-sans text-caption text-text-muted">Start from a layout, then change any key below.</p>
           </div>
-          <SegmentedControl label="Keyboard preset" options={KEYMAP_PRESETS} value={preset} onChange={(value) => dispatch(keymapPresetChanged(value))} />
-          <Button variant="ghost" size="sm" disabled={!Object.keys(overrides).length} onClick={() => dispatch(keymapReset())}>
+          <SegmentedControl label="Keyboard preset" options={KEYMAP_PRESETS} value={preset} onChange={(value) => dispatch(changeKeymap(keymapPresetChanged(value)))} />
+          <Button variant="ghost" size="sm" disabled={!Object.keys(overrides).length} onClick={() => dispatch(changeKeymap(keymapReset()))}>
             Reset all
           </Button>
         </div>

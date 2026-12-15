@@ -4,6 +4,7 @@ import { PhotoIcon } from "@heroicons/react/24/outline";
 import Alert from "../../components/Alert";
 import Avatar from "../../components/Avatar";
 import Button from "../../components/Button";
+import { changeAccount } from "../../data/workspace/accountCommands";
 import useAsync from "../../hooks/useAsync";
 import { profilePictureChanged, selectProfilePictureId, selectProfilePictureUrl } from "./accountSlice";
 import { ACCEPTED_IMAGE_TYPES, uploadProfilePicture, validateImage } from "./profilePictureStorage";
@@ -30,7 +31,7 @@ export default function ImageUploader({ name }) {
   const upload = useAsync(async () => {
     const picture = await uploadProfilePicture(file, currentId);
     setPreviewUrl(picture.url);
-    dispatch(profilePictureChanged(picture));
+    dispatch(changeAccount(profilePictureChanged(picture)));
     setFile(null);
     fileInputRef.current.value = "";
   });

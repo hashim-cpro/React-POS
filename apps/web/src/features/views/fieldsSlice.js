@@ -1,6 +1,5 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
 import createId from "../../lib/id";
-import { loadUserData } from "../../store/userData";
 
 const initialState = { custom: {}, names: {} };
 
@@ -27,12 +26,11 @@ const fieldsSlice = createSlice({
     fieldRestored: (state, { payload: id }) => {
       if (state.custom[id]) delete state.custom[id].deletedAt;
     },
+    fieldsLoaded: (_, { payload }) => payload,
   },
-  extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (state, { payload }) => (payload.fields ? { ...initialState, ...payload.fields } : state)),
 });
 
-export const { fieldCreated, fieldUpdated, fieldRenamed, fieldDeleted, fieldRestored } = fieldsSlice.actions;
+export const { fieldCreated, fieldUpdated, fieldRenamed, fieldDeleted, fieldRestored, fieldsLoaded } = fieldsSlice.actions;
 
 const selectFieldsState = (state) => state.fields;
 

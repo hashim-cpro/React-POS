@@ -1,26 +1,14 @@
-import createRecordsSlice from "../../store/createRecordsSlice";
+import { createSlice } from "@reduxjs/toolkit";
 
-const DEFAULT_CATEGORIES = ["Rent", "Salaries", "Utilities", "Supplies", "Marketing", "Insurance", "Maintenance", "Other"];
-
-const expensesSlice = createRecordsSlice({
+const expensesSlice = createSlice({
   name: "expenses",
-  field: "expenses",
-  idPrefix: "exp",
-  initialState: { categories: DEFAULT_CATEGORIES },
+  initialState: { expenses: [], categories: [] },
   reducers: {
-    categoryAdded: (state, { payload }) => {
-      if (!state.categories.includes(payload)) state.categories.push(payload);
-    },
+    expensesLoaded: (_, { payload }) => payload,
   },
 });
 
-export const {
-  added: expenseAdded,
-  updated: expenseUpdated,
-  removed: expenseRemoved,
-  restored: expenseRestored,
-  categoryAdded,
-} = expensesSlice.actions;
+export const { expensesLoaded } = expensesSlice.actions;
 
 export const selectExpenses = (state) => state.expenses.expenses;
 export const selectExpenseCategories = (state) => state.expenses.categories;

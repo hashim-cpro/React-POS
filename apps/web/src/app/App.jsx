@@ -3,6 +3,8 @@ import { Provider } from "react-redux";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ErrorBoundary from "../components/ErrorBoundary";
 import ToastProvider from "../components/ToastProvider";
+import { keepPurchaseDraft } from "../data/drafts/purchaseDraft";
+import { startData } from "../data/start";
 import { restoreSession } from "../features/auth/authSlice";
 import PasswordRecoveryPage from "../features/auth/PasswordRecoveryPage";
 import AppShell from "../layout/AppShell";
@@ -14,8 +16,14 @@ import { splashOut } from "./splash";
 
 export default function App() {
   useEffect(() => {
+    const stopDraft = keepPurchaseDraft(store);
+    const started = startData(store).catch((error) => console.error("The local database could not start", error));
     store.dispatch(restoreSession());
     splashOut();
+    return () => {
+      stopDraft();
+      started.then((disconnect) => disconnect?.());
+    };
   }, []);
 
   return (

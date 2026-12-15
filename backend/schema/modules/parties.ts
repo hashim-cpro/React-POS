@@ -21,6 +21,8 @@ export default [
       column.integer("termsDays"),
       column.ref("priceListId", "price_lists"),
       column.integer("discountBasisPoints", { label: "Default discount (basis points)" }),
+      column.enum("priceTier", ["retail", "wholesale"], { required: true, defaultValue: "retail" }),
+      column.boolean("wholesale", { required: true, defaultValue: false }),
       active(),
       column.text("note", { size: 1000 }),
     ],

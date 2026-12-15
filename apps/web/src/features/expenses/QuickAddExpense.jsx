@@ -14,7 +14,8 @@ import useToast from "../../hooks/useToast";
 import { formatMoney } from "../../lib/format";
 import { parseBackdate } from "./expenseStats";
 import { PAID_FROM } from "./expensesList";
-import { categoryAdded, expenseAdded, expenseRemoved, selectExpenseCategories } from "./expensesSlice";
+import { categoryAdded, expenseAdded, expenseRemoved } from "../../data/expenses/commands";
+import { selectExpenseCategories } from "./expensesSlice";
 
 const QuickAddExpense = forwardRef(function QuickAddExpense({ onAdded }, ref) {
   const dispatch = useDispatch();
@@ -32,7 +33,7 @@ const QuickAddExpense = forwardRef(function QuickAddExpense({ onAdded }, ref) {
     if (!(amount > 0) || !category) return;
     const { note, date } = parseBackdate(values.description);
     dispatch(categoryAdded(category));
-    const { payload: expense } = dispatch(expenseAdded({ amount, category, description: note, paidFrom: values.paidFrom, date: date.toISOString() }));
+    const expense = dispatch(expenseAdded({ amount, category, description: note, paidFrom: values.paidFrom, date: date.toISOString() }));
     showToast({
       message: `Added ${category} · ${formatMoney(amount)}`,
       actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(expenseRemoved(expense.id)) }],

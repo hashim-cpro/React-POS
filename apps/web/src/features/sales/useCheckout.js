@@ -4,10 +4,10 @@ import { shortcuts } from "../../app/shortcuts";
 import useToast from "../../hooks/useToast";
 import { formatMoney } from "../../lib/format";
 import { sumBy } from "../../lib/math";
-import { checkout, selectCartSummary, selectCustomer } from "./cartSlice";
+import { checkout, voidSale } from "../../data/sales/commands";
+import { selectCartSummary, selectCustomer } from "./cartSlice";
 import { toCents } from "./lineMath";
 import { paymentMethodLabel } from "./paymentMethods";
-import { voidSale } from "./salesSlice";
 
 const paymentParts = (sale) => [
   ...sale.payments.filter((payment) => payment.method !== "credit").map((payment) => `${formatMoney(Math.abs(payment.amount))} ${paymentMethodLabel(payment.method).toLowerCase()}`),

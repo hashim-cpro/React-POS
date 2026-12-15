@@ -10,7 +10,6 @@ import {
   findPage,
   navigation,
 } from "../../app/navigation";
-import { loadUserData } from "../../store/userData";
 import { selectViews } from "../views/viewsSlice";
 
 const initialState = { items: null, phoneSlots: null };
@@ -21,6 +20,8 @@ const materialize = (state) => {
   state.items ??= STORE_DEFAULT_NAVIGATION.map((item) => ({ ...item }));
   return state.items;
 };
+
+const replaced = (_, { payload }) => payload;
 
 const indexOfKey = (items, key) => items.findIndex((item) => navigationKey(item) === key);
 
@@ -63,11 +64,10 @@ const navigationSlice = createSlice({
       state.phoneSlots ??= [...STORE_DEFAULT_PHONE_SLOTS];
       state.phoneSlots[slot] = key || null;
     },
-    navigationRestored: (_, { payload }) => payload,
+    navigationRestored: replaced,
     navigationReset: () => initialState,
+    navigationLoaded: replaced,
   },
-  extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (_, { payload }) => ({ ...initialState, ...payload.preferences?.navigation })),
 });
 
 export const {
@@ -79,6 +79,7 @@ export const {
   phoneSlotChanged,
   navigationRestored,
   navigationReset,
+  navigationLoaded,
 } = navigationSlice.actions;
 
 export const selectNavigationState = (state) => state.preferences.navigation;

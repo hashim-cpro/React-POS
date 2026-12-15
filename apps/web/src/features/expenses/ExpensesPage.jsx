@@ -18,7 +18,8 @@ import ExpenseDialog from "./ExpenseDialog";
 import ExpensesSummary from "./ExpensesSummary";
 import { categoryBreakdown, dailySpend, dueSoon, expenseFigures, monthBounds, monthExpenses } from "./expenseStats";
 import { expensesList } from "./expensesList";
-import { expenseAdded, expenseRemoved, expenseRestored, selectExpenseCategories, selectExpenses } from "./expensesSlice";
+import { expenseAdded, expenseRemoved, expenseRestored } from "../../data/expenses/commands";
+import { selectExpenseCategories, selectExpenses } from "./expensesSlice";
 import MonthSwitcher from "./MonthSwitcher";
 import QuickAddExpense from "./QuickAddExpense";
 
@@ -69,10 +70,10 @@ export default function ExpensesPage() {
 
   const record = useCallback((due) => {
     const { category, description, paidFrom, repeats, amount } = due.dueFrom;
-    const { payload } = dispatch(expenseAdded({ category, description, paidFrom, repeats, amount, date: new Date().toISOString() }));
+    const added = dispatch(expenseAdded({ category, description, paidFrom, repeats, amount, date: new Date().toISOString() }));
     showToast({
       message: `Recorded ${due.category} · ${formatAmount(due.amount)}`,
-      actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(expenseRemoved(payload.id)) }],
+      actions: [{ label: "Undo", shortcut: shortcuts.undo, onClick: () => dispatch(expenseRemoved(added.id)) }],
     });
   }, [dispatch, showToast]);
 

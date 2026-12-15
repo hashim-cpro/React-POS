@@ -1,5 +1,4 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
-import { loadUserData } from "../../store/userData";
 import { listPages } from "./listPages";
 
 const initialState = { saved: {}, order: {}, drafts: {}, active: {} };
@@ -34,12 +33,14 @@ const viewsSlice = createSlice({
     viewActivated: (state, { payload: { page, id } }) => {
       state.active[page] = id;
     },
+    viewsLoaded: (state, { payload: { saved, order } }) => {
+      state.saved = saved;
+      state.order = order;
+    },
   },
-  extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (state, { payload }) => (payload.views ? { ...initialState, ...payload.views } : state)),
 });
 
-export const { viewSaved, viewRemoved, viewsReordered, draftChanged, draftCleared, viewActivated } = viewsSlice.actions;
+export const { viewSaved, viewRemoved, viewsReordered, draftChanged, draftCleared, viewActivated, viewsLoaded } = viewsSlice.actions;
 
 const selectViewsState = (state) => state.views;
 

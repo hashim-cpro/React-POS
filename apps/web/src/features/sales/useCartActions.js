@@ -16,7 +16,7 @@ import {
   restoreLine,
 } from "./cartSlice";
 import { maxLineDiscount } from "./lineMath";
-import { heldRestored } from "./salesSlice";
+import { heldRestored } from "../../data/drafts/held";
 
 const undoAction = (onClick) => [{ label: "Undo", shortcut: shortcuts.undo, onClick }];
 

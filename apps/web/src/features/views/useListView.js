@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { shortcuts } from "../../app/shortcuts";
+import { changeFields } from "../../data/workspace/fieldCommands";
+import { changeViews } from "../../data/workspace/viewCommands";
 import useToast from "../../hooks/useToast";
 import { downloadSheet } from "../../lib/spreadsheet";
 import { createValueReader, formatFieldValue, resolveFields } from "./fields";
@@ -93,37 +95,37 @@ export default function useListView(list, rows, context) {
       setGroup: (field) => update({ group: field ? { field } : null }),
       createView: ({ name, layout, startFrom, shared }) => {
         const created = newView(list, { name, layout, shared, base: startFrom === "copy" ? view : undefined });
-        dispatch(viewSaved(created));
+        dispatch(changeViews(viewSaved(created)));
         state.selectView(created.id);
       },
       duplicateView: (source) => {
         const copy = newView(list, { name: `${source.name} copy`, layout: source.layout, shared: source.shared, base: source });
-        dispatch(viewSaved({ ...copy, locked: false }));
+        dispatch(changeViews(viewSaved({ ...copy, locked: false })));
         state.selectView(copy.id);
       },
       renameView: (target, name) => saveView(target, { name }),
       saveTarget: saveView,
       deleteView: (target) => {
         if (target.builtIn) return;
-        dispatch(viewRemoved({ id: target.id, page: list.page }));
+        dispatch(changeViews(viewRemoved({ id: target.id, page: list.page })));
         if (target.id === view.id) state.selectView(views.find((candidate) => candidate.id !== target.id).id);
-        showToast({ message: `Deleted view “${target.name}”`, actions: undo(() => dispatch(viewSaved(stripMeta(target)))) });
+        showToast({ message: `Deleted view “${target.name}”`, actions: undo(() => dispatch(changeViews(viewSaved(stripMeta(target))))) });
       },
       resetBuiltIn: (target) => {
-        dispatch(viewRemoved({ id: target.id, page: list.page }));
-        dispatch(viewsReordered({ page: list.page, ids: views.map((candidate) => candidate.id) }));
-        showToast({ message: `Reset “${target.name}” to its built-in settings`, actions: undo(() => dispatch(viewSaved(stripMeta(target)))) });
+        dispatch(changeViews(viewRemoved({ id: target.id, page: list.page })));
+        dispatch(changeViews(viewsReordered({ page: list.page, ids: views.map((candidate) => candidate.id) })));
+        showToast({ message: `Reset “${target.name}” to its built-in settings`, actions: undo(() => dispatch(changeViews(viewSaved(stripMeta(target))))) });
       },
-      reorderViews: (ids) => dispatch(viewsReordered({ page: list.page, ids })),
+      reorderViews: (ids) => dispatch(changeViews(viewsReordered({ page: list.page, ids }))),
       saveDraftAsNew: (name) => {
         const created = newView(list, { name, layout: view.layout, shared: view.shared, base: view });
-        dispatch(viewSaved({ ...created, locked: false }));
+        dispatch(changeViews(viewSaved({ ...created, locked: false })));
         dispatch(draftCleared(savedView.id));
         state.selectView(created.id);
       },
-      renameField: (fieldId, name) => dispatch(fieldRenamed({ id: fieldId, name })),
+      renameField: (fieldId, name) => dispatch(changeFields(fieldRenamed({ id: fieldId, name }))),
       createField: (definition, { everyView, atIndex }) => {
-        const { payload } = dispatch(fieldCreated({ ...definition, page: list.page }));
+        const { payload } = dispatch(changeFields(fieldCreated({ ...definition, page: list.page })));
         const column = { field: payload.id, total: definition.total };
         const insert = (target) => {
           const targetColumns = plainColumns(viewColumns(target, [...fields, payload], list.keyField)).filter((entry) => entry.field !== payload.id);
@@ -137,8 +139,8 @@ export default function useListView(list, rows, context) {
         return payload;
       },
       deleteField: (field) => {
-        dispatch(fieldDeleted(field.id));
-        showToast({ message: `Deleted the “${field.name}” field from every view`, actions: undo(() => dispatch(fieldRestored(field.id))) });
+        dispatch(changeFields(fieldDeleted(field.id)));
+        showToast({ message: `Deleted the “${field.name}” field from every view`, actions: undo(() => dispatch(changeFields(fieldRestored(field.id)))) });
       },
       exportRows: (rowsToExport = derived.filtered) => {
         const visible = columns.filter((column) => !column.hidden).map((column) => column.fieldDef);

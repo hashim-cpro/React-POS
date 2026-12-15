@@ -1,5 +1,5 @@
 export { loadPostingContext, partyAccounts } from "./context.ts";
-export { devicePrefixOf, nextDocumentNumber, seriesId } from "./numbering.ts";
+export { claimDocumentNumber, devicePrefixOf, nextDocumentNumber, peekDocumentNumber, seriesId } from "./numbering.ts";
 export { allocationsTo, openDocumentsOf, openTargetsOf } from "./openTargets.ts";
 export { DocumentProblem, post } from "./post.ts";
 export { reverse } from "./reverse.ts";

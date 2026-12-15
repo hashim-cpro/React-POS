@@ -1,49 +1,25 @@
-import createId from "../../lib/id";
-import createRecordsSlice from "../../store/createRecordsSlice";
+import { createSelector, createSlice } from "@reduxjs/toolkit";
 
-const MOVES_KEPT = 2000;
-
-const inventorySlice = createRecordsSlice({
+const inventorySlice = createSlice({
   name: "inventory",
-  field: "products",
-  idPrefix: "prod",
-  initialState: { moves: [] },
+  initialState: { products: [], moves: [] },
   reducers: {
-    stockAdjusted: (state, { payload: { id, delta } }) => {
-      const product = state.products.find((entry) => entry.id === id);
-      if (product) product.quantity += delta;
-    },
-    stockMoved: {
-      reducer: (state, { payload: move }) => {
-        const product = state.products.find((entry) => entry.id === move.productId);
-        if (!product) return;
-        product.quantity += move.delta;
-        state.moves = [move, ...(state.moves ?? [])].slice(0, MOVES_KEPT);
-      },
-      prepare: (move) => ({ payload: { ...move, id: createId("move"), date: new Date().toISOString() } }),
-    },
-    stockMoveUndone: (state, { payload: moveId }) => {
-      const move = (state.moves ?? []).find((entry) => entry.id === moveId);
-      const product = move && state.products.find((entry) => entry.id === move.productId);
-      if (!product) return;
-      product.quantity -= move.delta;
-      state.moves = state.moves.filter((entry) => entry.id !== moveId);
-    },
+    inventoryLoaded: (_, { payload }) => payload,
   },
 });
 
-export const {
-  added: productAdded,
-  updated: productUpdated,
-  removed: productRemoved,
-  restored: productRestored,
-  stockAdjusted,
-  stockMoved,
-  stockMoveUndone,
-} = inventorySlice.actions;
+export const { inventoryLoaded } = inventorySlice.actions;
 
-export const selectProducts = (state) => state.inventory.products;
+const selectReservedItems = createSelector([(state) => state.cart.items, (state) => state.sales.held], (items, held) => [...items, ...held.flatMap((entry) => entry.items)]);
 
-export const selectStockMoves = (state) => state.inventory.moves ?? [];
+export const selectStockedProducts = (state) => state.inventory.products;
+
+export const selectProducts = createSelector([selectStockedProducts, selectReservedItems], (products, items) => {
+  if (!items.length) return products;
+  const inCart = items.reduce((totals, item) => totals.set(item.id, (totals.get(item.id) ?? 0) + item.quantity), new Map());
+  return products.map((product) => (inCart.has(product.id) ? { ...product, quantity: product.quantity - inCart.get(product.id) } : product));
+});
+
+export const selectStockMoves = (state) => state.inventory.moves;
 
 export default inventorySlice.reducer;

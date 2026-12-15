@@ -5,6 +5,8 @@ import themePlugin from "./src/theme/themePlugin.js";
 export default defineConfig({
   base: "/",
   plugins: [react(), themePlugin()],
+  optimizeDeps: { exclude: ["@sqlite.org/sqlite-wasm"] },
+  worker: { format: "es" },
   build: {
     sourcemap: true,
     rolldownOptions: {

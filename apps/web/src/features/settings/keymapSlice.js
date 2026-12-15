@@ -1,6 +1,5 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
 import { kioskShortcuts } from "../../app/shortcuts";
-import { loadUserData } from "../../store/userData";
 
 export const KEYMAP_PRESETS = [
   { value: "browser", label: "Browser" },
@@ -33,15 +32,11 @@ const keymapSlice = createSlice({
     focusPreferenceChanged: (state, { payload }) => {
       state.focus = { ...state.focus, ...payload };
     },
+    keymapLoaded: (_, { payload }) => ({ ...initialState, ...payload, focus: { ...DEFAULT_FOCUS, ...payload.focus } }),
   },
-  extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (_, { payload }) => {
-      const saved = payload.preferences?.keymap;
-      return { ...initialState, ...saved, focus: { ...DEFAULT_FOCUS, ...saved?.focus } };
-    }),
 });
 
-export const { keymapPresetChanged, shortcutRemapped, shortcutReset, keymapReset, focusPreferenceChanged } = keymapSlice.actions;
+export const { keymapPresetChanged, shortcutRemapped, shortcutReset, keymapReset, focusPreferenceChanged, keymapLoaded } = keymapSlice.actions;
 
 const selectKeymapState = (state) => state.preferences.keymap;
 

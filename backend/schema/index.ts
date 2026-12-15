@@ -14,10 +14,11 @@ import recovery from "./modules/recovery.ts";
 import cash from "./modules/cash.ts";
 import statements from "./modules/statements.ts";
 import workspace from "./modules/workspace.ts";
+import drafts from "./modules/drafts.ts";
 
 export const SCHEMA_VERSION = 1;
 
-const modules = { core, parties, tax, catalog, stock, money, ledger, sales, purchasing, cheques, instalments, recovery, cash, statements, workspace };
+const modules = { core, parties, tax, catalog, stock, money, ledger, sales, purchasing, cheques, instalments, recovery, cash, statements, workspace, drafts };
 
 export const defaultSchema: Schema = {
   version: SCHEMA_VERSION,

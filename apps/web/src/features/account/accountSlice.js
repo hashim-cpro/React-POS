@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { loadUserData } from "../../store/userData";
 
 const initialState = {
   profilePictureUrl: "",
@@ -14,15 +13,11 @@ const accountSlice = createSlice({
       state.profilePictureUrl = payload.url;
       state.profilePictureId = payload.id;
     },
+    accountLoaded: (_, { payload }) => ({ ...initialState, ...payload }),
   },
-  extraReducers: (builder) =>
-    builder.addCase(loadUserData.fulfilled, (_, { payload }) => ({
-      profilePictureUrl: payload.account?.profilePictureUrl ?? "",
-      profilePictureId: payload.account?.profilePictureId ?? "",
-    })),
 });
 
-export const { profilePictureChanged } = accountSlice.actions;
+export const { profilePictureChanged, accountLoaded } = accountSlice.actions;
 
 export const selectProfilePictureUrl = (state) => state.account.profilePictureUrl;
 export const selectProfilePictureId = (state) => state.account.profilePictureId;

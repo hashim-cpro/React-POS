@@ -8,7 +8,8 @@ import useForm from "../../hooks/useForm";
 import useToast from "../../hooks/useToast";
 import { toDateInput } from "../../lib/format";
 import { PAID_FROM, REPEATS } from "./expensesList";
-import { categoryAdded, expenseUpdated, selectExpenseCategories } from "./expensesSlice";
+import { categoryAdded, expenseUpdated } from "../../data/expenses/commands";
+import { selectExpenseCategories } from "./expensesSlice";
 
 export default function ExpenseDialog({ expense, onClose }) {
   const dispatch = useDispatch();

@@ -12,6 +12,18 @@ export const devicePrefixOf = async (engine: Engine, deviceId: string): Promise<
   return registered || `L${deviceId.replace(/[^A-Za-z0-9]/g, "").slice(-LOCAL_PREFIX_LENGTH)}`;
 };
 
+export const claimDocumentNumber = async (engine: Engine, deviceId: string, type: DocumentType, sequence: number): Promise<void> => {
+  const id = seriesId(deviceId, type);
+  const series = await engine.get("number_series", id);
+  if (!series) await engine.insert("number_series", { id, seriesDeviceId: deviceId, documentType: type, prefix: DOCUMENT_PREFIXES[type], nextNumber: sequence + 1 });
+  else if (amount(series.nextNumber) <= sequence) await engine.update("number_series", id, { nextNumber: sequence + 1 });
+};
+
+export const peekDocumentNumber = async (engine: Engine, deviceId: string, type: DocumentType): Promise<{ devicePrefix: string; next: number }> => {
+  const series = await engine.get("number_series", seriesId(deviceId, type));
+  return { devicePrefix: await devicePrefixOf(engine, deviceId), next: series ? Math.max(1, amount(series.nextNumber)) : 1 };
+};
+
 export const nextDocumentNumber = async (engine: Engine, deviceId: string, type: DocumentType): Promise<string> => {
   const id = seriesId(deviceId, type);
   const series = await engine.get("number_series", id);

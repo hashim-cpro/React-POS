@@ -15,7 +15,8 @@
     "recovery",
     "cash",
     "statements",
-    "workspace"
+    "workspace",
+    "drafts"
   ],
   "tables": [
     {
@@ -969,6 +970,28 @@
           "label": "Default discount (basis points)",
           "filterable": true,
           "system": false
+        },
+        {
+          "name": "priceTier",
+          "type": "enum",
+          "required": true,
+          "label": "Price tier",
+          "filterable": true,
+          "system": false,
+          "defaultValue": "retail",
+          "values": [
+            "retail",
+            "wholesale"
+          ]
+        },
+        {
+          "name": "wholesale",
+          "type": "boolean",
+          "required": true,
+          "label": "Wholesale",
+          "filterable": true,
+          "system": false,
+          "defaultValue": false
         },
         {
           "name": "active",
@@ -9833,6 +9856,73 @@
           "system": false,
           "size": 36,
           "references": "staff"
+        },
+        {
+          "name": "rowHeight",
+          "type": "enum",
+          "required": true,
+          "label": "Row height",
+          "filterable": true,
+          "system": false,
+          "defaultValue": "compact",
+          "values": [
+            "compact",
+            "comfortable"
+          ]
+        },
+        {
+          "name": "locked",
+          "type": "boolean",
+          "required": true,
+          "label": "Locked",
+          "filterable": true,
+          "system": false,
+          "defaultValue": false
+        },
+        {
+          "name": "boardColumn",
+          "type": "text",
+          "required": false,
+          "label": "Board column",
+          "filterable": true,
+          "system": false,
+          "size": 80
+        },
+        {
+          "name": "chartValueColumn",
+          "type": "text",
+          "required": false,
+          "label": "Chart value column",
+          "filterable": true,
+          "system": false,
+          "size": 80
+        },
+        {
+          "name": "chartByColumn",
+          "type": "text",
+          "required": false,
+          "label": "Chart by column",
+          "filterable": true,
+          "system": false,
+          "size": 80
+        },
+        {
+          "name": "phoneCustom",
+          "type": "boolean",
+          "required": true,
+          "label": "Phone custom",
+          "filterable": true,
+          "system": false,
+          "defaultValue": false
+        },
+        {
+          "name": "phoneFigureColumn",
+          "type": "text",
+          "required": false,
+          "label": "Phone figure column",
+          "filterable": true,
+          "system": false,
+          "size": 80
         }
       ],
       "indexes": [
@@ -9969,8 +10059,19 @@
             "average",
             "count",
             "min",
-            "max"
+            "max",
+            "median",
+            "empty"
           ]
+        },
+        {
+          "name": "pinned",
+          "type": "boolean",
+          "required": true,
+          "label": "Pinned",
+          "filterable": true,
+          "system": false,
+          "defaultValue": false
         }
       ],
       "indexes": [
@@ -10084,7 +10185,9 @@
             "between",
             "any_of",
             "empty",
-            "not_empty"
+            "not_empty",
+            "at_least",
+            "at_most"
           ]
         },
         {
@@ -10104,6 +10207,235 @@
           "filterable": true,
           "system": false,
           "size": 255
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "required": true,
+          "label": "Position",
+          "filterable": true,
+          "system": false,
+          "defaultValue": 0
+        },
+        {
+          "name": "valueColumn",
+          "type": "text",
+          "required": false,
+          "label": "Value column",
+          "filterable": true,
+          "system": false,
+          "size": 80
+        }
+      ],
+      "indexes": [
+        {
+          "name": "by_view",
+          "columns": [
+            "viewId"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "view_filter_values",
+      "module": "workspace",
+      "label": "View filter values",
+      "policy": "record",
+      "origin": "device",
+      "scope": {
+        "kind": "parent"
+      },
+      "parent": {
+        "table": "views",
+        "column": "viewId"
+      },
+      "locked": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "label": "Id",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Created at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Updated at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "createdBy",
+          "type": "text",
+          "required": false,
+          "label": "Created by",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deviceId",
+          "type": "text",
+          "required": false,
+          "label": "Device",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "label": "Deleted at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "viewId",
+          "type": "ref",
+          "required": true,
+          "label": "View",
+          "filterable": true,
+          "system": false,
+          "size": 36,
+          "references": "views"
+        },
+        {
+          "name": "filterId",
+          "type": "ref",
+          "required": true,
+          "label": "Filter",
+          "filterable": true,
+          "system": false,
+          "size": 36,
+          "references": "view_filters"
+        },
+        {
+          "name": "value",
+          "type": "text",
+          "required": false,
+          "label": "Value",
+          "filterable": true,
+          "system": false,
+          "size": 255
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "required": true,
+          "label": "Position",
+          "filterable": true,
+          "system": false,
+          "defaultValue": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "by_view",
+          "columns": [
+            "viewId"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "view_phone_fields",
+      "module": "workspace",
+      "label": "View phone fields",
+      "policy": "record",
+      "origin": "device",
+      "scope": {
+        "kind": "parent"
+      },
+      "parent": {
+        "table": "views",
+        "column": "viewId"
+      },
+      "locked": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "label": "Id",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Created at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Updated at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "createdBy",
+          "type": "text",
+          "required": false,
+          "label": "Created by",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deviceId",
+          "type": "text",
+          "required": false,
+          "label": "Device",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "label": "Deleted at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "viewId",
+          "type": "ref",
+          "required": true,
+          "label": "View",
+          "filterable": true,
+          "system": false,
+          "size": 36,
+          "references": "views"
+        },
+        {
+          "name": "columnKey",
+          "type": "text",
+          "required": true,
+          "label": "Column key",
+          "filterable": true,
+          "system": false,
+          "size": 80
         },
         {
           "name": "position",
@@ -10650,6 +10982,97 @@
       ]
     },
     {
+      "name": "field_names",
+      "module": "workspace",
+      "label": "Field names",
+      "policy": "record",
+      "origin": "device",
+      "scope": {
+        "kind": "all"
+      },
+      "locked": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "label": "Id",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Created at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Updated at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "createdBy",
+          "type": "text",
+          "required": false,
+          "label": "Created by",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deviceId",
+          "type": "text",
+          "required": false,
+          "label": "Device",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "label": "Deleted at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "fieldKey",
+          "type": "text",
+          "required": true,
+          "label": "Field key",
+          "filterable": true,
+          "system": false,
+          "size": 80
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Name",
+          "filterable": true,
+          "system": false,
+          "size": 80
+        }
+      ],
+      "indexes": [
+        {
+          "name": "by_field",
+          "columns": [
+            "fieldKey"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
       "name": "custom_field_options",
       "module": "workspace",
       "label": "Custom field options",
@@ -10876,6 +11299,15 @@
           "filterable": true,
           "system": false,
           "size": 36
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "required": true,
+          "label": "Position",
+          "filterable": true,
+          "system": false,
+          "defaultValue": 0
         }
       ],
       "indexes": [
@@ -10884,6 +11316,598 @@
           "columns": [
             "fieldId",
             "rowId"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "held_sales",
+      "module": "drafts",
+      "label": "Held sales",
+      "policy": "record",
+      "origin": "device",
+      "scope": {
+        "kind": "all"
+      },
+      "locked": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "label": "Id",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Created at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Updated at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "createdBy",
+          "type": "text",
+          "required": false,
+          "label": "Created by",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deviceId",
+          "type": "text",
+          "required": false,
+          "label": "Device",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "label": "Deleted at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": true,
+          "label": "Kind",
+          "filterable": true,
+          "system": false,
+          "defaultValue": "retail",
+          "values": [
+            "retail",
+            "wholesale"
+          ]
+        },
+        {
+          "name": "partyId",
+          "type": "ref",
+          "required": false,
+          "label": "Party",
+          "filterable": true,
+          "system": false,
+          "size": 36,
+          "references": "parties"
+        },
+        {
+          "name": "priceTier",
+          "type": "enum",
+          "required": true,
+          "label": "Price tier",
+          "filterable": true,
+          "system": false,
+          "defaultValue": "wholesale",
+          "values": [
+            "retail",
+            "wholesale"
+          ]
+        },
+        {
+          "name": "termsDays",
+          "type": "integer",
+          "required": false,
+          "label": "Terms days",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "discountKind",
+          "type": "enum",
+          "required": false,
+          "label": "Discount kind",
+          "filterable": true,
+          "system": false,
+          "values": [
+            "amount",
+            "percent"
+          ]
+        },
+        {
+          "name": "discountValue",
+          "type": "integer",
+          "required": false,
+          "label": "Discount (paisa or basis points)",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "creditAmount",
+          "type": "money",
+          "required": false,
+          "label": "Credit amount",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "creditNumber",
+          "type": "text",
+          "required": false,
+          "label": "Credit number",
+          "filterable": true,
+          "system": false,
+          "size": 40
+        },
+        {
+          "name": "total",
+          "type": "money",
+          "required": true,
+          "label": "Total",
+          "filterable": true,
+          "system": false,
+          "defaultValue": 0
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "held_sale_lines",
+      "module": "drafts",
+      "label": "Held sale lines",
+      "policy": "record",
+      "origin": "device",
+      "scope": {
+        "kind": "parent"
+      },
+      "parent": {
+        "table": "held_sales",
+        "column": "heldSaleId"
+      },
+      "locked": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "label": "Id",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Created at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Updated at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "createdBy",
+          "type": "text",
+          "required": false,
+          "label": "Created by",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deviceId",
+          "type": "text",
+          "required": false,
+          "label": "Device",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "label": "Deleted at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "heldSaleId",
+          "type": "ref",
+          "required": true,
+          "label": "Held sale",
+          "filterable": true,
+          "system": false,
+          "size": 36,
+          "references": "held_sales"
+        },
+        {
+          "name": "itemId",
+          "type": "ref",
+          "required": true,
+          "label": "Item",
+          "filterable": true,
+          "system": false,
+          "size": 36,
+          "references": "items"
+        },
+        {
+          "name": "quantity",
+          "type": "quantity",
+          "required": true,
+          "label": "Quantity",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "packSize",
+          "type": "integer",
+          "required": true,
+          "label": "Pack size",
+          "filterable": true,
+          "system": false,
+          "defaultValue": 1
+        },
+        {
+          "name": "discountKind",
+          "type": "enum",
+          "required": false,
+          "label": "Discount kind",
+          "filterable": true,
+          "system": false,
+          "values": [
+            "amount",
+            "percent"
+          ]
+        },
+        {
+          "name": "discountValue",
+          "type": "integer",
+          "required": false,
+          "label": "Discount (paisa or basis points)",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "priceOverride",
+          "type": "money",
+          "required": false,
+          "label": "Price override",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "required": true,
+          "label": "Position",
+          "filterable": true,
+          "system": false,
+          "defaultValue": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "by_held_sale",
+          "columns": [
+            "heldSaleId"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "purchase_drafts",
+      "module": "drafts",
+      "label": "Purchase drafts",
+      "policy": "record",
+      "origin": "device",
+      "scope": {
+        "kind": "all"
+      },
+      "locked": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "label": "Id",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Created at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Updated at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "createdBy",
+          "type": "text",
+          "required": false,
+          "label": "Created by",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deviceId",
+          "type": "text",
+          "required": false,
+          "label": "Device",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "label": "Deleted at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "supplierName",
+          "type": "text",
+          "required": false,
+          "label": "Supplier name",
+          "filterable": true,
+          "system": false,
+          "size": 120
+        },
+        {
+          "name": "supplierBillNumber",
+          "type": "text",
+          "required": false,
+          "label": "Supplier bill number",
+          "filterable": true,
+          "system": false,
+          "size": 60
+        },
+        {
+          "name": "date",
+          "type": "date",
+          "required": false,
+          "label": "Date",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "freightAmount",
+          "type": "money",
+          "required": false,
+          "label": "Freight amount",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "paymentTerm",
+          "type": "enum",
+          "required": true,
+          "label": "Payment term",
+          "filterable": true,
+          "system": false,
+          "defaultValue": "paid",
+          "values": [
+            "paid",
+            "credit",
+            "part"
+          ]
+        },
+        {
+          "name": "paidAmount",
+          "type": "money",
+          "required": false,
+          "label": "Paid amount",
+          "filterable": true,
+          "system": false
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "purchase_draft_lines",
+      "module": "drafts",
+      "label": "Purchase draft lines",
+      "policy": "record",
+      "origin": "device",
+      "scope": {
+        "kind": "parent"
+      },
+      "parent": {
+        "table": "purchase_drafts",
+        "column": "draftId"
+      },
+      "locked": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "required": true,
+          "label": "Id",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Created at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "label": "Updated at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "createdBy",
+          "type": "text",
+          "required": false,
+          "label": "Created by",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deviceId",
+          "type": "text",
+          "required": false,
+          "label": "Device",
+          "filterable": false,
+          "system": true,
+          "size": 36
+        },
+        {
+          "name": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "label": "Deleted at",
+          "filterable": false,
+          "system": true
+        },
+        {
+          "name": "draftId",
+          "type": "ref",
+          "required": true,
+          "label": "Draft",
+          "filterable": true,
+          "system": false,
+          "size": 36,
+          "references": "purchase_drafts"
+        },
+        {
+          "name": "lineKey",
+          "type": "text",
+          "required": true,
+          "label": "Line key",
+          "filterable": true,
+          "system": false,
+          "size": 40
+        },
+        {
+          "name": "itemId",
+          "type": "ref",
+          "required": false,
+          "label": "Item",
+          "filterable": true,
+          "system": false,
+          "size": 36,
+          "references": "items"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Name",
+          "filterable": true,
+          "system": false,
+          "size": 255
+        },
+        {
+          "name": "quantity",
+          "type": "quantity",
+          "required": false,
+          "label": "Quantity",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "unitCost",
+          "type": "money",
+          "required": false,
+          "label": "Unit cost",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "salePrice",
+          "type": "money",
+          "required": false,
+          "label": "Sale price",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "lastCost",
+          "type": "money",
+          "required": false,
+          "label": "Last cost",
+          "filterable": true,
+          "system": false
+        },
+        {
+          "name": "isNew",
+          "type": "boolean",
+          "required": true,
+          "label": "Is new",
+          "filterable": true,
+          "system": false,
+          "defaultValue": false
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "required": true,
+          "label": "Position",
+          "filterable": true,
+          "system": false,
+          "defaultValue": 0
+        }
+      ],
+      "indexes": [
+        {
+          "name": "by_draft",
+          "columns": [
+            "draftId"
           ],
           "unique": false
         }

@@ -5,7 +5,8 @@ import Dialog from "../../components/Dialog";
 import SuggestField from "../../components/SuggestField";
 import useToast from "../../hooks/useToast";
 import { unique } from "../../lib/math";
-import { productUpdated, selectProducts } from "./inventorySlice";
+import { productUpdated } from "../../data/inventory/commands";
+import { selectProducts } from "./inventorySlice";
 
 export default function ChangeCategoryDialog({ products, onClose }) {
   const dispatch = useDispatch();

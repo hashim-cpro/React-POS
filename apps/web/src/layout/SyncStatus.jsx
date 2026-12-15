@@ -4,7 +4,8 @@ import Popover from "../components/Popover";
 import { selectIsSyncing, selectUser } from "../features/auth/authSlice";
 import useOnline from "../hooks/useOnline";
 import cx from "../lib/cx";
-import { selectSyncStatus, syncRetryRequested } from "../store/syncSlice";
+import { retrySync } from "../data/start";
+import { selectSyncStatus } from "../store/syncSlice";
 import usePopover from "./usePopover";
 
 const STATES = {
@@ -21,6 +22,7 @@ const currentState = ({ user, online, syncing, status }) => {
   if (!user) return "local";
   if (!online) return "offline";
   if (syncing || status === "saving") return "saving";
+  if (status === "pending") return "offline";
   if (status === "failed") return "failed";
   return "saved";
 };
@@ -57,7 +59,7 @@ export default function SyncStatus() {
             <p className="font-sans text-caption text-text-muted">{hint}</p>
           </div>
           {RETRYABLE.includes(state) && (
-            <Button size="sm" variant="secondary" onClick={() => dispatch(syncRetryRequested())} disabled={!online}>
+            <Button size="sm" variant="secondary" onClick={() => dispatch(retrySync())} disabled={!online}>
               Retry
             </Button>
           )}

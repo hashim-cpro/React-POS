@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
+import { changeViews } from "../../data/workspace/viewCommands";
 import { draftChanged, draftCleared, selectActiveViews, selectViewDrafts, selectViews, viewActivated, viewSaved } from "./viewsSlice";
 import { decodeFilters, decodeSort, encodeSort, queryEquals, stripMeta } from "./viewModel";
 
@@ -84,15 +85,15 @@ export default function useViewState(list) {
   const update = useCallback(
     (patch) => {
       if (writesDraft) dispatch(draftChanged({ id: savedView.id, patch }));
-      else dispatch(viewSaved({ ...stripMeta(savedView), ...patch }));
+      else dispatch(changeViews(viewSaved({ ...stripMeta(savedView), ...patch })));
     },
     [dispatch, savedView, writesDraft]
   );
 
-  const saveView = useCallback((target, patch) => dispatch(viewSaved({ ...stripMeta(target), ...patch })), [dispatch]);
+  const saveView = useCallback((target, patch) => dispatch(changeViews(viewSaved({ ...stripMeta(target), ...patch }))), [dispatch]);
 
   const commitDraft = useCallback(() => {
-    dispatch(viewSaved({ ...stripMeta(savedView), ...draft }));
+    dispatch(changeViews(viewSaved({ ...stripMeta(savedView), ...draft })));
     dispatch(draftCleared(savedView.id));
   }, [dispatch, savedView, draft]);
 

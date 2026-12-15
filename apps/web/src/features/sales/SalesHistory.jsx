@@ -14,7 +14,8 @@ import BillPeek from "./BillPeek";
 import { billProfit } from "./billFigures";
 import { historyCells } from "./historyCells";
 import HistorySummary from "./HistorySummary";
-import { paymentUndone, recordPayment, selectSales } from "./salesSlice";
+import { paymentUndone, recordPayment } from "../../data/sales/commands";
+import { selectSales } from "./salesSlice";
 import { salesHistoryList } from "./salesHistoryList";
 import useReceiptPrinter from "./useReceiptPrinter";
 

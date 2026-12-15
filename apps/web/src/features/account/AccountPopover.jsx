@@ -8,7 +8,6 @@ import Popover from "../../components/Popover";
 import Spinner from "../../components/Spinner";
 import useAsync from "../../hooks/useAsync";
 import { splashClose } from "../../app/splash";
-import { clearSessionState } from "../../store/persistence";
 import { signOut } from "../auth/authApi";
 import { selectIsSyncing } from "../auth/authSlice";
 import { selectProfilePictureUrl } from "./accountSlice";
@@ -16,7 +15,6 @@ import ProfileDialog from "./ProfileDialog";
 
 const endSession = async () => {
   await signOut();
-  clearSessionState();
   sessionStorage.removeItem("ou-splash-seen");
   await splashClose();
   window.location.reload();

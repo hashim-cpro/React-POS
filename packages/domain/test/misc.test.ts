@@ -40,7 +40,7 @@ describe("chart of accounts", () => {
 
   it("offers payment methods that name system accounts", () => {
     const methods = defaultPaymentMethods();
-    expect(methods.map((method) => method.name)).toEqual(["Cash", "Bank transfer", "JazzCash", "Easypaisa", "Cheque", "Card"]);
+    expect(methods.map((method) => method.name)).toEqual(["Cash", "Bank transfer", "JazzCash", "Easypaisa", "Cheque", "Card", "Return credit"]);
     expect(methods.every((method) => SYSTEM_ACCOUNTS.includes(method.systemKey))).toBe(true);
     expect(methods.find((method) => method.kind === "cheque")?.systemKey).toBe("cheques_in_hand");
   });

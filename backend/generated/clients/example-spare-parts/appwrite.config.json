@@ -835,6 +835,25 @@
           "default": null
         },
         {
+          "key": "priceTier",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "default": "retail",
+          "format": "enum",
+          "elements": [
+            "retail",
+            "wholesale"
+          ]
+        },
+        {
+          "key": "wholesale",
+          "type": "boolean",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
           "key": "active",
           "type": "boolean",
           "required": false,
@@ -8447,6 +8466,64 @@
           "array": false,
           "size": 36,
           "default": null
+        },
+        {
+          "key": "rowHeight",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "default": "compact",
+          "format": "enum",
+          "elements": [
+            "compact",
+            "comfortable"
+          ]
+        },
+        {
+          "key": "locked",
+          "type": "boolean",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "key": "boardColumn",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 80,
+          "default": null
+        },
+        {
+          "key": "chartValueColumn",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 80,
+          "default": null
+        },
+        {
+          "key": "chartByColumn",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 80,
+          "default": null
+        },
+        {
+          "key": "phoneCustom",
+          "type": "boolean",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "key": "phoneFigureColumn",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 80,
+          "default": null
         }
       ],
       "indexes": [
@@ -8561,8 +8638,17 @@
             "average",
             "count",
             "min",
-            "max"
+            "max",
+            "median",
+            "empty"
           ]
+        },
+        {
+          "key": "pinned",
+          "type": "boolean",
+          "required": false,
+          "array": false,
+          "default": false
         }
       ],
       "indexes": [
@@ -8659,7 +8745,9 @@
             "between",
             "any_of",
             "empty",
-            "not_empty"
+            "not_empty",
+            "at_least",
+            "at_most"
           ]
         },
         {
@@ -8676,6 +8764,194 @@
           "required": false,
           "array": false,
           "size": 255,
+          "default": null
+        },
+        {
+          "key": "position",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": 0
+        },
+        {
+          "key": "valueColumn",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 80,
+          "default": null
+        }
+      ],
+      "indexes": [
+        {
+          "key": "by_view",
+          "type": "key",
+          "columns": [
+            "viewId"
+          ],
+          "orders": [
+            "asc"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "view_filter_values",
+      "$permissions": [
+        "read(\"team:business\")",
+        "create(\"team:business\")",
+        "update(\"team:business\")"
+      ],
+      "databaseId": "orderup",
+      "name": "View filter values",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "createdBy",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deviceId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "viewId",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "filterId",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "value",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 255,
+          "default": null
+        },
+        {
+          "key": "position",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "by_view",
+          "type": "key",
+          "columns": [
+            "viewId"
+          ],
+          "orders": [
+            "asc"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "view_phone_fields",
+      "$permissions": [
+        "read(\"team:business\")",
+        "create(\"team:business\")",
+        "update(\"team:business\")"
+      ],
+      "databaseId": "orderup",
+      "name": "View phone fields",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "createdBy",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deviceId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "viewId",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "columnKey",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 80,
           "default": null
         },
         {
@@ -9152,6 +9428,85 @@
       ]
     },
     {
+      "$id": "field_names",
+      "$permissions": [
+        "read(\"team:business\")",
+        "create(\"team:business\")",
+        "update(\"team:business\")"
+      ],
+      "databaseId": "orderup",
+      "name": "Field names",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "createdBy",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deviceId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "fieldKey",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 80,
+          "default": null
+        },
+        {
+          "key": "name",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 80,
+          "default": null
+        }
+      ],
+      "indexes": [
+        {
+          "key": "by_field",
+          "type": "unique",
+          "columns": [
+            "fieldKey"
+          ],
+          "orders": [
+            "asc"
+          ]
+        }
+      ]
+    },
+    {
       "$id": "custom_field_options",
       "$permissions": [
         "read(\"team:business\")",
@@ -9339,6 +9694,13 @@
           "array": false,
           "size": 36,
           "default": null
+        },
+        {
+          "key": "position",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": 0
         }
       ],
       "indexes": [
@@ -9351,6 +9713,524 @@
           ],
           "orders": [
             "asc",
+            "asc"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "held_sales",
+      "$permissions": [
+        "read(\"team:business\")",
+        "create(\"team:business\")",
+        "update(\"team:business\")"
+      ],
+      "databaseId": "orderup",
+      "name": "Held sales",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "createdBy",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deviceId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "kind",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "default": "retail",
+          "format": "enum",
+          "elements": [
+            "retail",
+            "wholesale"
+          ]
+        },
+        {
+          "key": "partyId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "priceTier",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "default": "wholesale",
+          "format": "enum",
+          "elements": [
+            "retail",
+            "wholesale"
+          ]
+        },
+        {
+          "key": "termsDays",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "discountKind",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "default": null,
+          "format": "enum",
+          "elements": [
+            "amount",
+            "percent"
+          ]
+        },
+        {
+          "key": "discountValue",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "creditAmount",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        },
+        {
+          "key": "creditNumber",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 40,
+          "default": null
+        },
+        {
+          "key": "total",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": 0,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "$id": "held_sale_lines",
+      "$permissions": [
+        "read(\"team:business\")",
+        "create(\"team:business\")",
+        "update(\"team:business\")"
+      ],
+      "databaseId": "orderup",
+      "name": "Held sale lines",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "createdBy",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deviceId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "heldSaleId",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "itemId",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "quantity",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        },
+        {
+          "key": "packSize",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": 1
+        },
+        {
+          "key": "discountKind",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "default": null,
+          "format": "enum",
+          "elements": [
+            "amount",
+            "percent"
+          ]
+        },
+        {
+          "key": "discountValue",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "priceOverride",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        },
+        {
+          "key": "position",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "by_held_sale",
+          "type": "key",
+          "columns": [
+            "heldSaleId"
+          ],
+          "orders": [
+            "asc"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "purchase_drafts",
+      "$permissions": [
+        "read(\"team:business\")",
+        "create(\"team:business\")",
+        "update(\"team:business\")"
+      ],
+      "databaseId": "orderup",
+      "name": "Purchase drafts",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "createdBy",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deviceId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "supplierName",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 120,
+          "default": null
+        },
+        {
+          "key": "supplierBillNumber",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 60,
+          "default": null
+        },
+        {
+          "key": "date",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 10,
+          "default": null
+        },
+        {
+          "key": "freightAmount",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        },
+        {
+          "key": "paymentTerm",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "default": "paid",
+          "format": "enum",
+          "elements": [
+            "paid",
+            "credit",
+            "part"
+          ]
+        },
+        {
+          "key": "paidAmount",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "$id": "purchase_draft_lines",
+      "$permissions": [
+        "read(\"team:business\")",
+        "create(\"team:business\")",
+        "update(\"team:business\")"
+      ],
+      "databaseId": "orderup",
+      "name": "Purchase draft lines",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "createdAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "updatedAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "createdBy",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deviceId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "deletedAt",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "draftId",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "lineKey",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 40,
+          "default": null
+        },
+        {
+          "key": "itemId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "name",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 255,
+          "default": null
+        },
+        {
+          "key": "quantity",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        },
+        {
+          "key": "unitCost",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        },
+        {
+          "key": "salePrice",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        },
+        {
+          "key": "lastCost",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": null,
+          "min": -9007199254740991,
+          "max": 9007199254740991
+        },
+        {
+          "key": "isNew",
+          "type": "boolean",
+          "required": false,
+          "array": false,
+          "default": false
+        },
+        {
+          "key": "position",
+          "type": "integer",
+          "required": false,
+          "array": false,
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "by_draft",
+          "type": "key",
+          "columns": [
+            "draftId"
+          ],
+          "orders": [
             "asc"
           ]
         }

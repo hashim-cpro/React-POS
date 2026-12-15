@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.1.5",
+    "@orderup/backend": "*",
+    "@orderup/books": "*",
     "@orderup/domain": "*",
     "@orderup/sync": "*",
     "@reduxjs/toolkit": "^2.8.2",
